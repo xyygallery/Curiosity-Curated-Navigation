@@ -3,20 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>皇家国际</title>
+<title></title>
 <style>
   :root {
-    --wood-dark: #1c0d08;
-    --wood-mid: #3a1a10;
-    --wood-light: #5c2a1a;
-    --brass-light: #ffe89e;
-    --brass-mid: #d4a338;
-    --brass-dark: #7a5410;
-    --felt-bright: #126146;
-    --felt-mid: #0a422f;
-    --felt-deep: #042117;
-    --text-ivory: #fbf6e8;
-    --text-muted: #b8a98a;
+    --bg-dark: #090c14;
+    --bg-panel: #131926;
+    --bg-card: #1a2234;
+    --border-gold: rgba(212, 175, 55, 0.35);
+    --gold: #f0c95c;
+    --gold-dark: #b88928;
+    --text-main: #f3f5f9;
+    --text-sub: #8b96ad;
+    --felt-green: #0d4a36;
+    --felt-dark: #072e21;
   }
 
   * {
@@ -31,149 +30,41 @@
     width: 100%;
     height: 100dvh;
     overflow: hidden;
-    background: radial-gradient(circle at center, #140b08 0%, #050302 100%);
-    color: var(--text-ivory);
+    background: #05070c;
+    color: var(--text-main);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   }
 
-  /* 豪华红木赌桌外框 */
-  .app-shell {
-    width: 100%;
-    max-width: 480px;
-    height: 100dvh;
-  /* 豪华红木赌桌外框（精简纹理，保留温润立体质感） */
   .app-shell {
     width: 100%;
     max-width: 480px;
     height: 100dvh;
     margin: 0 auto;
-    position: relative;
+    background: var(--bg-dark);
     display: flex;
     flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 40px rgba(0,0,0,0.85);
     overflow: hidden;
-    background: linear-gradient(180deg, #27110a 0%, #170905 50%, #210e08 100%);
-    box-shadow:
-      inset 0 0 0 1px rgba(212, 163, 56, 0.25),
-      0 0 50px rgba(0,0,0,0.95);
   }
 
-  /* 顶部黄铜与红木仪表栏 */
+  /* 顶部栏 */
   .top-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
-    background: linear-gradient(180deg, #32160d 0%, #200d07 100%);
-    border-bottom: 1px solid rgba(212, 163, 56, 0.35);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.55);
+    background: linear-gradient(180deg, #161d2e 0%, #0f1420 100%);
+    border-bottom: 1px solid var(--border-gold);
     flex-shrink: 0;
-    z-index: 10;
-  }
-  /* 赌桌绿绒主体台面（精简多重斜线，保留柔和聚光与微呢绒质感） */
-  .felt-table-surface {
-    flex: 1;
-    margin: 6px 10px;
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-    background-color: var(--felt-mid);
-    background-image:
-      radial-gradient(ellipse at 50% 25%, rgba(28, 138, 98, 0.42) 0%, rgba(10, 66, 47, 0.88) 62%, rgba(4, 26, 18, 0.98) 100%);
-    border: 1.5px solid rgba(212, 163, 56, 0.45);
-    box-shadow:
-      inset 0 0 24px rgba(0,0,0,0.75),
-      0 4px 12px rgba(0,0,0,0.65);
+    min-height: 44px;
   }
 
-  /* 停止下注2秒时台面红金警示光晕 */
-  .felt-table-surface.locked-alert {
-    animation: tableLockPulse 0.65s infinite alternate;
-  }
-
-  @keyframes tableLockPulse {
-    from {
-      box-shadow:
-        inset 0 0 24px rgba(0,0,0,0.75),
-        0 0 0 1px rgba(239, 68, 68, 0.45);
-    }
-    to {
-      box-shadow:
-        inset 0 0 28px rgba(185, 28, 28, 0.45),
-        0 0 14px rgba(239, 68, 68, 0.45);
-    }
-  }
-
-  /* 舞台开奖区 */
-  .stage-area {
-    margin: 8px 10px 2px;
-    background: radial-gradient(circle at 50% 40%, rgba(16, 84, 60, 0.65) 0%, rgba(4, 24, 17, 0.9) 100%);
-    border: 1px solid rgba(234, 182, 67, 0.35);
-    border-radius: 12px;
-    padding: 7px 10px;
-    min-height: 114px;
-    max-height: 122px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    box-shadow: inset 0 3px 10px rgba(0,0,0,0.65);
-    flex-shrink: 0;
-  }
-
-  .stage-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    color: #e2d4b7;
-  }
-
-  .round-plaque {
-    background: rgba(0,0,0,0.4);
-    padding: 2px 8px;
-    border-radius: 6px;
-    border: 1px solid rgba(212, 163, 56, 0.28);
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    color: #f3dfa6;
-  }
-
-  .table-hint-text {
-    font-size: 10px;
-    color: rgba(243, 223, 166, 0.6);
-    letter-spacing: 0.5px;
-  }
-
-  /* 浮雕金章 */
-  .brand-crown {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, #fff3b8 0%, #e0af3e 55%, #8a5d11 100%);
-    color: #2b1800;
+  .brand-wrap {
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 900;
-    border: 1.5px solid #fff2b2;
-    box-shadow:
-      0 3px 6px rgba(0,0,0,0.7),
-      inset 0 -2px 3px rgba(92, 58, 4, 0.7),
-      inset 0 2px 2px rgba(255,255,255,0.85);
-    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
-  }
-
-  .brand-title {
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    background: linear-gradient(180deg, #fff6cc 0%, #eab643 60%, #b57e16 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.85));
+    min-width: 40px;
+    height: 26px;
   }
 
   .header-right {
@@ -182,220 +73,135 @@
     gap: 8px;
   }
 
-  /* 嵌入式黄铜边框余额铭牌 */
   .balance-pill {
     display: flex;
     align-items: center;
     gap: 6px;
-    background: linear-gradient(180deg, #0b0705 0%, #1a120d 100%);
-    border: 1.5px solid var(--brass-mid);
-    padding: 4px 11px;
+    background: rgba(240, 201, 92, 0.12);
+    border: 1px solid var(--border-gold);
+    padding: 4px 10px;
     border-radius: 999px;
-    box-shadow:
-      inset 0 2px 5px rgba(0,0,0,0.9),
-      0 1px 0 rgba(255,232,158,0.25);
-  }
-
-  .balance-coin-icon {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff099, #d99b1e);
-    border: 1px solid #fff7cc;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 9px;
-    font-weight: 900;
-    color: #422800;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.7);
   }
 
   .balance-label {
     font-size: 11px;
-    color: var(--text-muted);
-    font-weight: 700;
+    color: var(--text-sub);
   }
 
   .balance-value {
     font-size: 14px;
-    font-weight: 900;
-    color: #ffe27a;
+    font-weight: 800;
+    color: var(--gold);
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 0 8px rgba(240, 201, 92, 0.35);
-    transition: transform 0.15s;
   }
 
-  .balance-value.bump {
-    transform: scale(1.16);
-    color: #ffffff;
-  }
-
-  /* 实体黄铜按钮 */
   .icon-btn {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border-radius: 8px;
-    background: linear-gradient(180deg, #4b2719 0%, #26120b 100%);
-    border: 1px solid var(--brass-mid);
-    color: #ffe494;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text-sub);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
     cursor: pointer;
-    box-shadow:
-      0 3px 5px rgba(0,0,0,0.65),
-      inset 0 1px 1px rgba(255,255,255,0.25);
-    transition: transform 0.08s, box-shadow 0.08s;
   }
 
   .icon-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.8), inset 0 2px 4px rgba(0,0,0,0.6);
+    transform: scale(0.94);
   }
 
-  /* 玩法切换 & 珠盘路单条 */
+  /* 玩法切换 & 路单条 */
   .sub-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 12px;
-    background: linear-gradient(180deg, #160a06 0%, #210f09 100%);
-    border-bottom: 1px solid rgba(212, 163, 56, 0.3);
-    gap: 8px;
+    padding: 6px 10px;
+    background: #0d121d;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 6px;
     flex-shrink: 0;
   }
 
   .game-tabs {
     display: flex;
-    background: #0d0604;
-    padding: 3px;
-    border-radius: 10px;
-    border: 1px solid rgba(212, 163, 56, 0.45);
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.85);
+    background: #171f30;
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.06);
     flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 68%;
+  }
+  .game-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .tab-btn {
-    padding: 4px 11px;
-    font-size: 12px;
-    font-weight: 800;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
     border: none;
-    border-radius: 7px;
+    border-radius: 6px;
     background: transparent;
-    color: #a89274;
+    color: var(--text-sub);
     cursor: pointer;
-    transition: all 0.18s;
+    transition: all 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .tab-btn.active {
-    background: linear-gradient(180deg, #fce28b 0%, #d49b27 65%, #9e6d11 100%);
-    color: #241400;
-    box-shadow:
-      0 2px 5px rgba(0,0,0,0.65),
-      inset 0 1px 0 rgba(255,255,255,0.75);
-    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+    background: linear-gradient(135deg, #f0c95c, #c59124);
+    color: #161002;
+    box-shadow: 0 2px 6px rgba(240, 201, 92, 0.28);
   }
 
-  /* 玻璃珠质感路单 */
   .roadmap-strip {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     overflow: hidden;
     justify-content: flex-end;
     flex: 1;
-    background: rgba(0,0,0,0.42);
-    padding: 3px 6px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.06);
-    min-height: 24px;
+    min-width: 0;
   }
 
   .road-dot {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     font-size: 9px;
-    font-weight: 900;
+    font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     color: #fff;
-    box-shadow:
-      0 2px 3px rgba(0,0,0,0.7),
-      inset 0 2px 3px rgba(255,255,255,0.55),
-      inset 0 -2px 3px rgba(0,0,0,0.45);
-    text-shadow: 0 1px 1px rgba(0,0,0,0.6);
   }
 
-  .road-big, .road-banker { background: radial-gradient(circle at 35% 30%, #ff6b6b, #b91c1c); }
-  .road-small, .road-player { background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); }
-  .road-triple, .road-tie { background: radial-gradient(circle at 35% 30%, #4ade80, #15803d); }
-
-  /* 赌桌绿绒主体台面（包含舞台、状态槽、投注区） */
-  .felt-table-surface {
-    flex: 1;
-    margin: 6px 8px;
-    border-radius: 18px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-    /* 拟物绿绒纹理 + 径向聚光灯 */
-    background-color: var(--felt-mid);
-    background-image:
-      radial-gradient(ellipse at 50% 25%, rgba(34, 158, 114, 0.48) 0%, rgba(10, 66, 47, 0.85) 58%, rgba(3, 24, 16, 0.98) 100%),
-      repeating-linear-gradient(45deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px),
-      repeating-linear-gradient(-45deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 3px);
-    /* 皮革扶手内压边 + 烫金双线 */
-    border: 2px solid var(--brass-mid);
-    box-shadow:
-      inset 0 0 28px rgba(0,0,0,0.85),
-      inset 0 0 0 4px rgba(212, 163, 56, 0.22),
-      0 4px 14px rgba(0,0,0,0.75);
-  }
-
-  /* 停止下注2秒时台面红金警示光晕 */
-  .felt-table-surface.locked-alert {
-    animation: tableLockPulse 0.65s infinite alternate;
-  }
-
-  @keyframes tableLockPulse {
-    from {
-      box-shadow:
-        inset 0 0 28px rgba(0,0,0,0.85),
-        inset 0 0 0 3px rgba(239, 68, 68, 0.45),
-        0 4px 14px rgba(0,0,0,0.75);
-    }
-    to {
-      box-shadow:
-        inset 0 0 34px rgba(185, 28, 28, 0.55),
-        inset 0 0 0 4px rgba(251, 191, 36, 0.85),
-        0 0 18px rgba(239, 68, 68, 0.5);
-    }
-  }
+  .road-red { background: #dc2626; }
+  .road-blue { background: #2563eb; }
+  .road-green { background: #16a34a; }
+  .road-gold { background: #d97706; }
 
   /* 舞台开奖区 */
   .stage-area {
-    margin: 8px 10px 2px;
-    background:
-      radial-gradient(circle at 50% 40%, rgba(16, 84, 60, 0.75) 0%, rgba(4, 26, 18, 0.92) 100%);
-    border: 1.5px solid rgba(234, 182, 67, 0.55);
-    border-radius: 13px;
+    margin: 8px 12px 4px;
+    background: radial-gradient(circle at 50% 30%, var(--felt-green) 0%, var(--felt-dark) 100%);
+    border: 1.5px solid var(--border-gold);
+    border-radius: 14px;
     padding: 7px 10px;
-    min-height: 118px;
-    max-height: 126px;
+    min-height: 120px;
+    max-height: 128px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     position: relative;
-    box-shadow:
-      inset 0 4px 14px rgba(0,0,0,0.75),
-      inset 0 0 0 1px rgba(255,255,255,0.06),
-      0 2px 4px rgba(0,0,0,0.4);
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.55);
     flex-shrink: 0;
   }
 
@@ -404,134 +210,93 @@
     justify-content: space-between;
     align-items: center;
     font-size: 11px;
-    color: #e2d4b7;
-  }
-
-  .round-plaque {
-    background: rgba(0,0,0,0.45);
-    padding: 2px 8px;
-    border-radius: 6px;
-    border: 1px solid rgba(212, 163, 56, 0.35);
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    color: #f3dfa6;
+    color: rgba(255,255,255,0.75);
   }
 
   .phase-tag {
-    padding: 2px 9px;
+    padding: 2px 8px;
     border-radius: 999px;
-    font-weight: 800;
+    font-weight: 700;
     font-size: 11px;
-    background: rgba(0,0,0,0.55);
-    border: 1px solid rgba(255,255,255,0.18);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.7);
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.15);
   }
 
-  .phase-tag.betting { color: #6ee7b7; border-color: rgba(110, 231, 183, 0.45); }
-  .phase-tag.locked { color: #fde047; border-color: rgba(253, 224, 71, 0.65); background: rgba(127, 29, 29, 0.7); }
-  .phase-tag.dealing { color: #fca5a5; border-color: rgba(252, 165, 165, 0.5); }
+  .phase-tag.betting { color: #4ade80; border-color: rgba(74, 222, 128, 0.4); }
+  .phase-tag.locked { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+  .phase-tag.dealing { color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
 
-  /* 快三拟物骰子舞台 */
+  /* 快三舞台 */
   .k3-stage-body {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 18px;
     flex: 1;
   }
 
-  .dice-tray {
+  .dice-box {
     display: flex;
-    gap: 11px;
-    padding: 6px 12px;
-    border-radius: 12px;
-    background: radial-gradient(circle, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.6) 100%);
-    border: 1px solid rgba(212, 163, 56, 0.25);
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.8);
+    gap: 12px;
   }
 
-  /* 拟物象牙白树脂立体骰子 */
   .die {
     width: 44px;
     height: 44px;
-    border-radius: 11px;
-    background:
-      radial-gradient(circle at 28% 24%, #ffffff 0%, #f6f1e3 58%, #d6cbb3 100%);
-    border: 1px solid #fffdf7;
-    box-shadow:
-      0 6px 10px rgba(0,0,0,0.65),
-      0 2px 0 #a89b82,
-      inset 0 2px 3px #ffffff,
-      inset 0 -3px 4px rgba(138, 123, 96, 0.45);
+    background: linear-gradient(145deg, #ffffff, #e2e8f0);
+    border-radius: 10px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.5), inset 0 2px 3px #fff;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     padding: 6px;
     gap: 2px;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .die.rolling {
-    animation: shakeDice3D 0.14s infinite alternate ease-in-out;
+    animation: shakeDice 0.16s infinite alternate ease-in-out;
   }
 
-  @keyframes shakeDice3D {
-    0% { transform: translate(-2px, -4px) rotate(-14deg) scale(1.06); }
-    50% { transform: translate(2px, 2px) rotate(8deg) scale(0.96); }
-    100% { transform: translate(-1px, -3px) rotate(15deg) scale(1.05); }
+  @keyframes shakeDice {
+    0% { transform: translateY(-3px) rotate(-10deg) scale(1.04); }
+    100% { transform: translateY(3px) rotate(10deg) scale(0.96); }
   }
 
-  /* 内凹骰点 */
   .pip {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: radial-gradient(circle at 60% 65%, #334155 0%, #090d16 80%);
-    box-shadow:
-      inset 0 1.5px 2px rgba(0,0,0,0.95),
-      0 1px 0 rgba(255,255,255,0.85);
+    background: #1e293b;
     margin: auto;
   }
+  .pip.red { background: #dc2626; width: 10px; height: 10px; }
 
-  .pip.red {
-    width: 10px;
-    height: 10px;
-    background: radial-gradient(circle at 60% 65%, #ef4444 0%, #880d0d 85%);
-    box-shadow:
-      inset 0 1.5px 2px rgba(60,0,0,0.9),
-      0 1px 0 rgba(255,255,255,0.9);
-  }
-
-  /* 嵌入式电子/黄铜开奖结果牌 */
   .k3-summary {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    background: linear-gradient(180deg, #0c1713 0%, #060d0a 100%);
+    background: rgba(0,0,0,0.35);
     padding: 6px 12px;
     border-radius: 10px;
-    border: 1.5px solid rgba(212, 163, 56, 0.5);
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.45);
-    min-width: 80px;
+    border: 1px solid rgba(255,255,255,0.1);
+    min-width: 78px;
   }
 
   .k3-sum-num {
     font-size: 20px;
     font-weight: 900;
-    color: #ffe27a;
+    color: var(--gold);
     line-height: 1.1;
-    text-shadow: 0 0 10px rgba(255, 226, 122, 0.45);
   }
 
   .k3-sum-desc {
     font-size: 11px;
-    color: #e6dec8;
-    margin-top: 3px;
-    font-weight: 800;
+    color: #e2e8f0;
+    margin-top: 2px;
+    font-weight: 700;
   }
 
-  /* 庄闲拟物牌桌区 */
+  /* 庄闲 & 龙虎舞台 */
   .bacc-stage-body {
     display: flex;
     align-items: center;
@@ -545,15 +310,14 @@
   .hand-side {
     width: 46%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.34);
+    background: rgba(0, 0, 0, 0.28);
     border-radius: 10px;
     padding: 4px 6px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.65);
+    border: 1px solid rgba(255,255,255,0.08);
   }
 
   .hand-header {
@@ -561,18 +325,17 @@
     justify-content: space-between;
     align-items: center;
     font-size: 11px;
-    font-weight: 900;
+    font-weight: 800;
   }
 
-  .hand-header.player { color: #7dd3fc; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
-  .hand-header.banker { color: #fda4af; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+  .hand-header.player { color: #60a5fa; }
+  .hand-header.banker { color: #f87171; }
 
   .hand-pts {
-    background: linear-gradient(180deg, #1e293b, #0f172a);
+    background: rgba(255,255,255,0.12);
     padding: 1px 6px;
     border-radius: 6px;
-    border: 1px solid rgba(255,255,255,0.18);
-    color: #ffe27a;
+    color: #fff;
     font-size: 11px;
   }
 
@@ -583,23 +346,14 @@
     gap: 4px;
     flex: 1;
     overflow: hidden;
-    perspective: 500px;
   }
 
-  /* 拟物亚麻纹扑克牌 */
   .poker-card {
-    width: 39px;
-    height: 54px;
+    width: 38px;
+    height: 52px;
+    background: #ffffff;
     border-radius: 5px;
-    background:
-      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px),
-      repeating-linear-gradient(90deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 2px),
-      linear-gradient(145deg, #ffffff 0%, #f3efe4 100%);
-    border: 1px solid #d6ccb8;
-    box-shadow:
-      0 3px 6px rgba(0,0,0,0.65),
-      0 1px 0 #b8ad96,
-      inset 0 1px 0 #ffffff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -607,33 +361,26 @@
     font-weight: 900;
     flex-shrink: 0;
     position: relative;
-    animation: cardDealFlip 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @keyframes cardDealFlip {
-    0% { opacity: 0; transform: translateY(-14px) rotateY(85deg) scale(0.88); }
-    100% { opacity: 1; transform: translateY(0) rotateY(0deg) scale(1); }
   }
 
   .cards-row.has-three .poker-card {
     width: 33px;
-    height: 47px;
+    height: 46px;
     padding: 2px 3px;
   }
 
-  .poker-card.red { color: #c81e1e; }
-  .poker-card.black { color: #111827; }
+  .poker-card.red { color: #dc2626; }
+  .poker-card.black { color: #0f172a; }
 
-  /* 经典皇家菱形牌背 */
   .poker-card.back {
-    background:
-      radial-gradient(circle, transparent 20%, #1e3a8a 21%, #1e3a8a 80%, transparent 81%),
-      repeating-linear-gradient(45deg, #1d4ed8 0px, #1d4ed8 3px, #1e3a8a 3px, #1e3a8a 6px),
-      repeating-linear-gradient(-45deg, #1d4ed8 0px, #1d4ed8 3px, #172554 3px, #172554 6px);
-    border: 2px solid #f8fafc;
-    box-shadow:
-      0 3px 6px rgba(0,0,0,0.7),
-      inset 0 0 0 1.5px #eab308;
+    background: repeating-linear-gradient(
+      45deg,
+      #1e3a8a,
+      #1e3a8a 4px,
+      #1d4ed8 4px,
+      #1d4ed8 8px
+    );
+    border: 1.5px solid #e2e8f0;
   }
 
   .card-rank {
@@ -656,25 +403,190 @@
   }
 
   .vs-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #fce28b, #b57e16);
-    color: #261400;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 900;
+    color: var(--gold);
+    opacity: 0.85;
+  }
+
+  /* 极速赛车舞台 */
+  .pk10-stage-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    gap: 4px;
+    padding-top: 2px;
+  }
+
+  .pk10-track {
+    position: relative;
+    height: 46px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 100%);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 3px 8px;
+  }
+
+  .pk10-finish {
+    position: absolute;
+    right: 12px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: repeating-linear-gradient(
+      0deg,
+      #fff 0px,
+      #fff 4px,
+      #111 4px,
+      #111 8px
+    );
+    opacity: 0.7;
+  }
+
+  .pk10-lane {
+    height: 8px;
+    border-bottom: 1px dashed rgba(255,255,255,0.08);
+    position: relative;
+  }
+
+  .pk10-car {
+    position: absolute;
+    top: -3px;
+    left: 4px;
+    height: 13px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 900;
+    color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #fff3b8;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.7);
-    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    transition: left 0.25s linear;
   }
 
-  /* 独立黄铜铭牌状态提示条 */
+  .pk10-balls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+  }
+
+  .pk-ball {
+    flex: 1;
+    height: 24px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.35), 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .pk-ball.champion {
+    outline: 1.5px solid #fde047;
+    transform: translateY(-1px);
+  }
+
+  .pk-c1  { background: #eab308; color: #1a1200; text-shadow: none; }
+  .pk-c2  { background: #2563eb; }
+  .pk-c3  { background: #475569; }
+  .pk-c4  { background: #f97316; }
+  .pk-c5  { background: #06b6d4; }
+  .pk-c6  { background: #4f46e5; }
+  .pk-c7  { background: #94a3b8; color: #0f172a; text-shadow: none; }
+  .pk-c8  { background: #dc2626; }
+  .pk-c9  { background: #7f1d1d; }
+  .pk-c10 { background: #16a34a; }
+
+  .pk10-meta-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #e2e8f0;
+    font-weight: 700;
+  }
+
+  /* 百人斗牛舞台 */
+  .bull-stage-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .bull-side {
+    flex: 1;
+    height: 100%;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bull-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .bull-badge {
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 900;
+    background: rgba(240, 201, 92, 0.2);
+    color: var(--gold);
+    border: 1px solid rgba(240, 201, 92, 0.4);
+  }
+
+  .bull-cards-fan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 8px;
+  }
+
+  .bull-mini-card {
+    width: 28px;
+    height: 40px;
+    background: #fff;
+    border-radius: 4px;
+    margin-left: -8px;
+    box-shadow: -1px 2px 5px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px 3px;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .bull-mini-card.red { color: #dc2626; }
+  .bull-mini-card.black { color: #0f172a; }
+  .bull-mini-card.back {
+    background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 3px, #1d4ed8 3px, #1d4ed8 6px);
+    border: 1px solid #e2e8f0;
+  }
+
+  /* 独立状态提示条 */
   .status-banner-slot {
     height: 36px;
-    margin: 2px 10px;
+    margin: 2px 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -682,105 +594,112 @@
   }
 
   .status-pill-inline {
-    background: linear-gradient(180deg, #2a180c 0%, #140b05 100%);
-    border: 1.5px solid var(--brass-mid);
+    background: linear-gradient(90deg, rgba(20, 28, 46, 0.95), rgba(30, 41, 66, 0.95));
+    border: 1px solid var(--gold);
     border-radius: 999px;
-    padding: 3px 16px;
+    padding: 4px 16px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    box-shadow:
-      0 3px 8px rgba(0, 0, 0, 0.65),
-      inset 0 1px 0 rgba(255, 232, 158, 0.35);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
   }
 
   .status-pill-inline.stop-bet {
     border-color: #f87171;
-    background: linear-gradient(180deg, #5c1414 0%, #2b0707 100%);
-    animation: stopBannerShake 0.35s ease-in-out;
-  }
-
-  @keyframes stopBannerShake {
-    0%, 100% { transform: scale(1); }
-    25% { transform: scale(1.07) rotate(-1deg); }
-    75% { transform: scale(1.07) rotate(1deg); }
+    background: linear-gradient(90deg, rgba(45, 16, 24, 0.95), rgba(68, 20, 30, 0.95));
   }
 
   .status-pill-inline.dealing-state {
     border-color: #38bdf8;
-    background: linear-gradient(180deg, #0c2d48 0%, #061726 100%);
   }
 
   .status-text {
     font-size: 13px;
     font-weight: 900;
-    letter-spacing: 1.5px;
-    color: #fff6d6;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    letter-spacing: 1px;
+    color: #fff;
   }
 
   .status-pill-inline.stop-bet .status-text {
-    color: #fecaca;
+    color: #fca5a5;
   }
 
   .countdown-circle {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff2b2, #d49b27);
-    color: #241400;
+    background: linear-gradient(135deg, #f0c95c, #b88928);
+    color: #140e00;
     font-size: 12px;
     font-weight: 900;
     display: flex;
     align-items: center;
     justify-content: center;
     font-variant-numeric: tabular-nums;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.7), inset 0 1px 0 #fff;
   }
 
   .status-pill-inline.stop-bet .countdown-circle {
-    background: radial-gradient(circle at 35% 30%, #fca5a5, #dc2626);
+    background: linear-gradient(135deg, #ef4444, #991b1b);
     color: #fff;
-    animation: tickPop 0.45s infinite alternate;
   }
 
-  @keyframes tickPop {
-    from { transform: scale(0.95); }
-    to { transform: scale(1.15); }
-  }
-
-  /* 绿绒烫金投注网格盘面 */
+  /* 投注网格盘面 */
   .board-wrap {
     flex: 1;
-    padding: 4px 10px 10px;
+    padding: 2px 12px 6px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     overflow: hidden;
   }
 
-  /* 快三紧凑布局：第一行两大格 (76px)，第二行两小格 (56px)，留出充足呼吸空间 */
   .bet-grid-k3 {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: 76px 56px;
-    gap: 10px;
-    align-content: center;
+    gap: 8px;
+    height: 100%;
+    max-height: 255px;
   }
 
   .bet-grid-bacc {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: 1.15fr 0.85fr;
+    grid-template-rows: 1.25fr 0.85fr;
     gap: 8px;
     height: 100%;
-    max-height: 220px;
+    max-height: 255px;
   }
 
-  /* 拟物绿绒凹印投注格（精简线条） */
+  .bet-grid-pk10 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+    height: 100%;
+    max-height: 255px;
+  }
+
+  .bet-grid-bull {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+    height: 100%;
+    max-height: 255px;
+  }
+
+  .bet-grid-lh {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: 1.35fr 0.75fr;
+    gap: 8px;
+    height: 100%;
+    max-height: 255px;
+  }
+
   .bet-cell {
-    background: radial-gradient(circle at 50% 35%, rgba(20, 108, 78, 0.4) 0%, rgba(5, 34, 24, 0.72) 100%);
-    border: 1px solid rgba(234, 182, 67, 0.32);
+    background: linear-gradient(180deg, #1b2438 0%, #131a29 100%);
+    border: 1.5px solid rgba(255,255,255,0.1);
     border-radius: 12px;
     display: flex;
     flex-direction: column;
@@ -788,302 +707,97 @@
     justify-content: center;
     position: relative;
     cursor: pointer;
-    padding: 4px 8px;
+    transition: transform 0.08s, border-color 0.2s, background 0.2s;
+    padding: 4px;
     overflow: hidden;
-    box-shadow:
-      inset 0 2px 6px rgba(0,0,0,0.48),
-      0 2px 4px rgba(0,0,0,0.28);
-    transition: transform 0.08s, border-color 0.2s, box-shadow 0.2s;
-  }
-
-  /* 快三第二行副投注区（单/双）紧凑文字微调 */
-  .bet-cell.compact-cell .bet-name {
-    font-size: 14px;
-  }
-  .bet-cell.compact-cell .bet-odds {
-    font-size: 10px;
-    margin-top: 1px;
   }
 
   .bet-cell:active {
-    transform: scale(0.97);
-    box-shadow: inset 0 4px 10px rgba(0,0,0,0.75);
+    transform: scale(0.96);
   }
 
   .bet-cell.has-bet {
-    border-color: rgba(253, 224, 71, 0.75);
-    background: radial-gradient(circle at 50% 35%, rgba(212, 163, 56, 0.22) 0%, rgba(10, 48, 34, 0.85) 100%);
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #272215 0%, #1a1814 100%);
   }
 
-  /* 中奖流光边框 */
   .bet-cell.winner {
     border-color: #fde047;
-    background: radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.4) 0%, rgba(180, 83, 9, 0.42) 100%);
-    box-shadow:
-      0 0 18px rgba(250, 204, 21, 0.65),
-      inset 0 0 12px rgba(255, 255, 255, 0.45);
-    animation: winCellGlow 0.55s infinite alternate;
-  }
-  /* 格子内拟物筹码堆 + 金额标签（严格限制高度与边距，防止溢出格子边界） */
-  .table-chip-stack {
-    position: absolute;
-    bottom: 4px;
-    right: 6px;
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    pointer-events: none;
-    animation: chipLand 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+    animation: winPulse 0.6s infinite alternate;
   }
 
-  @keyframes chipLand {
-    0% { transform: scale(1.25); opacity: 0.75; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-
-  .mini-stack-discs {
-    position: relative;
-    width: 18px;
-    height: 22px;
-  }
-
-  .stack-disc {
-    position: absolute;
-    left: 0;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(255,255,255,0.85);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.8);
-  }
-
-  .chip-amount-tag {
-    background: rgba(14, 9, 5, 0.9);
-    color: #ffe27a;
-    font-size: 10px;
-    font-weight: 900;
-    padding: 1px 5px;
-    border-radius: 999px;
-    border: 1px solid rgba(234, 179, 8, 0.7);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* 底部红木筹码槽与实体按键 Dock */
-  .bottom-dock {
-    position: relative;
-    background: linear-gradient(180deg, #2a120b 0%, #160804 100%);
-    border-top: 1.5px solid rgba(212, 163, 56, 0.5);
-    padding: 7px 10px calc(9px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    flex-shrink: 0;
-    box-shadow: 0 -4px 14px rgba(0,0,0,0.65);
-    z-index: 20;
-  }
-
-  /* 悬浮于底部筹码栏正上方的操作提示条 */
-  .mini-toast {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    background: linear-gradient(180deg, #33160d 0%, #170905 100%);
-    border: 1px solid rgba(234, 182, 67, 0.75);
-    color: #ffe89e;
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    z-index: 70;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
-    white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.85);
-  }
-  .mini-toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .chip-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-  }
-
-  /* 拟物黄铜宝石充值按键 */
-  .recharge-btn {
-    flex-shrink: 0;
-    height: 38px;
-    padding: 0 11px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 242, 178, 0.8);
-    background: linear-gradient(180deg, #fcd34d 0%, #d97706 65%, #92400e 100%);
-    color: #241000;
-    font-size: 12px;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    cursor: pointer;
-    box-shadow:
-      0 3px 0 #5c2806,
-      0 4px 8px rgba(0,0,0,0.6),
-      inset 0 1px 0 rgba(255,255,255,0.75);
-    transition: transform 0.06s, box-shadow 0.06s;
-  }
-
-  .recharge-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #5c2806, 0 2px 4px rgba(0,0,0,0.7);
-  }
-
-  /* 内凹绒布筹码托盘（预留充足上下内边距，防止选中放大与阴影溢出裁剪） */
-  .chips-scroll {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 8px 8px;
-    scrollbar-width: none;
-    flex: 1;
-    min-width: 0;
-    background: rgba(0,0,0,0.45);
-    border-radius: 999px;
-    border: 1px solid rgba(212, 163, 56, 0.22);
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
-  }
-  .chips-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* 干净高级的微立体筹码（移除繁杂虚线，严格控制尺寸防止溢出） */
-  .chip-item {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: 900;
-    color: #ffffff;
-    cursor: pointer;
-    font-variant-numeric: tabular-nums;
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    box-shadow:
-      0 2px 0 rgba(0, 0, 0, 0.7),
-      0 3px 6px rgba(0, 0, 0, 0.65),
-      inset 0 1.5px 2px rgba(255, 255, 255, 0.5),
-      inset 0 -1.5px 3px rgba(0, 0, 0, 0.45);
-    text-shadow: 0 1px 1px rgba(0,0,0,0.85);
-    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s;
-  }
-
-  /* 筹码内凹细腻单环 */
-  .chip-item::after {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.38);
-    pointer-events: none;
-  }
-
-  .chip-item.selected {
-    transform: translateY(-2px) scale(1.06);
-    border-color: #fef08a;
-    box-shadow:
-      0 4px 0 rgba(0, 0, 0, 0.6),
-      0 5px 10px rgba(250, 204, 21, 0.55),
-      0 0 0 1.5px #fde047,
-      inset 0 2px 3px rgba(255, 255, 255, 0.7);
+  @keyframes winPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.02); }
   }
 
   .bet-name {
     font-size: 16px;
     font-weight: 900;
     letter-spacing: 0.5px;
-    text-shadow: 0 2px 3px rgba(0,0,0,0.85);
+    z-index: 2;
   }
 
-  .bet-name.red { color: #fca5a5; }
-  .bet-name.blue { color: #93c5fd; }
-  .bet-name.green { color: #86efac; }
-  .bet-name.gold { color: #fde047; }
+  .bet-name.red { color: #f87171; }
+  .bet-name.blue { color: #60a5fa; }
+  .bet-name.green { color: #4ade80; }
+  .bet-name.gold { color: var(--gold); }
 
   .bet-odds {
     font-size: 11px;
-    color: rgba(243, 223, 166, 0.82);
+    color: var(--text-sub);
     margin-top: 2px;
-    font-weight: 700;
+    z-index: 2;
+  }
+
+  /* 格子内对应放置的筹码堆叠样式 */
+  .cell-chip-stack {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    width: 34px;
+    height: 38px;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .placed-chip {
+    position: absolute;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+    color: #fff;
+    border: 2px dashed rgba(255,255,255,0.9);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.75), inset 0 0 0 2px rgba(0,0,0,0.28);
+    font-variant-numeric: tabular-nums;
     text-shadow: 0 1px 2px rgba(0,0,0,0.8);
   }
 
-  /* 格子内拟物筹码堆 + 金额标签 */
-  .table-chip-stack {
-    position: absolute;
-    bottom: 5px;
-    right: 6px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    pointer-events: none;
+  .placed-chip.pop {
     animation: chipLand 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28);
   }
 
   @keyframes chipLand {
-    0% { transform: scale(1.35); opacity: 0.7; }
-    100% { transform: scale(1); opacity: 1; }
+    0% { transform: scale(1.45) translateY(-10px); opacity: 0.3; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
   }
 
-  .mini-stack-discs {
-    position: relative;
-    width: 22px;
-    height: 24px;
-  }
-
-  .stack-disc {
-    position: absolute;
-    left: 0;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px dashed rgba(255,255,255,0.9);
-    box-shadow: 0 2px 3px rgba(0,0,0,0.85), inset 0 0 0 1.5px rgba(0,0,0,0.35);
-  }
-
-  .chip-amount-tag {
-    background: linear-gradient(180deg, #1e130c 0%, #090503 100%);
-    color: #ffe27a;
-    font-size: 11px;
-    font-weight: 900;
-    padding: 1px 6px;
-    border-radius: 999px;
-    border: 1px solid #eab308;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.8);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* 底部红木筹码槽与实体按键 Dock */
+  /* 底部操作与筹码Dock */
   .bottom-dock {
-    background:
-      linear-gradient(180deg, #2d140c 0%, #170905 100%);
-    border-top: 2px solid var(--brass-mid);
-    padding: 7px 10px calc(9px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #131926 0%, #0b0f17 100%);
+    border-top: 1px solid var(--border-gold);
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
     flex-shrink: 0;
-    box-shadow: 0 -4px 14px rgba(0,0,0,0.75);
-    z-index: 10;
   }
 
   .chip-bar {
@@ -1094,111 +808,73 @@
     overflow: hidden;
   }
 
-  /* 拟物黄铜宝石充值按键 */
   .recharge-btn {
     flex-shrink: 0;
     height: 40px;
-    padding: 0 12px;
+    padding: 0 11px;
     border-radius: 10px;
-    border: 1.5px solid #fff2b2;
-    background: linear-gradient(180deg, #fcd34d 0%, #d97706 60%, #92400e 100%);
-    color: #241000;
+    border: 1px solid #fde047;
+    background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+    color: #fff;
     font-size: 12px;
     font-weight: 900;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 2px;
     cursor: pointer;
-    box-shadow:
-      0 4px 0 #5c2806,
-      0 6px 10px rgba(0,0,0,0.7),
-      inset 0 1px 0 rgba(255,255,255,0.85);
-    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
-    transition: transform 0.06s, box-shadow 0.06s;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
   }
 
   .recharge-btn:active {
-    transform: translateY(3px);
-    box-shadow:
-      0 1px 0 #5c2806,
-      0 2px 4px rgba(0,0,0,0.8),
-      inset 0 1px 2px rgba(0,0,0,0.35);
+    transform: scale(0.95);
   }
 
-  /* 内凹绒布筹码托盘 */
   .chips-scroll {
     display: flex;
     align-items: center;
     gap: 8px;
     overflow-x: auto;
     overflow-y: visible;
-    padding: 7px 8px;
+    padding: 7px 6px;
     scrollbar-width: none;
     flex: 1;
     min-width: 0;
-    background: rgba(0,0,0,0.48);
-    border-radius: 999px;
-    border: 1px solid rgba(212, 163, 56, 0.25);
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.85);
   }
   .chips-scroll::-webkit-scrollbar {
     display: none;
   }
 
-  /* 高度拟物赌场粘土/陶瓷筹码 */
   .chip-item {
-    width: 39px;
-    height: 39px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     flex-shrink: 0;
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 10px;
     font-weight: 900;
-    color: #ffffff;
+    color: #fff;
+    border: 2px dashed rgba(255,255,255,0.85);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(0,0,0,0.25);
     cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
     font-variant-numeric: tabular-nums;
-    /* 外圈锯齿白条纹 */
-    border: 3px dashed rgba(255, 255, 255, 0.92);
-    box-shadow:
-      0 4px 0 rgba(0, 0, 0, 0.78),
-      0 6px 9px rgba(0, 0, 0, 0.75),
-      inset 0 2px 3px rgba(255, 255, 255, 0.55),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.55);
-    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s;
-  }
-
-  /* 筹码内凹压纹圆环 */
-  .chip-item::after {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.45);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.55);
-    pointer-events: none;
   }
 
   .chip-item.selected {
-    transform: translateY(-4px) scale(1.08);
-    box-shadow:
-      0 7px 0 rgba(0, 0, 0, 0.65),
-      0 10px 16px rgba(250, 204, 21, 0.65),
-      0 0 0 2.5px #fff3b8,
-      inset 0 2px 3px rgba(255, 255, 255, 0.75);
+    transform: translateY(-3px) scale(1.06);
+    box-shadow: 0 4px 10px rgba(250, 204, 21, 0.65), 0 0 0 2px #fde047;
   }
 
-  .c-5    { background: radial-gradient(circle at 35% 30%, #94a3b8, #334155); }
-  .c-10   { background: radial-gradient(circle at 35% 30%, #60a5fa, #1e40af); }
-  .c-20   { background: radial-gradient(circle at 35% 30%, #34d399, #065f46); }
-  .c-50   { background: radial-gradient(circle at 35% 30%, #a78bfa, #4c1d95); }
-  .c-100  { background: radial-gradient(circle at 35% 30%, #f87171, #991b1b); }
-  .c-500  { background: radial-gradient(circle at 35% 30%, #fbbf24, #92400e); }
-  .c-1000 { background: radial-gradient(circle at 35% 30%, #f472b6, #831843); }
+  .c-5    { background: radial-gradient(circle, #64748b, #334155); }
+  .c-10   { background: radial-gradient(circle, #3b82f6, #1d4ed8); }
+  .c-20   { background: radial-gradient(circle, #10b981, #047857); }
+  .c-50   { background: radial-gradient(circle, #8b5cf6, #5b21b6); }
+  .c-100  { background: radial-gradient(circle, #ef4444, #b91c1c); }
+  .c-500  { background: radial-gradient(circle, #f59e0b, #b45309); }
+  .c-1000 { background: radial-gradient(circle, #ec4899, #831843); }
 
   .action-row {
     display: flex;
@@ -1209,15 +885,12 @@
 
   .total-bet-info {
     font-size: 12px;
-    color: var(--text-muted);
-    font-weight: 700;
+    color: var(--text-sub);
   }
   .total-bet-info strong {
-    color: #ffe27a;
-    font-size: 15px;
-    margin-left: 4px;
-    font-variant-numeric: tabular-nums;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    color: var(--gold);
+    font-size: 14px;
+    margin-left: 3px;
   }
 
   .action-btns {
@@ -1225,54 +898,27 @@
     gap: 8px;
   }
 
-  /* 实体红木黄铜操作按键 */
   .sec-btn {
-    padding: 6px 13px;
+    padding: 6px 12px;
     border-radius: 8px;
-    background: linear-gradient(180deg, #4b2618 0%, #261109 100%);
-    border: 1px solid rgba(212, 163, 56, 0.55);
-    color: #f8e7b8;
+    background: #1e273b;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #cbd5e1;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow:
-      0 3px 0 #120603,
-      0 4px 6px rgba(0,0,0,0.6),
-      inset 0 1px 0 rgba(255,255,255,0.22);
-    transition: transform 0.06s, box-shadow 0.06s;
   }
 
   .sec-btn:disabled {
-    opacity: 0.42;
+    opacity: 0.4;
     cursor: not-allowed;
-    box-shadow: none;
   }
 
   .sec-btn:not(:disabled):active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #120603, inset 0 2px 3px rgba(0,0,0,0.6);
+    transform: scale(0.95);
   }
 
-  /* 飞行筹码动画层 */
-  .flying-chip {
-    position: fixed;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0.9);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 9px;
-    font-weight: 900;
-    color: #fff;
-    pointer-events: none;
-    z-index: 80;
-    box-shadow: 0 5px 10px rgba(0,0,0,0.65);
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease-out;
-  }
-
-  /* 居中中奖/未中奖立体烫金奖章浮层 */
+  /* 居中中奖/未中奖圆形徽章浮层 */
   .center-overlay {
     position: absolute;
     inset: 0;
@@ -1280,12 +926,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 45;
+    z-index: 40;
   }
 
   .result-circle-badge {
-    width: 164px;
-    height: 164px;
+    width: 156px;
+    height: 156px;
     border-radius: 50%;
     display: flex;
     flex-direction: column;
@@ -1293,102 +939,68 @@
     justify-content: center;
     text-align: center;
     padding: 12px;
-    position: relative;
-    animation: badgeBounce 0.36s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    animation: badgeBounce 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28);
   }
 
-  .result-circle-badge::before {
-    content: '';
-    position: absolute;
-    inset: 6px;
-    border-radius: 50%;
-    border: 1.5px dashed rgba(255, 248, 200, 0.65);
-  }
-
-  /* 红色烫金浮雕大奖章 */
   .result-circle-badge.win {
-    background: radial-gradient(circle at 32% 25%, #ff5a79 0%, #c81e1e 65%, #690b0b 100%);
+    background: radial-gradient(circle at 30% 25%, #ff4d6d 0%, #dc2626 65%, #881337 100%);
     border: 4px solid #fde047;
-    box-shadow:
-      0 16px 38px rgba(0, 0, 0, 0.8),
-      0 0 32px rgba(253, 224, 71, 0.7),
-      inset 0 4px 8px rgba(255,255,255,0.45),
-      inset 0 -6px 12px rgba(60,0,0,0.65);
+    box-shadow: 0 14px 36px rgba(225, 29, 72, 0.65), 0 0 28px rgba(253, 224, 71, 0.55);
   }
 
   .result-circle-badge.win .res-title {
     font-size: 18px;
     font-weight: 900;
     color: #fef08a;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.65);
-    letter-spacing: 1.5px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.45);
+    letter-spacing: 1px;
   }
 
   .result-circle-badge.win .res-amount {
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 900;
     color: #ffffff;
     margin-top: 4px;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    text-shadow: 0 2px 6px rgba(0,0,0,0.45);
     font-variant-numeric: tabular-nums;
   }
 
-  /* 铁灰浮雕未中奖铭牌 */
   .result-circle-badge.lose {
-    background: radial-gradient(circle at 32% 25%, #64748b 0%, #334155 68%, #0f172a 100%);
-    border: 4px solid #cbd5e1;
-    box-shadow:
-      0 16px 34px rgba(0, 0, 0, 0.85),
-      inset 0 3px 6px rgba(255,255,255,0.35),
-      inset 0 -5px 10px rgba(0,0,0,0.7);
+    background: radial-gradient(circle at 30% 25%, #64748b 0%, #334155 70%, #1e293b 100%);
+    border: 3px solid #94a3b8;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.75);
   }
 
   .result-circle-badge.lose .res-title {
     font-size: 18px;
     font-weight: 900;
-    color: #f8fafc;
+    color: #f1f5f9;
     letter-spacing: 1px;
-    text-shadow: 0 2px 3px rgba(0,0,0,0.7);
   }
 
   .result-circle-badge.lose .res-sub {
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 700;
     color: #cbd5e1;
     margin-top: 6px;
   }
 
-  /* 金币彩带粒子 */
-  .confetti-piece {
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    pointer-events: none;
-    animation: confettiBurst 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  @keyframes confettiBurst {
-    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4); opacity: 0; }
-  }
-
   @keyframes popIn {
-    from { opacity: 0; transform: scale(0.84); }
+    from { opacity: 0; transform: scale(0.8); }
     to { opacity: 1; transform: scale(1); }
   }
 
   @keyframes badgeBounce {
-    0% { opacity: 0; transform: scale(0.35) rotate(-8deg); }
-    70% { opacity: 1; transform: scale(1.07) rotate(2deg); }
-    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    0% { opacity: 0; transform: scale(0.4); }
+    70% { opacity: 1; transform: scale(1.06); }
+    100% { opacity: 1; transform: scale(1); }
   }
 
-  /* 红木黄铜充值弹窗 */
+  /* 充值弹窗 */
   .modal-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.78);
+    background: rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(4px);
     display: none;
     align-items: center;
@@ -1404,29 +1016,24 @@
   .modal-card {
     width: 100%;
     max-width: 320px;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 6px),
-      linear-gradient(180deg, #36180e 0%, #1b0b06 100%);
-    border: 2px solid var(--brass-mid);
+    background: linear-gradient(180deg, #1b2438 0%, #111726 100%);
+    border: 1.5px solid var(--gold);
     border-radius: 16px;
     padding: 18px;
-    box-shadow:
-      0 22px 50px rgba(0,0,0,0.9),
-      inset 0 1px 0 rgba(255, 232, 158, 0.35);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.85);
     animation: popIn 0.2s ease-out;
   }
 
   .modal-title {
     font-size: 16px;
     font-weight: 900;
-    color: #ffe27a;
+    color: var(--gold);
     text-align: center;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.85);
   }
 
   .modal-desc {
     font-size: 12px;
-    color: var(--text-muted);
+    color: var(--text-sub);
     text-align: center;
     margin-top: 6px;
   }
@@ -1436,19 +1043,18 @@
     margin-top: 14px;
     padding: 10px 12px;
     border-radius: 10px;
-    border: 1.5px solid rgba(212, 163, 56, 0.55);
-    background: #0d0604;
-    color: #ffe27a;
-    font-size: 17px;
-    font-weight: 900;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    background: #0b0f17;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
     text-align: center;
     letter-spacing: 3px;
     outline: none;
-    box-shadow: inset 0 3px 8px rgba(0,0,0,0.9);
   }
 
   .card-input:focus {
-    border-color: #fde047;
+    border-color: var(--gold);
   }
 
   .card-input.shake {
@@ -1467,8 +1073,8 @@
     font-size: 12px;
     text-align: center;
     margin-top: 6px;
-    color: #fca5a5;
-    font-weight: 800;
+    color: #f87171;
+    font-weight: 700;
   }
 
   .modal-actions {
@@ -1481,66 +1087,53 @@
     flex: 1;
     padding: 9px 0;
     border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.2);
+    border: none;
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 800;
     cursor: pointer;
-    transition: transform 0.06s;
-  }
-
-  .modal-btn:active {
-    transform: translateY(2px);
   }
 
   .modal-btn.cancel {
-    background: linear-gradient(180deg, #4b2618 0%, #261109 100%);
-    color: #e2d4b7;
-    box-shadow: 0 3px 0 #120603;
+    background: #242f47;
+    color: #cbd5e1;
   }
 
   .modal-btn.confirm {
-    background: linear-gradient(180deg, #fce28b 0%, #d49b27 65%, #9e6d11 100%);
-    color: #241400;
-    border-color: #fff3b8;
-    box-shadow: 0 3px 0 #5c3a04;
+    background: linear-gradient(135deg, #f0c95c, #c59124);
+    color: #161002;
   }
 
-  /* 顶部黄铜轻提示 */
+  /* 轻提示 */
   .mini-toast {
     position: absolute;
     top: 54px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(180deg, #2d140c 0%, #140804 100%);
-    border: 1.5px solid var(--brass-mid);
-    color: #ffe89e;
-    padding: 6px 15px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--gold);
+    color: #fff;
+    padding: 6px 14px;
     border-radius: 999px;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
     z-index: 70;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
+    transition: opacity 0.2s;
     white-space: nowrap;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.85);
   }
   .mini-toast.show {
     opacity: 1;
-  /* 顶部黄铜轻提示已移至 bottom-dock 内部上方 */
+  }
 </style>
 </head>
 <body>
 <div class="app-shell">
-  <!-- 顶部黄铜红木栏 -->
+  <!-- 顶部栏（已删除图标与品牌名称，左侧留空） -->
   <header class="top-header">
-    <div class="brand-wrap">
-      <div class="brand-crown">皇</div>
-      <div class="brand-title">皇家国际</div>
-    </div>
+    <div class="brand-wrap"></div>
     <div class="header-right">
       <div class="balance-pill">
-        <span class="balance-coin-icon">¥</span>
         <span class="balance-label">余额</span>
         <span class="balance-value" id="balanceDisplay">100</span>
       </div>
@@ -1548,117 +1141,243 @@
     </div>
   </header>
 
-  <!-- 玩法切换与珠盘路单 -->
+  <!-- 玩法切换与路单 -->
   <div class="sub-bar">
     <div class="game-tabs">
       <button class="tab-btn active" data-game="k3">极速快三</button>
       <button class="tab-btn" data-game="bacc">经典庄闲</button>
+      <button class="tab-btn" data-game="pk10">极速赛车</button>
+      <button class="tab-btn" data-game="bull">百人斗牛</button>
+      <button class="tab-btn" data-game="lh">龙虎斗</button>
     </div>
     <div class="roadmap-strip" id="roadmapStrip"></div>
   </div>
 
-  <!-- 绿绒赌桌台面 -->
-  <div class="felt-table-surface" id="feltTable">
-    <!-- 开奖舞台（移除右上角重复状态胶囊，仅保留期号与台面标识） -->
-    <section class="stage-area">
-      <div class="stage-meta">
-        <span class="round-plaque" id="roundLabel">第 001 期</span>
-        <span class="table-hint-text">ROYAL VIP TABLE</span>
-      </div>
+  <!-- 开奖舞台 -->
+  <section class="stage-area">
+    <div class="stage-meta">
+      <span id="roundLabel">第 001 期</span>
+      <span class="phase-tag betting" id="phaseTag">请下注 6s</span>
+    </div>
 
-      <!-- 快三视图 -->
-      <div class="k3-stage-body" id="k3Stage">
-        <div class="dice-tray" id="diceBox">
-          <div class="die" id="die0"></div>
-          <div class="die" id="die1"></div>
-          <div class="die" id="die2"></div>
-        </div>
-        <div class="k3-summary">
-          <div class="k3-sum-num" id="k3SumText">11点</div>
-          <div class="k3-sum-desc" id="k3TypeText">大 · 单</div>
-        </div>
+    <!-- 1. 快三视图 -->
+    <div class="k3-stage-body" id="k3Stage">
+      <div class="dice-box" id="diceBox">
+        <div class="die" id="die0"></div>
+        <div class="die" id="die1"></div>
+        <div class="die" id="die2"></div>
       </div>
-
-      <!-- 庄闲视图 -->
-      <div class="bacc-stage-body" id="baccStage" style="display:none;">
-        <div class="hand-side">
-          <div class="hand-header player">
-            <span>闲 PLAYER</span>
-            <span class="hand-pts" id="playerPts">0点</span>
-          </div>
-          <div class="cards-row" id="playerCards"></div>
-        </div>
-        <div class="vs-badge">VS</div>
-        <div class="hand-side">
-          <div class="hand-header banker">
-            <span>庄 BANKER</span>
-            <span class="hand-pts" id="bankerPts">0点</span>
-          </div>
-          <div class="cards-row" id="bankerCards"></div>
-        </div>
+      <div class="k3-summary">
+        <div class="k3-sum-num" id="k3SumText">11点</div>
+        <div class="k3-sum-desc" id="k3TypeText">大 · 单</div>
       </div>
-    </section>
+    </div>
 
-    <!-- 独立居中状态提示条（唯一状态指示） -->
-    <div class="status-banner-slot" id="statusBannerSlot"></div>
-
-    <!-- 投注盘面 -->
-    <main class="board-wrap">
-      <!-- 快三盘面：第一行两大（大/小），第二行两小（单/双） -->
-      <div class="bet-grid-k3" id="k3Board">
-        <div class="bet-cell" data-bet="BIG">
-          <span class="bet-name red">大 (11-17)</span>
-          <span class="bet-odds">1 赔 1.95</span>
+    <!-- 2. 庄闲视图 -->
+    <div class="bacc-stage-body" id="baccStage" style="display:none;">
+      <div class="hand-side">
+        <div class="hand-header player">
+          <span>闲 PLAYER</span>
+          <span class="hand-pts" id="playerPts">0点</span>
         </div>
-        <div class="bet-cell" data-bet="SMALL">
-          <span class="bet-name blue">小 (4-10)</span>
-          <span class="bet-odds">1 赔 1.95</span>
-        </div>
-        <div class="bet-cell compact-cell" data-bet="ODD">
-          <span class="bet-name gold">单</span>
-          <span class="bet-odds">1 赔 1.95</span>
-        </div>
-        <div class="bet-cell compact-cell" data-bet="EVEN">
-          <span class="bet-name green">双</span>
-          <span class="bet-odds">1 赔 1.95</span>
-        </div>
+        <div class="cards-row" id="playerCards"></div>
       </div>
-
-      <!-- 庄闲盘面 -->
-      <div class="bet-grid-bacc" id="baccBoard" style="display:none;">
-        <div class="bet-cell" data-bet="PLAYER">
-          <span class="bet-name blue">闲</span>
-          <span class="bet-odds">1 赔 2.00</span>
+      <div class="vs-badge">VS</div>
+      <div class="hand-side">
+        <div class="hand-header banker">
+          <span>庄 BANKER</span>
+          <span class="hand-pts" id="bankerPts">0点</span>
         </div>
-        <div class="bet-cell" data-bet="TIE">
-          <span class="bet-name green">和</span>
-          <span class="bet-odds">1 赔 8.00</span>
-        </div>
-        <div class="bet-cell" data-bet="BANKER">
-          <span class="bet-name red">庄</span>
-          <span class="bet-odds">1 赔 1.95</span>
-        </div>
-        <div class="bet-cell" data-bet="P_PAIR">
-          <span class="bet-name blue">闲对</span>
-          <span class="bet-odds">1 赔 11</span>
-        </div>
-        <div class="bet-cell" data-bet="SUPER6">
-          <span class="bet-name gold">幸运六</span>
-          <span class="bet-odds">1 赔 12</span>
-        </div>
-        <div class="bet-cell" data-bet="B_PAIR">
-          <span class="bet-name red">庄对</span>
-          <span class="bet-odds">1 赔 11</span>
-        </div>
+        <div class="cards-row" id="bankerCards"></div>
       </div>
-    </main>
-  </div>
+    </div>
+
+    <!-- 3. 极速赛车视图 -->
+    <div class="pk10-stage-body" id="pk10Stage" style="display:none;">
+      <div class="pk10-track" id="pk10Track">
+        <div class="pk10-finish"></div>
+        <div class="pk10-lane"><div class="pk10-car pk-c1" id="pkCar0">01</div></div>
+        <div class="pk10-lane"><div class="pk10-car pk-c8" id="pkCar1">08</div></div>
+        <div class="pk10-lane"><div class="pk10-car pk-c4" id="pkCar2">04</div></div>
+      </div>
+      <div class="pk10-balls-row" id="pk10Balls"></div>
+      <div class="pk10-meta-info">
+        <span id="pk10ChampText">冠军: 01号</span>
+        <span id="pk10GyhText">冠亚和: 09 · 小 · 单</span>
+      </div>
+    </div>
+
+    <!-- 4. 百人斗牛视图 -->
+    <div class="bull-stage-body" id="bullStage" style="display:none;">
+      <div class="bull-side">
+        <div class="bull-top">
+          <span style="color:#f87171;">庄家</span>
+          <span class="bull-badge" id="bullBankerType">牛七</span>
+        </div>
+        <div class="bull-cards-fan" id="bullBankerCards"></div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="bull-side">
+        <div class="bull-top">
+          <span style="color:#60a5fa;" id="bullBestSeatLabel">闲家牌型</span>
+          <span class="bull-badge" id="bullPlayerType">天牛九</span>
+        </div>
+        <div class="bull-cards-fan" id="bullPlayerCards"></div>
+      </div>
+    </div>
+
+    <!-- 5. 龙虎斗视图 -->
+    <div class="bacc-stage-body" id="lhStage" style="display:none;">
+      <div class="hand-side">
+        <div class="hand-header banker">
+          <span>龙 DRAGON</span>
+          <span class="hand-pts" id="dragonPts">K (13)</span>
+        </div>
+        <div class="cards-row" id="dragonCards"></div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="hand-side">
+        <div class="hand-header player">
+          <span>虎 TIGER</span>
+          <span class="hand-pts" id="tigerPts">8 (8)</span>
+        </div>
+        <div class="cards-row" id="tigerCards"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 独立状态提示条 -->
+  <div class="status-banner-slot" id="statusBannerSlot"></div>
+
+  <!-- 投注盘面 -->
+  <main class="board-wrap">
+    <!-- 1. 快三盘面 -->
+    <div class="bet-grid-k3" id="k3Board">
+      <div class="bet-cell" data-bet="BIG">
+        <span class="bet-name red">大 (11-17)</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="SMALL">
+        <span class="bet-name blue">小 (4-10)</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="ODD">
+        <span class="bet-name gold">单</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="EVEN">
+        <span class="bet-name green">双</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+    </div>
+
+    <!-- 2. 庄闲盘面 -->
+    <div class="bet-grid-bacc" id="baccBoard" style="display:none;">
+      <div class="bet-cell" data-bet="PLAYER">
+        <span class="bet-name blue">闲</span>
+        <span class="bet-odds">1 赔 2.00</span>
+      </div>
+      <div class="bet-cell" data-bet="TIE">
+        <span class="bet-name green">和</span>
+        <span class="bet-odds">1 赔 8.00</span>
+      </div>
+      <div class="bet-cell" data-bet="BANKER">
+        <span class="bet-name red">庄</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="P_PAIR">
+        <span class="bet-name blue">闲对</span>
+        <span class="bet-odds">1 赔 11</span>
+      </div>
+      <div class="bet-cell" data-bet="SUPER6">
+        <span class="bet-name gold">幸运六</span>
+        <span class="bet-odds">1 赔 12</span>
+      </div>
+      <div class="bet-cell" data-bet="B_PAIR">
+        <span class="bet-name red">庄对</span>
+        <span class="bet-odds">1 赔 11</span>
+      </div>
+    </div>
+
+    <!-- 3. 极速赛车盘面 -->
+    <div class="bet-grid-pk10" id="pk10Board" style="display:none;">
+      <div class="bet-cell" data-bet="PK_BIG">
+        <span class="bet-name red">冠军大 (6-10)</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="PK_SMALL">
+        <span class="bet-name blue">冠军小 (1-5)</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="PK_GY_BIG">
+        <span class="bet-name gold">冠亚和大</span>
+        <span class="bet-odds">1 赔 2.15</span>
+      </div>
+      <div class="bet-cell" data-bet="PK_ODD">
+        <span class="bet-name red">冠军单</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="PK_EVEN">
+        <span class="bet-name green">冠军双</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="PK_GY_SMALL">
+        <span class="bet-name blue">冠亚和小</span>
+        <span class="bet-odds">1 赔 1.75</span>
+      </div>
+    </div>
+
+    <!-- 4. 百人斗牛盘面 -->
+    <div class="bet-grid-bull" id="bullBoard" style="display:none;">
+      <div class="bet-cell" data-bet="BULL_TIAN">
+        <span class="bet-name red">天门胜庄</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="BULL_DI">
+        <span class="bet-name blue">地门胜庄</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="BULL_XUAN">
+        <span class="bet-name gold">玄门胜庄</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="BULL_HUANG">
+        <span class="bet-name green">黄门胜庄</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+    </div>
+
+    <!-- 5. 龙虎斗盘面 -->
+    <div class="bet-grid-lh" id="lhBoard" style="display:none;">
+      <div class="bet-cell" data-bet="DRAGON">
+        <span class="bet-name red">龙</span>
+        <span class="bet-odds">1 赔 2.00</span>
+      </div>
+      <div class="bet-cell" data-bet="LH_TIE">
+        <span class="bet-name green">和</span>
+        <span class="bet-odds">1 赔 8.00</span>
+      </div>
+      <div class="bet-cell" data-bet="TIGER">
+        <span class="bet-name blue">虎</span>
+        <span class="bet-odds">1 赔 2.00</span>
+      </div>
+      <div class="bet-cell" data-bet="D_ODD">
+        <span class="bet-name red">龙单</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="T_ODD">
+        <span class="bet-name gold">虎单</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+      <div class="bet-cell" data-bet="T_EVEN">
+        <span class="bet-name blue">虎双</span>
+        <span class="bet-odds">1 赔 1.95</span>
+      </div>
+    </div>
+  </main>
 
   <!-- 底部操作栏 -->
   <footer class="bottom-dock">
-    <!-- 提示条位于底部筹码栏正上方 -->
-    <div class="mini-toast" id="miniToast"></div>
-
     <div class="chip-bar">
       <button class="recharge-btn" id="openRechargeBtn">+ 充值</button>
       <div class="chips-scroll" id="chipsContainer">
@@ -1680,13 +1399,13 @@
     </div>
   </footer>
 
-  <!-- 居中结算圆形奖章层 -->
+  <!-- 居中结算圆形徽章层 -->
   <div class="center-overlay" id="centerOverlay"></div>
 
   <!-- 充值卡密弹窗 -->
   <div class="modal-backdrop" id="rechargeModal">
     <div class="modal-card">
-      <div class="modal-title">皇家贵宾充值中心</div>
+      <div class="modal-title">余额充值中心</div>
       <div class="modal-desc">请输入指定充值卡密进行核销充值</div>
       <input type="text" inputmode="numeric" maxlength="12" class="card-input" id="cardCodeInput" placeholder="输入充值卡密" />
       <div class="modal-msg" id="modalMsg"></div>
@@ -1696,14 +1415,18 @@
       </div>
     </div>
   </div>
+
+  <!-- 顶部轻提示 -->
+  <div class="mini-toast" id="miniToast"></div>
 </div>
 
 <script>
 (() => {
-  const STORAGE_KEY = 'royal_intl_arcade_v2';
+  const STORAGE_KEY = 'arcade_hall_v3';
   const VALID_CARD_CODE = '67890';
   const RECHARGE_AMOUNT = 1000;
-  const LOCK_COUNTDOWN_SECONDS = 2; // 停止下注倒计时缩短至 2 秒
+
+  const GAMES = ['k3', 'bacc', 'pk10', 'bull', 'lh'];
 
   const state = {
     balance: 100,
@@ -1712,14 +1435,43 @@
     sound: true,
     phase: 'BETTING',
     timer: 6,
-    rounds: { k3: 1, bacc: 1 },
+    rounds: { k3: 1, bacc: 1, pk10: 1, bull: 1, lh: 1 },
     bets: {},
-    lastBets: { k3: {}, bacc: {} },
-    history: { k3: [], bacc: [] },
+    betChips: {}, // 记录每个格子的筹码堆叠列表
+    lastBets: { k3: {}, bacc: {}, pk10: {}, bull: {}, lh: {} },
+    lastBetChips: { k3: {}, bacc: {}, pk10: {}, bull: {}, lh: {} },
+    history: { k3: [], bacc: [], pk10: [], bull: [], lh: [] },
     lastDice: [3, 4, 4],
     lastBacc: {
       player: [{ r: 'K', s: '♠', v: 0 }, { r: '8', s: '♥', v: 8 }],
       banker: [{ r: '9', s: '♦', v: 9 }, { r: '7', s: '♣', v: 7 }]
+    },
+    lastPk10: [1, 8, 4, 2, 10, 6, 3, 9, 5, 7],
+    lastBull: {
+      banker: {
+        cards: [
+          { r: 'K', s: '♠', pts: 10, rankVal: 13 },
+          { r: '10', s: '♥', pts: 10, rankVal: 10 },
+          { r: 'J', s: '♦', pts: 10, rankVal: 11 },
+          { r: '7', s: '♣', pts: 7, rankVal: 7 },
+          { r: 'Q', s: '♠', pts: 10, rankVal: 12 }
+        ],
+        label: '牛七'
+      },
+      player: {
+        cards: [
+          { r: 'A', s: '♥', pts: 1, rankVal: 1 },
+          { r: '9', s: '♠', pts: 9, rankVal: 9 },
+          { r: 'K', s: '♦', pts: 10, rankVal: 13 },
+          { r: '9', s: '♣', pts: 9, rankVal: 9 },
+          { r: 'Q', s: '♥', pts: 10, rankVal: 12 }
+        ],
+        label: '天门·牛九'
+      }
+    },
+    lastLh: {
+      dragon: { r: 'K', s: '♠', rankVal: 13 },
+      tiger: { r: '8', s: '♦', rankVal: 8 }
     }
   };
 
@@ -1747,25 +1499,12 @@
     } catch (e) {}
   }
 
-  /* =========================================================
-     拟真物理音效合成引擎 (Web Audio API - 零外部音频依赖)
-     ========================================================= */
+  /* 优化后的 Web Audio 合成音效系统：清脆筹码碰撞、柔和倒计时、和弦派彩 */
   let audioCtx = null;
-  let noiseBuffer = null;
-
-  function ensureAudio() {
+  function getAudioCtx() {
     if (!state.sound) return null;
     try {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        // 预生成 1 秒白噪声缓冲供扑克牌摩擦与骰子碰撞滤波使用
-        const sampleRate = audioCtx.sampleRate;
-        noiseBuffer = audioCtx.createBuffer(1, sampleRate, sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < sampleRate; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     } catch (e) {
@@ -1773,131 +1512,50 @@
     }
   }
 
-  const SoundFX = {
-    // 1. 温润清脆的木质/玉石轻敲出筹码音效（420Hz + 630Hz 柔和双音）
-    chipClink() {
-      const ctx = ensureAudio();
+  const SFX = {
+    chip() {
+      const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-
-      const tones = [
-        { freq: 420, wave: 'sine', delay: 0, vol: 0.11 },
-        { freq: 630, wave: 'triangle', delay: 0.014, vol: 0.075 }
-      ];
-
-      tones.forEach(t => {
+      // 模拟陶瓷筹码清脆双声碰击
+      [1950, 2950].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = t.wave;
-        osc.frequency.setValueAtTime(t.freq, now + t.delay);
-        osc.frequency.exponentialRampToValueAtTime(t.freq * 0.78, now + t.delay + 0.042);
-
-        gain.gain.setValueAtTime(0.001, now + t.delay);
-        gain.gain.linearRampToValueAtTime(t.vol, now + t.delay + 0.004);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + t.delay + 0.045);
-
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.018);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + i * 0.018 + 0.045);
+        gain.gain.setValueAtTime(0.09, now + i * 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.018 + 0.055);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now + t.delay);
-        osc.stop(now + t.delay + 0.05);
+        osc.start(now + i * 0.018);
+        osc.stop(now + i * 0.018 + 0.06);
       });
     },
-
-    // 2. 机械按键轻触声
-    buttonClick(pitch = 680) {
-      const ctx = ensureAudio();
+    selectChip() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1100, now);
+      osc.frequency.exponentialRampToValueAtTime(1480, now + 0.045);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    },
+    tick(urgent = false) {
+      const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(pitch, now);
-      osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, now + 0.035);
-      gain.gain.setValueAtTime(0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.045);
-    },
-
-    // 3. 骰盅摇晃木质闷响
-    diceShake() {
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      for (let i = 0; i < 3; i++) {
-        const t = now + i * 0.055 + Math.random() * 0.02;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        const baseFreq = 260 + Math.random() * 140;
-        osc.frequency.setValueAtTime(baseFreq, t);
-        osc.frequency.exponentialRampToValueAtTime(95, t + 0.045);
-        gain.gain.setValueAtTime(0.11, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.055);
-      }
-    },
-
-    // 4. 骰子落桌定音
-    diceLand() {
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [0, 0.06, 0.13].forEach((offset, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520 - idx * 45, now + offset);
-        osc.frequency.exponentialRampToValueAtTime(160, now + offset + 0.06);
-        gain.gain.setValueAtTime(0.12, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.065);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + offset);
-        osc.stop(now + offset + 0.07);
-      });
-    },
-
-    // 5. 扑克牌发牌/翻牌纸张摩擦 "唰" 声
-    cardSlide() {
-      const ctx = ensureAudio();
-      if (!ctx || !noiseBuffer) return;
-      const now = ctx.currentTime;
-      const src = ctx.createBufferSource();
-      src.buffer = noiseBuffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1100, now);
-      filter.frequency.exponentialRampToValueAtTime(2800, now + 0.09);
-      filter.Q.value = 1.6;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.01, now);
-      gain.gain.linearRampToValueAtTime(0.16, now + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start(now);
-      src.stop(now + 0.12);
-    },
-
-    // 6. 倒计时滴答声
-    tick(urgent = false) {
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = urgent ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(urgent ? 920 : 620, now);
+      osc.frequency.setValueAtTime(urgent ? 980 : 740, now);
       gain.gain.setValueAtTime(urgent ? 0.055 : 0.03, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
       osc.connect(gain);
@@ -1905,81 +1563,89 @@
       osc.start(now);
       osc.stop(now + 0.045);
     },
-
-    // 7. 停止下注警示钟声 (2秒锁盘提示)
-    stopBetBell() {
-      const ctx = ensureAudio();
+    lock() {
+      const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      [880, 659.25].forEach((freq, i) => {
+      [660, 495].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + i * 0.11);
-        gain.gain.setValueAtTime(0.09, now + i * 0.11);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.18);
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        gain.gain.setValueAtTime(0.08, now + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.12);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now + i * 0.11);
-        osc.stop(now + i * 0.11 + 0.19);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.13);
       });
     },
-
-    // 8. 中奖欢庆和弦与金币叮当声
-    winFanfare() {
-      const ctx = ensureAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + i * 0.075);
-        gain.gain.setValueAtTime(0.09, now + i * 0.075);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + i * 0.075);
-        osc.stop(now + i * 0.075 + 0.36);
-      });
-    },
-
-    // 9. 未中奖低音提示
-    loseThud() {
-      const ctx = ensureAudio();
+    deal() {
+      const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(195, now);
-      osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
-      gain.gain.setValueAtTime(0.05, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.07);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.28);
+      osc.stop(now + 0.085);
     },
-
-    // 10. 充值成功金币入账音
-    cashRegister() {
-      const ctx = ensureAudio();
+    win() {
+      const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      [987.77, 1318.51, 1567.98].forEach((freq, i) => {
+      // 明亮大三和弦琶音 C5-E5-G5-C6
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.075);
+        gain.gain.setValueAtTime(0.11, now + i * 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.075);
+        osc.stop(now + i * 0.075 + 0.3);
+      });
+    },
+    lose() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [330, 277.18].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + i * 0.065);
-        gain.gain.setValueAtTime(0.09, now + i * 0.065);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.26);
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.06, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.18);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now + i * 0.065);
-        osc.stop(now + i * 0.065 + 0.27);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.2);
       });
+    },
+    clear() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.08);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
     }
   };
 
@@ -1991,50 +1657,45 @@
     el._t = setTimeout(() => el.classList.remove('show'), 1600);
   }
 
-  /* 抛出飞行筹码抛物线物理动效 */
-  function animateChipFlyToCell(targetCell, chipVal) {
-    const selectedChipEl = document.querySelector(`.chip-item[data-val="${chipVal}"]`) || document.querySelector('.chip-item.selected');
-    if (!selectedChipEl || !targetCell) return;
+  /* 通用牌组与工具 */
+  const SUITS = ['♠', '♥', '♣', '♦'];
+  const RANKS = [
+    { r: 'A', bacc: 1, pts: 1, rankVal: 1 },
+    { r: '2', bacc: 2, pts: 2, rankVal: 2 },
+    { r: '3', bacc: 3, pts: 3, rankVal: 3 },
+    { r: '4', bacc: 4, pts: 4, rankVal: 4 },
+    { r: '5', bacc: 5, pts: 5, rankVal: 5 },
+    { r: '6', bacc: 6, pts: 6, rankVal: 6 },
+    { r: '7', bacc: 7, pts: 7, rankVal: 7 },
+    { r: '8', bacc: 8, pts: 8, rankVal: 8 },
+    { r: '9', bacc: 9, pts: 9, rankVal: 9 },
+    { r: '10', bacc: 0, pts: 10, rankVal: 10 },
+    { r: 'J', bacc: 0, pts: 10, rankVal: 11 },
+    { r: 'Q', bacc: 0, pts: 10, rankVal: 12 },
+    { r: 'K', bacc: 0, pts: 10, rankVal: 13 }
+  ];
 
-    const startRect = selectedChipEl.getBoundingClientRect();
-    const endRect = targetCell.getBoundingClientRect();
-
-    const flyer = document.createElement('div');
-    flyer.className = `flying-chip c-${chipVal}`;
-    flyer.textContent = chipVal;
-    flyer.style.left = `${startRect.left + startRect.width / 2 - 16}px`;
-    flyer.style.top = `${startRect.top + startRect.height / 2 - 16}px`;
-    document.body.appendChild(flyer);
-
-    const dx = (endRect.left + endRect.width * 0.72) - (startRect.left + startRect.width / 2);
-    const dy = (endRect.top + endRect.height * 0.65) - (startRect.top + startRect.height / 2);
-
-    requestAnimationFrame(() => {
-      flyer.style.transform = `translate(${dx}px, ${dy}px) scale(0.75) rotate(220deg)`;
-      flyer.style.opacity = '0.2';
-    });
-
-    setTimeout(() => flyer.remove(), 350);
-  }
-
-  /* 中奖彩带金币迸发粒子 */
-  function spawnWinConfetti() {
-    const overlay = document.getElementById('centerOverlay');
-    const colors = ['#fde047', '#f59e0b', '#ef4444', '#ffffff', '#34d399'];
-    for (let i = 0; i < 28; i++) {
-      const p = document.createElement('div');
-      p.className = 'confetti-piece';
-      const angle = (Math.PI * 2 * i) / 28 + (Math.random() * 0.25);
-      const dist = 85 + Math.random() * 95;
-      p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-      p.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-      p.style.setProperty('--rot', `${Math.random() * 540 - 270}deg`);
-      p.style.background = colors[i % colors.length];
-      p.style.borderRadius = i % 2 === 0 ? '50%' : '2px';
-      overlay.appendChild(p);
+  function createShuffledDeck() {
+    const deck = [];
+    for (const s of SUITS) {
+      for (const item of RANKS) {
+        deck.push({ r: item.r, s, v: item.bacc, pts: item.pts, rankVal: item.rankVal });
+      }
     }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
   }
 
+  function drawCard() {
+    const s = SUITS[Math.floor(Math.random() * 4)];
+    const item = RANKS[Math.floor(Math.random() * 13)];
+    return { r: item.r, s, v: item.bacc, pts: item.pts, rankVal: item.rankVal };
+  }
+
+  /* 1. 快三渲染 */
   const PIP_MAP = {
     1: [4],
     2: [0, 8],
@@ -2062,6 +1723,7 @@
     });
   }
 
+  /* 2. 庄闲与龙虎渲染 */
   function renderCards(containerId, cards) {
     const el = document.getElementById(containerId);
     el.className = 'cards-row' + (cards.length >= 3 ? ' has-three' : '');
@@ -2080,68 +1742,148 @@
     return visible.reduce((sum, c) => sum + c.v, 0) % 10;
   }
 
-  /* 根据下注金额生成拟物筹码堆 HTML（最多叠放3片，确保不溢出小格子） */
-  function buildChipStackHTML(amt) {
-    const denoms = [1000, 500, 100, 50, 20, 10, 5];
-    let rem = amt;
-    const discs = [];
-    for (const d of denoms) {
-      while (rem >= d && discs.length < 3) {
-        discs.push(d);
-        rem -= d;
+  /* 3. 极速赛车渲染 */
+  function renderPk10(order, isRacing = false) {
+    const ballsEl = document.getElementById('pk10Balls');
+    ballsEl.innerHTML = order.map((num, idx) => {
+      const pad = String(num).padStart(2, '0');
+      return `<div class="pk-ball pk-c${num} ${idx === 0 ? 'champion' : ''}">${pad}</div>`;
+    }).join('');
+
+    const top3 = order.slice(0, 3);
+    top3.forEach((num, idx) => {
+      const car = document.getElementById('pkCar' + idx);
+      car.className = `pk10-car pk-c${num}`;
+      car.textContent = String(num).padStart(2, '0');
+      if (isRacing) {
+        car.style.left = `${20 + Math.floor(Math.random() * 55)}%`;
+      } else {
+        car.style.left = `${76 - idx * 14}%`;
       }
-    }
-    if (discs.length === 0) discs.push(5);
+    });
 
-    const discsHtml = discs.reverse().map((d, idx) =>
-      `<span class="stack-disc c-${d}" style="bottom:${idx * 2}px; z-index:${idx + 1};"></span>`
-    ).join('');
-
-    return `
-      <div class="table-chip-stack">
-        <div class="mini-stack-discs">${discsHtml}</div>
-        <span class="chip-amount-tag">${amt}</span>
-      </div>
-    `;
+    const champ = order[0];
+    const gyh = order[0] + order[1];
+    document.getElementById('pk10ChampText').textContent = `冠军: ${String(champ).padStart(2, '0')}号 (${champ >= 6 ? '大' : '小'}·${champ % 2 === 1 ? '单' : '双'})`;
+    document.getElementById('pk10GyhText').textContent = `冠亚和: ${gyh} · ${gyh > 11 ? '大' : '小'}`;
   }
 
-  function updateUI(bumpBalance = false) {
-    const balEl = document.getElementById('balanceDisplay');
-    balEl.textContent = Math.floor(state.balance);
-    if (bumpBalance) {
-      balEl.classList.remove('bump');
-      void balEl.offsetWidth;
-      balEl.classList.add('bump');
-      setTimeout(() => balEl.classList.remove('bump'), 220);
+  /* 4. 百人斗牛计算与渲染 */
+  function evalBullHand(cards) {
+    // 5张牌选3张凑10的倍数
+    let bestNiu = -1;
+    for (let i = 0; i < 3; i++) {
+      for (let j = i + 1; j < 4; j++) {
+        for (let k = j + 1; k < 5; k++) {
+          const sum3 = cards[i].pts + cards[j].pts + cards[k].pts;
+          if (sum3 % 10 === 0) {
+            const rem = cards.reduce((acc, c, idx) => (idx !== i && idx !== j && idx !== k ? acc + c.pts : acc), 0);
+            const niu = rem % 10 === 0 ? 10 : rem % 10;
+            if (niu > bestNiu) bestNiu = niu;
+          }
+        }
+      }
     }
+    const maxCard = cards.reduce((m, c) => (c.rankVal > m.rankVal ? c : m), cards[0]);
+    const names = ['无牛', '牛一', '牛二', '牛三', '牛四', '牛五', '牛六', '牛七', '牛八', '牛九', '牛牛'];
+    const level = bestNiu === -1 ? 0 : bestNiu;
+    return {
+      level,
+      label: names[level],
+      maxRank: maxCard.rankVal
+    };
+  }
 
+  function compareBull(playerEval, bankerEval) {
+    if (playerEval.level !== bankerEval.level) return playerEval.level > bankerEval.level;
+    return playerEval.maxRank > bankerEval.maxRank;
+  }
+
+  function renderBullFan(containerId, cards, faceDown = false) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = cards.map(c => {
+      if (faceDown) return `<div class="bull-mini-card back"></div>`;
+      const isRed = (c.s === '♥' || c.s === '♦');
+      return `<div class="bull-mini-card ${isRed ? 'red' : 'black'}">
+        <span>${c.r}</span>
+        <span style="align-self:flex-end;">${c.s}</span>
+      </div>`;
+    }).join('');
+  }
+
+  /* 5. 龙虎斗渲染 */
+  function renderLhStage(dragon, tiger, faceDown = false) {
+    if (faceDown) {
+      renderCards('dragonCards', [{ back: true }]);
+      renderCards('tigerCards', [{ back: true }]);
+      document.getElementById('dragonPts').textContent = '?';
+      document.getElementById('tigerPts').textContent = '?';
+    } else {
+      renderCards('dragonCards', [dragon]);
+      renderCards('tigerCards', [tiger]);
+      document.getElementById('dragonPts').textContent = `${dragon.r} (${dragon.rankVal}点)`;
+      document.getElementById('tigerPts').textContent = `${tiger.r} (${tiger.rankVal}点)`;
+    }
+  }
+
+  /* 对应面额筹码样式辅助函数 */
+  function getChipColorClass(val) {
+    if (val >= 1000) return 'c-1000';
+    if (val >= 500) return 'c-500';
+    if (val >= 100) return 'c-100';
+    if (val >= 50) return 'c-50';
+    if (val >= 20) return 'c-20';
+    if (val >= 10) return 'c-10';
+    return 'c-5';
+  }
+
+  function formatChipAmount(val) {
+    if (val >= 10000) return (val / 1000).toFixed(0) + 'k';
+    return String(val);
+  }
+
+  function updateUI(lastAddedKey = null) {
+    document.getElementById('balanceDisplay').textContent = Math.floor(state.balance);
     document.getElementById('soundToggle').textContent = state.sound ? '🔊' : '🔇';
 
     const rNum = String(state.rounds[state.game]).padStart(3, '0');
     document.getElementById('roundLabel').textContent = `第 ${rNum} 期`;
 
     const roadEl = document.getElementById('roadmapStrip');
-    const list = state.history[state.game].slice(-11);
+    const list = state.history[state.game].slice(-10);
     roadEl.innerHTML = list.map(item => `<span class="road-dot ${item.cls}">${item.txt}</span>`).join('');
 
-    const boardId = state.game === 'k3' ? 'k3Board' : 'baccBoard';
+    const boardId = `${state.game}Board`;
     const cells = document.querySelectorAll(`#${boardId} .bet-cell`);
     let totalBet = 0;
+
     cells.forEach(cell => {
       const key = cell.dataset.bet;
       const amt = state.bets[key] || 0;
       totalBet += amt;
-      const existingStack = cell.querySelector('.table-chip-stack');
+
+      let stack = cell.querySelector('.cell-chip-stack');
       if (amt > 0) {
         cell.classList.add('has-bet');
-        if (existingStack) {
-          existingStack.outerHTML = buildChipStackHTML(amt);
-        } else {
-          cell.insertAdjacentHTML('beforeend', buildChipStackHTML(amt));
+        if (!stack) {
+          stack = document.createElement('div');
+          stack.className = 'cell-chip-stack';
+          cell.appendChild(stack);
         }
+
+        const chipsArr = state.betChips[key] || [amt];
+        const visibleChips = chipsArr.slice(-3); // 最多显示最近3枚叠放立体感
+        stack.innerHTML = visibleChips.map((chipVal, idx) => {
+          const isTop = idx === visibleChips.length - 1;
+          const displayNum = isTop ? formatChipAmount(amt) : chipVal;
+          const colorCls = getChipColorClass(isTop ? chipVal : chipVal);
+          const popCls = (isTop && lastAddedKey === key) ? 'pop' : '';
+          const bottomOffset = idx * 4;
+          return `<div class="placed-chip ${colorCls} ${popCls}" style="bottom:${bottomOffset}px; z-index:${idx + 1};">${displayNum}</div>`;
+        }).join('');
       } else {
         cell.classList.remove('has-bet');
-        if (existingStack) existingStack.remove();
+        if (stack) stack.remove();
       }
     });
 
@@ -2153,60 +1895,41 @@
     document.getElementById('repeatBtn').disabled = !canOperate || !hasLast;
   }
 
-  /* 独立状态条渲染，包含 2 秒停止下注警示动效 */
   function renderPhaseBanner() {
     const tag = document.getElementById('phaseTag');
     const banner = document.getElementById('statusBannerSlot');
-    const feltTable = document.getElementById('feltTable');
 
     if (state.phase === 'BETTING') {
-      feltTable.classList.remove('locked-alert');
       tag.className = 'phase-tag betting';
-  /* 独立状态条渲染（仅在舞台与盘面之间的居中栏显示，不重复展示） */
-  function renderPhaseBanner() {
-    const banner = document.getElementById('statusBannerSlot');
-    const feltTable = document.getElementById('feltTable');
-
-    if (state.phase === 'BETTING') {
-      feltTable.classList.remove('locked-alert');
+      tag.textContent = `请下注 ${state.timer}s`;
       banner.innerHTML = `
         <div class="status-pill-inline">
           <span class="status-text">请下注</span>
           <span class="countdown-circle">${state.timer}</span>
         </div>`;
     } else if (state.phase === 'LOCKED') {
-      feltTable.classList.add('locked-alert');
+      tag.className = 'phase-tag locked';
+      tag.textContent = `停止下注 ${state.timer}s`;
       banner.innerHTML = `
         <div class="status-pill-inline stop-bet">
           <span class="status-text">停止下注</span>
           <span class="countdown-circle">${state.timer}</span>
         </div>`;
     } else if (state.phase === 'DEALING') {
-      feltTable.classList.remove('locked-alert');
+      tag.className = 'phase-tag dealing';
+      tag.textContent = '开奖中...';
       banner.innerHTML = `
         <div class="status-pill-inline dealing-state">
           <span class="status-text">正在开奖，请稍候...</span>
         </div>`;
     } else if (state.phase === 'RESULT') {
-      feltTable.classList.remove('locked-alert');
+      tag.className = 'phase-tag dealing';
+      tag.textContent = '本局结算';
       banner.innerHTML = `
         <div class="status-pill-inline">
           <span class="status-text">本局已结算</span>
         </div>`;
     }
-  }
-
-  const SUITS = ['♠', '♥', '♣', '♦'];
-  const RANKS = [
-    { r: 'A', v: 1 }, { r: '2', v: 2 }, { r: '3', v: 3 }, { r: '4', v: 4 },
-    { r: '5', v: 5 }, { r: '6', v: 6 }, { r: '7', v: 7 }, { r: '8', v: 8 },
-    { r: '9', v: 9 }, { r: '10', v: 0 }, { r: 'J', v: 0 }, { r: 'Q', v: 0 }, { r: 'K', v: 0 }
-  ];
-
-  function drawCard() {
-    const s = SUITS[Math.floor(Math.random() * 4)];
-    const item = RANKS[Math.floor(Math.random() * 13)];
-    return { r: item.r, s, v: item.v };
   }
 
   function simulateBaccarat() {
@@ -2241,10 +1964,11 @@
     updateUI();
 
     const currentBets = { ...state.bets };
-    const betKeys = Object.keys(currentBets);
-    const hasPlacedBet = betKeys.length > 0;
+    const currentChipStacks = JSON.parse(JSON.stringify(state.betChips));
+    const hasPlacedBet = Object.keys(currentBets).length > 0;
     if (hasPlacedBet) {
       state.lastBets[state.game] = { ...currentBets };
+      state.lastBetChips[state.game] = currentChipStacks;
     }
 
     let winKeys = [];
@@ -2252,10 +1976,8 @@
 
     if (state.game === 'k3') {
       renderDice(state.lastDice, true);
-      SoundFX.diceShake();
-      const shakeInterval = setInterval(() => SoundFX.diceShake(), 280);
+      SFX.deal();
       await sleep(1100);
-      clearInterval(shakeInterval);
 
       const dice = [
         Math.floor(Math.random() * 6) + 1,
@@ -2264,7 +1986,7 @@
       ];
       state.lastDice = dice;
       renderDice(dice, false);
-      SoundFX.diceLand();
+      SFX.deal();
 
       const sum = dice[0] + dice[1] + dice[2];
       const isTriple = (dice[0] === dice[1] && dice[1] === dice[2]);
@@ -2276,11 +1998,11 @@
       document.getElementById('k3SumText').textContent = `${sum}点`;
       if (isTriple) {
         document.getElementById('k3TypeText').textContent = '豹子通吃';
-        state.history.k3.push({ cls: 'road-triple', txt: '豹' });
+        state.history.k3.push({ cls: 'road-green', txt: '豹' });
       } else {
         document.getElementById('k3TypeText').textContent = `${isBig ? '大' : '小'} · ${isOdd ? '单' : '双'}`;
         state.history.k3.push({
-          cls: isBig ? 'road-big' : 'road-small',
+          cls: isBig ? 'road-red' : 'road-blue',
           txt: isBig ? '大' : '小'
         });
       }
@@ -2294,32 +2016,32 @@
         if (currentBets[k]) payout += currentBets[k] * 1.95;
       });
 
-    } else {
+    } else if (state.game === 'bacc') {
       const hand = simulateBaccarat();
       state.lastBacc = hand;
       renderCards('playerCards', [{ back: true }, { back: true }]);
       renderCards('bankerCards', [{ back: true }, { back: true }]);
       document.getElementById('playerPts').textContent = '?点';
       document.getElementById('bankerPts').textContent = '?点';
-      SoundFX.cardSlide();
-      await sleep(520);
+      SFX.deal();
+      await sleep(500);
 
       renderCards('playerCards', hand.player.slice(0, 2));
       document.getElementById('playerPts').textContent = `${calcBaccPoints(hand.player.slice(0, 2))}点`;
-      SoundFX.cardSlide();
-      await sleep(480);
+      SFX.deal();
+      await sleep(450);
 
       renderCards('bankerCards', hand.banker.slice(0, 2));
       document.getElementById('bankerPts').textContent = `${calcBaccPoints(hand.banker.slice(0, 2))}点`;
-      SoundFX.cardSlide();
+      SFX.deal();
 
       if (hand.player.length === 3 || hand.banker.length === 3) {
-        await sleep(520);
+        await sleep(500);
         renderCards('playerCards', hand.player);
         renderCards('bankerCards', hand.banker);
         document.getElementById('playerPts').textContent = `${calcBaccPoints(hand.player)}点`;
         document.getElementById('bankerPts').textContent = `${calcBaccPoints(hand.banker)}点`;
-        SoundFX.cardSlide();
+        SFX.deal();
       }
 
       const pPts = calcBaccPoints(hand.player);
@@ -2333,13 +2055,13 @@
       if (bPts > pPts) {
         winKeys.push('BANKER');
         if (bPts === 6) winKeys.push('SUPER6');
-        state.history.bacc.push({ cls: 'road-banker', txt: '庄' });
+        state.history.bacc.push({ cls: 'road-red', txt: '庄' });
       } else if (pPts > bPts) {
         winKeys.push('PLAYER');
-        state.history.bacc.push({ cls: 'road-player', txt: '闲' });
+        state.history.bacc.push({ cls: 'road-blue', txt: '闲' });
       } else {
         winKeys.push('TIE');
-        state.history.bacc.push({ cls: 'road-tie', txt: '和' });
+        state.history.bacc.push({ cls: 'road-green', txt: '和' });
       }
 
       const ODDS = { BANKER: 1.95, PLAYER: 2.0, TIE: 8.0, P_PAIR: 11, B_PAIR: 11, SUPER6: 12 };
@@ -2350,9 +2072,140 @@
         if (currentBets['BANKER']) payout += currentBets['BANKER'];
         if (currentBets['PLAYER']) payout += currentBets['PLAYER'];
       }
+
+    } else if (state.game === 'pk10') {
+      // 极速赛车冲刺动画
+      for (let step = 0; step < 4; step++) {
+        const tempOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].sort(() => Math.random() - 0.5);
+        renderPk10(tempOrder, true);
+        SFX.tick(true);
+        await sleep(280);
+      }
+      const finalOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].sort(() => Math.random() - 0.5);
+      state.lastPk10 = finalOrder;
+      renderPk10(finalOrder, false);
+      SFX.deal();
+
+      const champ = finalOrder[0];
+      const gyh = finalOrder[0] + finalOrder[1];
+
+      if (champ >= 6) winKeys.push('PK_BIG');
+      else winKeys.push('PK_SMALL');
+
+      if (champ % 2 === 1) winKeys.push('PK_ODD');
+      else winKeys.push('PK_EVEN');
+
+      if (gyh > 11) winKeys.push('PK_GY_BIG');
+      else winKeys.push('PK_GY_SMALL');
+
+      state.history.pk10.push({
+        cls: champ >= 6 ? 'road-red' : 'road-blue',
+        txt: String(champ).padStart(2, '0')
+      });
+
+      const PK_ODDS = {
+        PK_BIG: 1.95, PK_SMALL: 1.95,
+        PK_ODD: 1.95, PK_EVEN: 1.95,
+        PK_GY_BIG: 2.15, PK_GY_SMALL: 1.75
+      };
+      winKeys.forEach(k => {
+        if (currentBets[k]) payout += currentBets[k] * PK_ODDS[k];
+      });
+
+    } else if (state.game === 'bull') {
+      const deck = createShuffledDeck();
+      const bankerCards = deck.slice(0, 5);
+      const seats = {
+        BULL_TIAN: { name: '天门', cards: deck.slice(5, 10) },
+        BULL_DI: { name: '地门', cards: deck.slice(10, 15) },
+        BULL_XUAN: { name: '玄门', cards: deck.slice(15, 20) },
+        BULL_HUANG: { name: '黄门', cards: deck.slice(20, 25) }
+      };
+
+      renderBullFan('bullBankerCards', bankerCards, true);
+      renderBullFan('bullPlayerCards', seats.BULL_TIAN.cards, true);
+      document.getElementById('bullBankerType').textContent = '发牌中';
+      document.getElementById('bullPlayerType').textContent = '发牌中';
+      SFX.deal();
+      await sleep(750);
+
+      const bEval = evalBullHand(bankerCards);
+      let winCount = 0;
+      let showcaseSeat = seats.BULL_TIAN;
+      let showcaseEval = evalBullHand(seats.BULL_TIAN.cards);
+
+      for (const [key, seat] of Object.entries(seats)) {
+        const pEval = evalBullHand(seat.cards);
+        if (compareBull(pEval, bEval)) {
+          winKeys.push(key);
+          winCount++;
+          showcaseSeat = seat;
+          showcaseEval = pEval;
+        }
+      }
+
+      state.lastBull = {
+        banker: { cards: bankerCards, label: bEval.label },
+        player: { cards: showcaseSeat.cards, label: `${showcaseSeat.name}·${showcaseEval.label}` }
+      };
+
+      renderBullFan('bullBankerCards', bankerCards, false);
+      renderBullFan('bullPlayerCards', showcaseSeat.cards, false);
+      document.getElementById('bullBankerType').textContent = bEval.label;
+      document.getElementById('bullBestSeatLabel').textContent = `${showcaseSeat.name}牌型`;
+      document.getElementById('bullPlayerType').textContent = showcaseEval.label;
+      SFX.deal();
+
+      state.history.bull.push({
+        cls: winCount >= 2 ? 'road-blue' : 'road-red',
+        txt: `${winCount}胜`
+      });
+
+      winKeys.forEach(k => {
+        if (currentBets[k]) payout += currentBets[k] * 1.95;
+      });
+
+    } else if (state.game === 'lh') {
+      const dragon = drawCard();
+      const tiger = drawCard();
+      state.lastLh = { dragon, tiger };
+
+      renderLhStage(dragon, tiger, true);
+      SFX.deal();
+      await sleep(600);
+
+      renderLhStage(dragon, tiger, false);
+      SFX.deal();
+
+      if (dragon.rankVal > tiger.rankVal) {
+        winKeys.push('DRAGON');
+        state.history.lh.push({ cls: 'road-red', txt: '龙' });
+      } else if (tiger.rankVal > dragon.rankVal) {
+        winKeys.push('TIGER');
+        state.history.lh.push({ cls: 'road-blue', txt: '虎' });
+      } else {
+        winKeys.push('LH_TIE');
+        state.history.lh.push({ cls: 'road-green', txt: '和' });
+      }
+
+      if (dragon.rankVal % 2 === 1) winKeys.push('D_ODD');
+      if (tiger.rankVal % 2 === 1) winKeys.push('T_ODD');
+      else winKeys.push('T_EVEN');
+
+      const LH_ODDS = {
+        DRAGON: 2.0, TIGER: 2.0, LH_TIE: 8.0,
+        D_ODD: 1.95, T_ODD: 1.95, T_EVEN: 1.95
+      };
+      winKeys.forEach(k => {
+        if (currentBets[k]) payout += currentBets[k] * LH_ODDS[k];
+      });
+      if (winKeys.includes('LH_TIE')) {
+        if (currentBets['DRAGON']) payout += currentBets['DRAGON'] * 0.5;
+        if (currentBets['TIGER']) payout += currentBets['TIGER'] * 0.5;
+      }
     }
 
-    const boardId = state.game === 'k3' ? 'k3Board' : 'baccBoard';
+    const boardId = `${state.game}Board`;
     winKeys.forEach(k => {
       const cell = document.querySelector(`#${boardId} .bet-cell[data-bet="${k}"]`);
       if (cell) cell.classList.add('winner');
@@ -2366,7 +2219,7 @@
 
     state.rounds[state.game] += 1;
     saveState();
-    updateUI(roundedPayout > 0);
+    updateUI();
 
     state.phase = 'RESULT';
     renderPhaseBanner();
@@ -2374,22 +2227,21 @@
 
     if (hasPlacedBet) {
       if (roundedPayout > totalBet) {
-        SoundFX.winFanfare();
+        SFX.win();
         overlay.innerHTML = `
           <div class="result-circle-badge win">
             <div class="res-title">已中奖金</div>
             <div class="res-amount">+${roundedPayout}</div>
           </div>`;
-        spawnWinConfetti();
       } else if (roundedPayout === totalBet && roundedPayout > 0) {
-        SoundFX.chipClink();
+        SFX.win();
         overlay.innerHTML = `
           <div class="result-circle-badge win">
             <div class="res-title">和局退本</div>
             <div class="res-amount">+${roundedPayout}</div>
           </div>`;
       } else {
-        SoundFX.loseThud();
+        SFX.lose();
         overlay.innerHTML = `
           <div class="result-circle-badge lose">
             <div class="res-title">未中奖</div>
@@ -2405,6 +2257,7 @@
     overlay.innerHTML = '';
     document.querySelectorAll('.bet-cell.winner').forEach(el => el.classList.remove('winner'));
     state.bets = {};
+    state.betChips = {};
     state.phase = 'BETTING';
     state.timer = 6;
     renderPhaseBanner();
@@ -2415,27 +2268,23 @@
     return new Promise(res => setTimeout(res, ms));
   }
 
-  /* 主节奏时钟：6秒下注 -> 2秒停止下注 -> 开奖结算 */
   setInterval(() => {
     if (state.phase === 'BETTING') {
       state.timer -= 1;
       if (state.timer > 0) {
-        SoundFX.tick(state.timer <= 2);
+        SFX.tick(state.timer <= 2);
         renderPhaseBanner();
       } else {
         state.phase = 'LOCKED';
-        state.timer = LOCK_COUNTDOWN_SECONDS; // 2 秒停止下注倒计时
-        SoundFX.stopBetBell();
-        if (navigator.vibrate) {
-          try { navigator.vibrate(45); } catch (e) {}
-        }
+        state.timer = 3;
+        SFX.lock();
         renderPhaseBanner();
         updateUI();
       }
     } else if (state.phase === 'LOCKED') {
       state.timer -= 1;
       if (state.timer > 0) {
-        SoundFX.tick(true);
+        SFX.tick(true);
         renderPhaseBanner();
       } else {
         runDealAndSettle();
@@ -2447,22 +2296,23 @@
     cell.addEventListener('click', () => {
       if (state.phase !== 'BETTING') {
         showMiniToast('当前已停止下注，请等待下局');
-        SoundFX.buttonClick(260);
         return;
       }
       const chip = state.selectedChip;
       if (state.balance < chip) {
         showMiniToast('余额不足，请先点击左下角充值');
-        SoundFX.loseThud();
+        SFX.lose();
         return;
       }
       const key = cell.dataset.bet;
       state.balance -= chip;
       state.bets[key] = (state.bets[key] || 0) + chip;
-      SoundFX.chipClink();
-      animateChipFlyToCell(cell, chip);
+      if (!state.betChips[key]) state.betChips[key] = [];
+      state.betChips[key].push(chip);
+
+      SFX.chip();
       saveState();
-      updateUI();
+      updateUI(key);
     });
   });
 
@@ -2471,7 +2321,7 @@
       document.querySelectorAll('.chip-item').forEach(c => c.classList.remove('selected'));
       chipEl.classList.add('selected');
       state.selectedChip = Number(chipEl.dataset.val);
-      SoundFX.chipClink();
+      SFX.selectChip();
     });
   });
 
@@ -2481,30 +2331,31 @@
     if (refund > 0) {
       state.balance += refund;
       state.bets = {};
-      SoundFX.buttonClick(460);
+      state.betChips = {};
+      SFX.clear();
       saveState();
-      updateUI(true);
+      updateUI();
     }
   });
 
   document.getElementById('repeatBtn').addEventListener('click', () => {
     if (state.phase !== 'BETTING') return;
     const prev = state.lastBets[state.game] || {};
+    const prevChips = state.lastBetChips[state.game] || {};
     const needed = Object.values(prev).reduce((a, b) => a + b, 0);
     if (needed <= 0) return;
     if (state.balance < needed) {
       showMiniToast('余额不足以重复上局');
-      SoundFX.loseThud();
+      SFX.lose();
       return;
     }
     state.balance -= needed;
-    const boardId = state.game === 'k3' ? 'k3Board' : 'baccBoard';
     for (const [k, v] of Object.entries(prev)) {
       state.bets[k] = (state.bets[k] || 0) + v;
-      const targetCell = document.querySelector(`#${boardId} .bet-cell[data-bet="${k}"]`);
-      if (targetCell) animateChipFlyToCell(targetCell, state.selectedChip);
+      const arr = prevChips[k] || [v];
+      state.betChips[k] = (state.betChips[k] || []).concat(arr);
     }
-    SoundFX.chipClink();
+    SFX.chip();
     saveState();
     updateUI();
   });
@@ -2520,17 +2371,18 @@
       const refund = Object.values(state.bets).reduce((a, b) => a + b, 0);
       state.balance += refund;
       state.bets = {};
+      state.betChips = {};
       state.game = target;
 
-      SoundFX.buttonClick(760);
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
 
-      document.getElementById('k3Stage').style.display = target === 'k3' ? 'flex' : 'none';
-      document.getElementById('k3Board').style.display = target === 'k3' ? 'grid' : 'none';
-      document.getElementById('baccStage').style.display = target === 'bacc' ? 'flex' : 'none';
-      document.getElementById('baccBoard').style.display = target === 'bacc' ? 'grid' : 'none';
+      GAMES.forEach(g => {
+        document.getElementById(`${g}Stage`).style.display = target === g ? 'flex' : 'none';
+        document.getElementById(`${g}Board`).style.display = target === g ? 'grid' : 'none';
+      });
 
+      SFX.selectChip();
       state.timer = 6;
       renderPhaseBanner();
       updateUI();
@@ -2539,7 +2391,7 @@
 
   document.getElementById('soundToggle').addEventListener('click', () => {
     state.sound = !state.sound;
-    if (state.sound) SoundFX.buttonClick(820);
+    if (state.sound) SFX.selectChip();
     saveState();
     updateUI();
   });
@@ -2549,7 +2401,6 @@
   const modalMsg = document.getElementById('modalMsg');
 
   document.getElementById('openRechargeBtn').addEventListener('click', () => {
-    SoundFX.buttonClick(740);
     codeInput.value = '';
     modalMsg.textContent = '';
     codeInput.classList.remove('shake');
@@ -2558,7 +2409,6 @@
   });
 
   document.getElementById('cancelRechargeBtn').addEventListener('click', () => {
-    SoundFX.buttonClick(480);
     modal.classList.remove('open');
   });
 
@@ -2567,16 +2417,16 @@
     if (val === VALID_CARD_CODE) {
       state.balance += RECHARGE_AMOUNT;
       saveState();
-      updateUI(true);
+      updateUI();
       modal.classList.remove('open');
-      SoundFX.cashRegister();
+      SFX.win();
       showMiniToast(`充值成功！余额 +${RECHARGE_AMOUNT}`);
     } else {
       modalMsg.textContent = '卡密错误，请重新输入';
       codeInput.classList.remove('shake');
       void codeInput.offsetWidth;
       codeInput.classList.add('shake');
-      SoundFX.loseThud();
+      SFX.lose();
     }
   }
 
@@ -2591,6 +2441,10 @@
   renderCards('bankerCards', state.lastBacc.banker);
   document.getElementById('playerPts').textContent = `${calcBaccPoints(state.lastBacc.player)}点`;
   document.getElementById('bankerPts').textContent = `${calcBaccPoints(state.lastBacc.banker)}点`;
+  renderPk10(state.lastPk10, false);
+  renderBullFan('bullBankerCards', state.lastBull.banker.cards, false);
+  renderBullFan('bullPlayerCards', state.lastBull.player.cards, false);
+  renderLhStage(state.lastLh.dragon, state.lastLh.tiger, false);
   renderPhaseBanner();
   updateUI();
 })();
