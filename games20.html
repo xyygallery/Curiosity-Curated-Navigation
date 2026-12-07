@@ -1,0 +1,4910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title></title>
+<style>
+  :root {
+    --bg-canvas: #0f141c;
+    --bg-surface: #18212e;
+    --bg-surface-alt: #212c3d;
+    --bg-felt: #154939;
+    --bg-cell: #1c5c49;
+    --accent: #eab308;
+    --accent-soft: rgba(234, 179, 8, 0.16);
+    --text-primary: #f1f5f9;
+    --text-muted: #94a3b8;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --info: #3b82f6;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    touch-action: pan-x pan-y;
+    overscroll-behavior: none;
+  }
+
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 顶部单栏：玩法收纳框 + 路单条 */
+  .sub-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: calc(8px + env(safe-area-inset-top)) 10px 4px;
+    padding: 6px 9px;
+    border-radius: 13px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    gap: 8px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 50;
+  }
+
+  .game-picker-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .game-picker-btn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--bg-surface-alt);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .game-picker-btn.closed-mode {
+    color: #cbd5e1;
+  }
+
+  .game-picker-btn:active {
+    transform: translateY(1px);
+  }
+
+  .picker-caret {
+    font-size: 9px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+
+  .game-picker-wrap.open .picker-caret {
+    transform: rotate(180deg);
+  }
+
+  /* 玩法分类抽屉（20个游戏 + 彩票与棋牌双分类） */
+  .game-drawer {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    width: 296px;
+    max-height: 68dvh;
+    background: #1e2838;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 9px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 55;
+  }
+
+  .game-picker-wrap.open .game-drawer {
+    display: flex;
+    animation: popIn 0.14s ease-out;
+  }
+
+  .drawer-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    background: #131a24;
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .drawer-tab {
+    padding: 5px 2px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.12s, color 0.12s;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .drawer-tab.active {
+    background: var(--bg-surface-alt);
+    color: var(--accent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    overflow-y: auto;
+    max-height: 52dvh;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .drawer-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .drawer-option {
+    padding: 7px 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    touch-action: manipulation;
+  }
+
+  .drawer-option.active {
+    background: var(--accent);
+    color: #111827;
+    font-weight: 900;
+    box-shadow: 0 2px 0 #b45309;
+  }
+
+  .drawer-option.is-closed {
+    color: #64748b;
+    background: #121720;
+  }
+
+  .closed-mini-tag {
+    font-size: 9px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(148, 163, 184, 0.16);
+    color: #94a3b8;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .roadmap-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    justify-content: flex-end;
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-surface-alt);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+    border-radius: 9px;
+    padding: 3px 8px;
+    min-height: 28px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .roadmap-strip.disabled {
+    cursor: default;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  .road-dot {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .road-red { background: #dc2626; }
+  .road-blue { background: #2563eb; }
+  .road-green { background: #16a34a; }
+  .road-gold { background: #d97706; }
+
+  /* 主内容区域包装层 */
+  .play-body-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 全覆盖毛玻璃关盘层 */
+  .closed-game-overlay {
+    position: absolute;
+    inset: 4px 10px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(15, 22, 33, 0.62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.35);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    z-index: 42;
+    border-radius: 16px;
+  }
+
+  .closed-game-overlay.open {
+    display: flex;
+  }
+
+  .closed-badge-pill {
+    padding: 7px 18px;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .closed-times-box {
+    background: rgba(30, 41, 59, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #f8fafc;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .closed-times-box strong {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 开奖结果舞台区 */
+  .stage-area {
+    margin: 3px 10px 4px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 8px 12px 9px;
+    height: 136px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .stage-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .stage-round-badge {
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.3px;
+  }
+
+  .stage-hint-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* 骰子舞台 */
+  .k3-stage-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex: 1;
+    padding-top: 4px;
+  }
+
+  .dice-box {
+    display: flex;
+    gap: 12px;
+  }
+
+  .die {
+    width: 44px;
+    height: 44px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 3px 0 #94a3b8, 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 1.5px 0 #ffffff;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 6px;
+    gap: 2px;
+    will-change: transform;
+  }
+
+  .die.rolling {
+    animation: shakeDice 0.15s infinite alternate ease-in-out;
+  }
+
+  @keyframes shakeDice {
+    0% { transform: translate3d(0, -2px, 0) rotate(-8deg); }
+    100% { transform: translate3d(0, 2px, 0) rotate(8deg); }
+  }
+
+  .pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1e293b;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45);
+    margin: auto;
+  }
+  .pip.red { background: #dc2626; width: 9px; height: 9px; }
+
+  .k3-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--bg-surface-alt);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    padding: 7px 14px;
+    border-radius: 10px;
+    min-width: 86px;
+  }
+
+  .k3-sum-num {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+
+  .k3-sum-desc {
+    font-size: 11px;
+    color: var(--text-primary);
+    margin-top: 3px;
+    font-weight: 700;
+  }
+
+  /* 扑克双边对决舞台 */
+  .bacc-stage-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex: 1;
+    gap: 8px;
+    padding-top: 4px;
+    overflow: hidden;
+  }
+
+  .hand-side {
+    width: 46%;
+    height: 100%;
+    background: var(--bg-surface-alt);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
+    border-radius: 10px;
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .hand-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .hand-header.player { color: #60a5fa; }
+  .hand-header.banker { color: #f87171; }
+
+  .hand-pts {
+    background: rgba(255,255,255,0.08);
+    padding: 1px 7px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 10px;
+  }
+
+  .cards-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .poker-card {
+    width: 38px;
+    height: 52px;
+    background: #ffffff;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2.5px 0 #94a3b8, 0 4px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 5px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .cards-row.has-three .poker-card {
+    width: 33px;
+    height: 48px;
+    padding: 2px 4px;
+  }
+
+  .poker-card.red { color: #dc2626; }
+  .poker-card.black { color: #0f172a; }
+
+  .poker-card.back {
+    background: #1e3a8a;
+    border: 1.5px solid #93c5fd;
+    box-shadow: 0 2.5px 0 #172554, 0 4px 8px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+  }
+
+  .card-rank {
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .cards-row.has-three .card-rank {
+    font-size: 10px;
+  }
+
+  .card-suit {
+    font-size: 14px;
+    line-height: 1;
+    align-self: flex-end;
+  }
+
+  .cards-row.has-three .card-suit {
+    font-size: 12px;
+  }
+
+  .vs-badge {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--text-muted);
+  }
+
+  /* 彩票球号舞台（六合彩 / PK10 / 时时彩 / 快乐8 / 福彩3D / 大乐透） */
+  .lhc-stage-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    flex: 1;
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .lhc-balls-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .lhc-ball {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), inset 0 1.5px 2px rgba(255, 255, 255, 0.35);
+    will-change: transform;
+  }
+
+  .lhc-ball.red { background: #dc2626; }
+  .lhc-ball.blue { background: #2563eb; }
+  .lhc-ball.green { background: #16a34a; }
+  .lhc-ball.gold { background: #d97706; }
+
+  .lhc-ball.special {
+    width: 36px;
+    height: 36px;
+    font-size: 12.5px;
+    outline: 2px solid var(--accent);
+  }
+
+  .lhc-ball.rolling {
+    animation: shakeDice 0.14s infinite alternate ease-in-out;
+  }
+
+  .lhc-plus {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  .lhc-meta-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-surface-alt);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  /* 扇形多牌舞台（斗牛 / 十三水 / 跑得快） */
+  .bull-stage-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1;
+    padding-top: 4px;
+  }
+
+  .bull-side {
+    flex: 1;
+    height: 100%;
+    background: var(--bg-surface-alt);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bull-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .bull-badge {
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .bull-cards-fan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 8px;
+  }
+
+  .bull-mini-card {
+    width: 29px;
+    height: 42px;
+    background: #fff;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 0 #94a3b8, -1px 2px 5px rgba(0, 0, 0, 0.32), inset 0 1px 0 #ffffff;
+    margin-left: -8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px 3px;
+    font-size: 10px;
+    font-weight: 900;
+  }
+  .bull-mini-card.red { color: #dc2626; }
+  .bull-mini-card.black { color: #0f172a; }
+  .bull-mini-card.back {
+    background: #1e3a8a;
+    border-color: #93c5fd;
+    box-shadow: 0 2px 0 #172554;
+  }
+
+  /* 轮盘与鱼虾蟹舞台 */
+  .wheel-stage-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex: 1;
+    padding-top: 4px;
+  }
+
+  .wheel-ball-display {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.3);
+  }
+
+  .wheel-ball-display.red { background: #dc2626; }
+  .wheel-ball-display.black { background: #1e293b; }
+  .wheel-ball-display.green { background: #16a34a; }
+
+  .yxx-box {
+    display: flex;
+    gap: 10px;
+  }
+
+  .yxx-die {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: #fef9c3;
+    border: 1px solid #eab308;
+    box-shadow: 0 3px 0 #ca8a04, 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 1.5px 0 #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+  }
+
+  .yxx-die.rolling {
+    animation: shakeDice 0.15s infinite alternate ease-in-out;
+  }
+
+  .yxx-icon {
+    font-size: 19px;
+    line-height: 1.1;
+  }
+
+  .yxx-name {
+    font-size: 10px;
+    font-weight: 800;
+    color: #78350f;
+  }
+
+  /* 趣味小游戏舞台动画（射击弓箭靶子 / 幸运转盘 / 手枪轮盘 / 飞镖气球 / 掷币寻宝） */
+  .mini-stage-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex: 1;
+    padding-top: 4px;
+  }
+
+  .mini-visual-box {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    background: var(--bg-surface-alt);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .mini-emoji-main {
+    font-size: 32px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  .mini-emoji-main.spin-loop {
+    animation: miniSpinLoop 0.9s linear infinite;
+  }
+
+  .mini-emoji-main.aim-loop {
+    animation: miniAimLoop 0.85s ease-in-out infinite alternate;
+  }
+
+  .mini-emoji-main.pulse-loop {
+    animation: miniPulseLoop 0.7s ease-in-out infinite alternate;
+  }
+
+  .mini-sub-tag {
+    position: absolute;
+    bottom: 4px;
+    right: 6px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fde047;
+    background: rgba(15, 23, 42, 0.72);
+    padding: 0 5px;
+    border-radius: 5px;
+  }
+
+  @keyframes miniSpinLoop {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.08); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  @keyframes miniAimLoop {
+    0% { transform: translate3d(-5px, -3px, 0) rotate(-8deg) scale(0.96); }
+    100% { transform: translate3d(5px, 3px, 0) rotate(8deg) scale(1.06); }
+  }
+
+  @keyframes miniPulseLoop {
+    0% { transform: scale(0.92) rotate(-4deg); }
+    100% { transform: scale(1.1) rotate(4deg); }
+  }
+
+  /* 麻将牌舞台（四川麻将 / 广东麻将） */
+  .mj-tile {
+    width: 34px;
+    height: 48px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 3px 0 #15803d, 0 5px 9px rgba(0, 0, 0, 0.38), inset 0 1.5px 0 #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .mj-tile.red { color: #dc2626; }
+  .mj-tile.green { color: #15803d; }
+  .mj-tile.blue { color: #1d4ed8; }
+  .mj-tile.back {
+    background: #15803d;
+    border-color: #86efac;
+    box-shadow: 0 3px 0 #14532d;
+  }
+
+  .mj-num {
+    font-size: 13px;
+    line-height: 1.05;
+  }
+
+  .mj-suit {
+    font-size: 12px;
+    line-height: 1.05;
+    margin-top: 1px;
+  }
+
+  /* 独立显眼气泡提示区：向下扩宽贴近投注区，文字增大，减少黑底留白 */
+  .bubble-status-wrap {
+    margin: 2px 10px 0;
+    padding: 4px 0 6px;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 48px;
+  }
+
+  .speech-bubble-banner {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+    border: 1.5px solid #c4b5fd;
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.52), 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+
+  .speech-bubble-banner::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 7px 7px 0;
+    border-style: solid;
+    border-color: #5b21b6 transparent transparent transparent;
+  }
+
+  .speech-bubble-banner.urgent-shake {
+    animation: urgentMicroShake 0.28s infinite ease-in-out;
+    box-shadow: 0 0 22px rgba(167, 139, 250, 0.85), 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  @keyframes urgentMicroShake {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    25% { transform: translate3d(-2px, 0, 0) rotate(-0.6deg); }
+    75% { transform: translate3d(2px, 0, 0) rotate(0.6deg); }
+  }
+
+  .speech-bubble-banner.locked {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    border-color: #fecaca;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), 0 6px 16px rgba(220, 38, 38, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    animation: bubblePulse 0.35s ease-out;
+  }
+
+  .speech-bubble-banner.locked::after {
+    border-color: #b91c1c transparent transparent transparent;
+  }
+
+  .speech-bubble-banner.dealing {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    border-color: #fde68a;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .speech-bubble-banner.dealing::after {
+    border-color: #b45309 transparent transparent transparent;
+  }
+
+  .speech-bubble-banner.result {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border-color: #93c5fd;
+    box-shadow: 0 0 16px rgba(59, 130, 246, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .speech-bubble-banner.result::after {
+    border-color: #1d4ed8 transparent transparent transparent;
+  }
+
+  @keyframes bubblePulse {
+    0% { transform: scale3d(0.94, 0.94, 1); }
+    60% { transform: scale3d(1.02, 1.02, 1); }
+    100% { transform: scale3d(1, 1, 1); }
+  }
+
+  .bet-tag-pill {
+    background: #f3e8ff;
+    color: #4c1d95;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2.5px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .speech-bubble-banner.locked .bet-tag-pill {
+    background: #fef08a;
+    color: #7f1d1d;
+  }
+
+  .prompt-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #93c5fd;
+    flex-shrink: 0;
+  }
+
+  .prompt-dot.countdown {
+    background: #fde047;
+  }
+
+  .prompt-text {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  .prompt-num {
+    color: #fde047;
+    font-size: 16px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    padding: 0 2px;
+  }
+
+  /* 桌面筹码投注区（紧凑上下边距，与上下区域无缝衔接） */
+  .board-wrap {
+    flex: 1;
+    padding: 3px 10px 3px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .tabletop-felt-zone {
+    width: 100%;
+    height: 100%;
+    max-height: 272px;
+    background: var(--bg-felt);
+    border: 1.5px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.38), 0 4px 14px rgba(0, 0, 0, 0.28);
+    border-radius: 16px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bet-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .bet-grid-3col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: 1fr;
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .bet-grid-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .bet-cell {
+    width: 100%;
+    height: 100%;
+    min-height: 60px;
+    border-radius: 14px;
+    background: var(--bg-cell);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.08s ease-out, background-color 0.12s ease-out;
+    padding: 7px 6px 6px;
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .bet-cell:active,
+  .bet-cell.tossing {
+    transform: scale3d(0.96, 0.96, 1);
+  }
+
+  .bet-cell.has-bet {
+    background: #216e57;
+    border-color: rgba(253, 224, 71, 0.35);
+  }
+
+  .bet-cell-header {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  .bet-cell.winner {
+    background: #248265;
+    outline: 2px solid #fde047;
+  }
+
+  .bet-name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    line-height: 1.15;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
+  .bet-grid-2x2 .bet-name {
+    font-size: 12.5px;
+  }
+
+  .bet-name.red { color: #fca5a5; }
+  .bet-name.blue { color: #93c5fd; }
+  .bet-name.green { color: #86efac; }
+  .bet-name.gold { color: #fde047; }
+
+  .bet-odds {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: rgba(241, 245, 249, 0.86);
+    margin-top: 2px;
+    line-height: 1.1;
+  }
+
+  .bet-zone-total {
+    margin-top: 3px;
+    padding: 1.5px 7px;
+    border-radius: 6px;
+    background: rgba(10, 20, 18, 0.65);
+    font-size: 10px;
+    font-weight: 800;
+    color: #fde047;
+    line-height: 1.15;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    max-width: 96%;
+  }
+
+  .bet-grid-2x2 .bet-zone-total {
+    font-size: 9px;
+    padding: 1px 5px;
+    margin-top: 2px;
+  }
+
+  .chip-dock-area {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 36px;
+    margin-top: 3px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .bot-chip-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .bot-chip {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7.5px;
+    font-weight: 900;
+    color: #ffffff;
+    opacity: 0.92;
+    border: 1.5px dashed rgba(255, 255, 255, 0.72);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 3px 6px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    font-variant-numeric: tabular-nums;
+    transform: translate3d(-50%, -50%, 0);
+    will-change: transform, opacity;
+  }
+
+  .bot-chip.slow-drop {
+    animation: botSlowPlace 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes botSlowPlace {
+    0% {
+      opacity: 0;
+      transform: translate3d(calc(-50% + var(--rx, 8px)), calc(-50% - 16px), 0) scale(0.75);
+    }
+    100% {
+      opacity: 0.92;
+      transform: translate3d(-50%, -50%, 0) scale(1);
+    }
+  }
+
+  .cell-chip-stack {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate3d(-50%, -50%, 0);
+    width: 34px;
+    height: 34px;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  .placed-chip {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #ffffff;
+    border: 2px dashed rgba(255, 255, 255, 0.88);
+    outline: 2px solid #fde047;
+    box-shadow: 0 2.5px 0 rgba(0, 0, 0, 0.52), 0 4px 8px rgba(0, 0, 0, 0.42), inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+    font-variant-numeric: tabular-nums;
+    will-change: transform;
+  }
+
+  .placed-chip.pop {
+    animation: chipSettle 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+
+  @keyframes chipSettle {
+    0% { transform: translate3d(-50%, -50%, 0) scale(1.25); opacity: 0.85; }
+    100% { transform: translate3d(-50%, -50%, 0) scale(1); opacity: 1; }
+  }
+
+  .flying-bet-chip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #fff;
+    border: 2px dashed rgba(255, 255, 255, 0.88);
+    outline: 2px solid #fde047;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    z-index: 95;
+    will-change: transform, opacity;
+  }
+
+  /* 底部综合坞站：向上扩宽贴近投注区下方，按钮、余额及筹码整体放大更饱满 */
+  .bottom-dock {
+    margin: 2px 10px calc(8px + env(safe-area-inset-bottom));
+    border-radius: 16px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 11px 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .account-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .header-actions-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .top-action-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: none;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 2.5px 0 rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 0.12s, box-shadow 0.16s, background 0.16s;
+    white-space: nowrap;
+  }
+
+  .top-action-btn:active {
+    transform: translateY(1px);
+  }
+
+  .top-action-btn.recharge {
+    background: #d97706;
+  }
+
+  .top-action-btn.withdraw {
+    background: #2563eb;
+  }
+
+  /* 自动投注按钮：更宽一点以区分，开启时微微凸起并亮光 */
+  .top-action-btn.auto-bet {
+    min-width: 78px;
+    padding: 0 13px;
+    background: #334155;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+  }
+
+  .top-action-btn.auto-bet.active {
+    background: linear-gradient(135deg, #9333ea 0%, #6d28d9 100%);
+    color: #ffffff;
+    border: 1px solid #e9d5ff;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 14px rgba(168, 85, 247, 0.78), 0 4px 0 #4c1d95, inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+  }
+
+  .balance-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--bg-surface-alt);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    padding: 6px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.08s;
+    min-width: 0;
+  }
+
+  .balance-pill:active {
+    transform: scale(0.97);
+  }
+
+  .balance-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .balance-value {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .balance-arrow {
+    font-size: 10.5px;
+    color: #38bdf8;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* 筹码横向滑动轨道：预留充足上下空间杜绝顶部遮挡裁切 + 左右亮光渐隐提示可滑动 */
+  .chip-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+
+
+  .chips-scroll {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 9px 14px 7px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+  .chips-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 重构精致多层赌场筹码：外圈双色虚线牙口 + 内圈金属光泽凹槽 + 清晰面额 */
+  .chip-item {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+    border: 3px dashed rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 3.5px 0 rgba(0, 0, 0, 0.52),
+      0 5px 10px rgba(0, 0, 0, 0.36),
+      inset 0 0 0 3px rgba(15, 23, 42, 0.28),
+      inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    transition: transform 0.16s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.16s ease, opacity 0.15s ease;
+    font-variant-numeric: tabular-nums;
+    touch-action: pan-x;
+    will-change: transform;
+  }
+
+  .chip-item::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.42);
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.26) 0%, transparent 62%);
+    pointer-events: none;
+  }
+
+  .chip-item:active {
+    transform: scale3d(0.92, 0.92, 1);
+  }
+
+  .chip-item.selected {
+    transform: translate3d(0, -5px, 0) scale(1.09);
+    border-color: #fef08a;
+    box-shadow:
+      0 6px 0 rgba(0, 0, 0, 0.52),
+      inset 0 0 0 3px rgba(15, 23, 42, 0.22),
+      inset 0 2px 4px rgba(255, 255, 255, 0.55);
+    z-index: 5;
+  }
+
+  .chip-item.insufficient {
+    opacity: 0.32;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .c-1    { background: linear-gradient(145deg, #64748b, #334155); }
+  .c-5    { background: linear-gradient(145deg, #0d9488, #115e59); }
+  .c-10   { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+  .c-20   { background: linear-gradient(145deg, #10b981, #047857); }
+  .c-25   { background: linear-gradient(145deg, #06b6d4, #0e7490); }
+  .c-50   { background: linear-gradient(145deg, #8b5cf6, #5b21b6); }
+  .c-100  { background: linear-gradient(145deg, #ef4444, #b91c1c); }
+  .c-200  { background: linear-gradient(145deg, #f97316, #c2410c); }
+  .c-250  { background: linear-gradient(145deg, #ec4899, #be185d); }
+  .c-500  { background: linear-gradient(145deg, #f59e0b, #b45309); }
+  .c-1000 { background: linear-gradient(145deg, #d946ef, #86198f); }
+  .c-5000 { background: linear-gradient(145deg, #eab308, #854d0e); }
+
+  /* 居中结算徽章浮层 */
+  .center-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+  }
+
+  .result-circle-badge {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    animation: badgeBounce 0.25s ease-out;
+  }
+
+  .result-circle-badge.win {
+    background: #dc2626;
+    outline: 3px solid #fde047;
+  }
+
+  .result-circle-badge.win .res-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: #fde047;
+  }
+
+  .result-circle-badge.win .res-amount {
+    font-size: 19px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-circle-badge.lose {
+    background: #334155;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .result-circle-badge.lose .res-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: #f1f5f9;
+  }
+
+  .result-circle-badge.lose .res-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-top: 4px;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes badgeBounce {
+    0% { opacity: 0; transform: scale(0.72); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* 弹窗样式 */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 8, 13, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 320px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 18px;
+    animation: popIn 0.16s ease-out;
+  }
+
+  .modal-card.ledger-card {
+    max-width: 410px;
+    max-height: 82dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 15px 14px 14px;
+  }
+
+  .ledger-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+  }
+
+  .ledger-close-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: var(--bg-surface-alt);
+    color: #cbd5e1;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* 流水分类切换标签栏（全部流水 / 已中奖 / 未中奖） */
+  .ledger-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg-canvas);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 8px;
+  }
+
+  .ledger-tab {
+    padding: 6px 4px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.14s, color 0.14s;
+  }
+
+  .ledger-tab.active {
+    background: var(--bg-surface-alt);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  .ledger-tab.active[data-tab="WIN"] {
+    color: #4ade80;
+  }
+
+  .ledger-tab.active[data-tab="LOSE"] {
+    color: #f87171;
+  }
+
+  /* 流水汇总统计卡片 */
+  .ledger-summary-box {
+    background: var(--bg-surface-alt);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+  }
+
+  .ledger-summary-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ledger-summary-label {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .ledger-summary-count {
+    color: #e2e8f0;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .ledger-summary-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .ledger-summary-total {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ledger-summary-total.win {
+    color: #4ade80;
+  }
+
+  .ledger-summary-total.lose {
+    color: #f87171;
+  }
+
+  .ledger-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ledger-item {
+    background: var(--bg-surface-alt);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .ledger-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .ledger-game-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .ledger-status-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .ledger-status-badge.win {
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ade80;
+  }
+
+  .ledger-status-badge.lose {
+    background: rgba(239, 68, 68, 0.18);
+    color: #f87171;
+  }
+
+  .ledger-status-badge.tie {
+    background: rgba(234, 179, 8, 0.18);
+    color: #fde047;
+  }
+
+  .ledger-status-badge.recharge {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+  }
+
+  .ledger-status-badge.withdraw {
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+  }
+
+  .ledger-row-mid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+
+  .ledger-row-bot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    padding-top: 2px;
+  }
+
+  .ledger-bal {
+    color: var(--accent);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .modal-card.trend-card {
+    max-width: 360px;
+    padding: 15px;
+  }
+
+  .trend-sub-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    padding-bottom: 8px;
+  }
+
+  .trend-game-title {
+    color: var(--accent);
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .ledger-empty {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 32px 10px;
+  }
+
+  .modal-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  .modal-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 5px;
+  }
+
+  .card-input {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--bg-canvas);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 1.5px;
+    outline: none;
+  }
+
+  .card-input.shake {
+    outline: 2px solid #ef4444;
+    animation: inputShake 0.25s ease-in-out;
+  }
+
+  @keyframes inputShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .modal-msg {
+    height: 18px;
+    font-size: 11.5px;
+    text-align: center;
+    margin-top: 6px;
+    color: #f87171;
+    font-weight: 700;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .modal-btn {
+    flex: 1;
+    padding: 9px 0;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .modal-btn.cancel {
+    background: var(--bg-surface-alt);
+    color: #cbd5e1;
+  }
+
+  .modal-btn.confirm {
+    background: var(--accent);
+    color: #111827;
+  }
+
+  /* 独立显眼气泡提示框 */
+  .mini-toast {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translate3d(-50%, -8px, 0) scale(0.95);
+    background: #dc2626;
+    border: 1.5px solid #fecaca;
+    box-shadow: 0 8px 22px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    z-index: 85;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease-out, transform 0.16s ease-out;
+    white-space: nowrap;
+  }
+
+  .mini-toast::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px 6px 0;
+    border-style: solid;
+    border-color: #dc2626 transparent transparent transparent;
+  }
+
+  .mini-toast.success {
+    background: #16a34a;
+    border-color: #bbf7d0;
+    box-shadow: 0 8px 22px rgba(22, 163, 74, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+
+  .mini-toast.success::after {
+    border-color: #16a34a transparent transparent transparent;
+  }
+
+  .mini-toast.show {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 顶部栏：玩法收纳选择框与路单 -->
+  <div class="sub-bar">
+    <div class="game-picker-wrap" id="gamePickerWrap">
+      <button class="game-picker-btn" id="gamePickerBtn" type="button">
+        <span id="currentGameName">极速快三</span>
+        <span class="picker-caret">▼</span>
+      </button>
+      <div class="game-drawer" id="gameDrawer">
+        <div class="drawer-tabs" id="drawerTabs">
+          <button type="button" class="drawer-tab active" data-cat="ALL">全部</button>
+          <button type="button" class="drawer-tab" data-cat="LOTTERY">彩票</button>
+          <button type="button" class="drawer-tab" data-cat="CARD">棋牌</button>
+          <button type="button" class="drawer-tab" data-cat="MINI">游戏</button>
+        </div>
+        <div class="drawer-grid" id="drawerGrid"></div>
+      </div>
+    </div>
+    <div class="roadmap-strip" id="roadmapStrip" title="点击查看历史开奖走势图"></div>
+  </div>
+
+  <!-- 主体包裹区 -->
+  <div class="play-body-wrap">
+    <!-- 开奖结果舞台 -->
+    <section class="stage-area">
+      <div class="stage-meta">
+        <span class="stage-round-badge" id="roundLabel">第 001 期 开奖区</span>
+        <span class="stage-hint-sub" id="stageSubDesc">三颗骰子组合结果</span>
+      </div>
+
+      <!-- 1. 快三类通用骰子视图 (k3, jsk3, cqk3) -->
+      <div class="k3-stage-body" id="k3Stage">
+        <div class="dice-box" id="diceBox">
+          <div class="die" id="die0"></div>
+          <div class="die" id="die1"></div>
+          <div class="die" id="die2"></div>
+        </div>
+        <div class="k3-summary">
+          <div class="k3-sum-num" id="k3SumText">11点</div>
+          <div class="k3-sum-desc" id="k3TypeText">大</div>
+        </div>
+      </div>
+
+      <!-- 2. 庄闲视图 (bacc) -->
+      <div class="bacc-stage-body" id="baccStage" style="display:none;">
+        <div class="hand-side">
+          <div class="hand-header player">
+            <span>闲 PLAYER</span>
+            <span class="hand-pts" id="playerPts">8点</span>
+          </div>
+          <div class="cards-row" id="playerCards"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="hand-side">
+          <div class="hand-header banker">
+            <span>庄 BANKER</span>
+            <span class="hand-pts" id="bankerPts">6点</span>
+          </div>
+          <div class="cards-row" id="bankerCards"></div>
+        </div>
+      </div>
+
+      <!-- 3. 彩票球号通用视图 (lhc, pk10, ssc, kl8, fc3d, dlt) -->
+      <div class="lhc-stage-body" id="lhcStage" style="display:none;">
+        <div class="lhc-balls-row" id="lhcBalls"></div>
+        <div class="lhc-meta-info">
+          <span id="lhcSpecialText">特码: 08号 · 红波</span>
+          <span id="lhcAttrText">特码属性: 小 · 双</span>
+        </div>
+      </div>
+
+      <!-- 4. 多牌扇形对决通用视图 (bull, sss, pdk) -->
+      <div class="bull-stage-body" id="bullStage" style="display:none;">
+        <div class="bull-side">
+          <div class="bull-top">
+            <span style="color:#f87171;" id="bullLeftTitle">庄家</span>
+            <span class="bull-badge" id="bullBankerType">牛七</span>
+          </div>
+          <div class="bull-cards-fan" id="bullBankerCards"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="bull-side">
+          <div class="bull-top">
+            <span style="color:#60a5fa;" id="bullBestSeatLabel">天门牌型</span>
+            <span class="bull-badge" id="bullPlayerType">牛九</span>
+          </div>
+          <div class="bull-cards-fan" id="bullPlayerCards"></div>
+        </div>
+      </div>
+
+      <!-- 5. 龙虎斗视图 (lh) -->
+      <div class="bacc-stage-body" id="lhStage" style="display:none;">
+        <div class="hand-side">
+          <div class="hand-header banker">
+            <span>龙 DRAGON</span>
+            <span class="hand-pts" id="dragonPts">K (13点)</span>
+          </div>
+          <div class="cards-row" id="dragonCards"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="hand-side">
+          <div class="hand-header player">
+            <span>虎 TIGER</span>
+            <span class="hand-pts" id="tigerPts">8 (8点)</span>
+          </div>
+          <div class="cards-row" id="tigerCards"></div>
+        </div>
+      </div>
+
+      <!-- 6. 炸金花视图 (zjh) -->
+      <div class="bacc-stage-body" id="zjhStage" style="display:none;">
+        <div class="hand-side">
+          <div class="hand-header banker">
+            <span>龙方三张</span>
+            <span class="hand-pts" id="zjhDragonType">顺子</span>
+          </div>
+          <div class="cards-row has-three" id="zjhDragonCards"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="hand-side">
+          <div class="hand-header player">
+            <span>凤方三张</span>
+            <span class="hand-pts" id="zjhPhoenixType">高牌</span>
+          </div>
+          <div class="cards-row has-three" id="zjhPhoenixCards"></div>
+        </div>
+      </div>
+
+      <!-- 7. 德州扑克视图 (holdem) -->
+      <div class="bacc-stage-body" id="holdemStage" style="display:none;">
+        <div class="hand-side">
+          <div class="hand-header player">
+            <span>牛仔底牌</span>
+            <span class="hand-pts" id="holdemCowboyPts">对A</span>
+          </div>
+          <div class="cards-row" id="holdemCowboyCards"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="hand-side">
+          <div class="hand-header banker">
+            <span>公牛底牌</span>
+            <span class="hand-pts" id="holdemBullPts">K高</span>
+          </div>
+          <div class="cards-row" id="holdemBullCards"></div>
+        </div>
+      </div>
+
+      <!-- 8. 红黑大战视图 (rb) -->
+      <div class="bacc-stage-body" id="rbStage" style="display:none;">
+        <div class="hand-side">
+          <div class="hand-header banker">
+            <span>红方 RED</span>
+            <span class="hand-pts" id="rbRedType">对K</span>
+          </div>
+          <div class="cards-row has-three" id="rbRedCards"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="hand-side">
+          <div class="hand-header player">
+            <span>黑方 BLACK</span>
+            <span class="hand-pts" id="rbBlackType">散牌</span>
+          </div>
+          <div class="cards-row has-three" id="rbBlackCards"></div>
+        </div>
+      </div>
+
+      <!-- 9. 幸运轮盘视图 (wheel) -->
+      <div class="wheel-stage-body" id="wheelStage" style="display:none;">
+        <div class="wheel-ball-display red" id="wheelBall">18</div>
+        <div class="k3-summary">
+          <div class="k3-sum-num" id="wheelNumText">18号</div>
+          <div class="k3-sum-desc" id="wheelColorText">红盘</div>
+        </div>
+      </div>
+
+      <!-- 10. 鱼虾蟹视图 (yxx) -->
+      <div class="k3-stage-body" id="yxxStage" style="display:none;">
+        <div class="yxx-box" id="yxxBox">
+          <div class="yxx-die" id="yxxDie0"><span class="yxx-icon">🐟</span><span class="yxx-name">鱼</span></div>
+          <div class="yxx-die" id="yxxDie1"><span class="yxx-icon">🦐</span><span class="yxx-name">虾</span></div>
+          <div class="yxx-die" id="yxxDie2"><span class="yxx-icon">🦀</span><span class="yxx-name">蟹</span></div>
+        </div>
+        <div class="k3-summary">
+          <div class="k3-sum-num" id="yxxMainText">鱼虾蟹</div>
+          <div class="k3-sum-desc" id="yxxSubText">水产组合</div>
+        </div>
+      </div>
+
+      <!-- 12. 趣味小游戏通用舞台 (mini) -->
+      <div class="mini-stage-body" id="miniStage" style="display:none;">
+        <div class="mini-visual-box">
+          <span class="mini-emoji-main aim-loop" id="miniAnimIcon">🏹</span>
+          <span class="mini-sub-tag" id="miniAnimMark">靶心</span>
+        </div>
+        <div class="k3-summary">
+          <div class="k3-sum-num" id="miniMainText">中靶 10环</div>
+          <div class="k3-sum-desc" id="miniSubText">随机循环演示中</div>
+        </div>
+      </div>
+
+      <!-- 11. 麻将对局通用视图 (scmj, gdmj) -->
+      <div class="bacc-stage-body" id="mjStage" style="display:none;">
+        <div class="hand-side">
+          <div class="hand-header banker">
+            <span id="mjLeftTitle">东家听牌</span>
+            <span class="hand-pts" id="mjLeftPts">九万</span>
+          </div>
+          <div class="cards-row" id="mjLeftCards"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="hand-side">
+          <div class="hand-header player">
+            <span id="mjRightTitle">南家听牌</span>
+            <span class="hand-pts" id="mjRightPts">六筒</span>
+          </div>
+          <div class="cards-row" id="mjRightCards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 独立显眼气泡提示栏 -->
+    <div class="bubble-status-wrap" id="statusBannerSlot"></div>
+
+    <!-- 动态桌面筹码投注区（文字区与筹码停泊区上下分区隔离，永不遮挡） -->
+    <main class="board-wrap">
+      <div class="tabletop-felt-zone" id="dynamicBoardZone"></div>
+    </main>
+
+    <!-- 底部综合栏 -->
+    <footer class="bottom-dock">
+      <div class="account-strip">
+        <div class="header-actions-left">
+          <button class="top-action-btn recharge" id="openRechargeBtn">充值</button>
+          <button class="top-action-btn withdraw" id="openWithdrawBtn">提现</button>
+          <button class="top-action-btn auto-bet" id="autoBetBtn">自动投注</button>
+        </div>
+        <div class="balance-pill" id="openLedgerBtn" title="点击查看账户流水">
+          <span class="balance-label">余额</span>
+          <span class="balance-value" id="balanceDisplay">100</span>
+          <span class="balance-arrow">流水 ▸</span>
+        </div>
+      </div>
+      <div class="chip-bar at-start" id="chipBarWrap">
+        <div class="chips-scroll" id="chipsContainer">
+          <div class="chip-item c-1" data-val="1">1</div>
+          <div class="chip-item c-5" data-val="5">5</div>
+          <div class="chip-item c-10 selected" data-val="10">10</div>
+          <div class="chip-item c-20" data-val="20">20</div>
+          <div class="chip-item c-25" data-val="25">25</div>
+          <div class="chip-item c-50" data-val="50">50</div>
+          <div class="chip-item c-100" data-val="100">100</div>
+          <div class="chip-item c-200" data-val="200">200</div>
+          <div class="chip-item c-250" data-val="250">250</div>
+          <div class="chip-item c-500" data-val="500">500</div>
+          <div class="chip-item c-1000" data-val="1000">1000</div>
+          <div class="chip-item c-5000" data-val="5000">5000</div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 全覆盖毛玻璃维护遮罩 -->
+    <div class="closed-game-overlay" id="closedGameOverlay">
+      <div class="closed-badge-pill">正在进行维护</div>
+      <div class="closed-times-box">
+        <span>开放时间：<strong id="closedEndTime">--:--:--</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 居中结算圆形徽章层 -->
+  <div class="center-overlay" id="centerOverlay"></div>
+
+  <!-- 充值卡密弹窗 -->
+  <div class="modal-backdrop" id="rechargeModal">
+    <div class="modal-card">
+      <div class="modal-title">余额充值中心</div>
+      <div class="modal-desc">请输入指定充值卡密进行核销充值</div>
+      <input type="text" inputmode="numeric" maxlength="12" class="card-input" id="cardCodeInput" placeholder="输入充值卡密" />
+      <div class="modal-msg" id="modalMsg"></div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancelRechargeBtn">取消</button>
+        <button class="modal-btn confirm" id="confirmRechargeBtn">确认充值</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提现弹窗 -->
+  <div class="modal-backdrop" id="withdrawModal">
+    <div class="modal-card">
+      <div class="modal-title">余额提现</div>
+      <div class="modal-desc">请填写提现余额数（最低 10 元，最高 10000 元）</div>
+      <input type="number" inputmode="decimal" min="10" max="10000" class="card-input" id="withdrawAmountInput" placeholder="输入提现金额 (10-10000)" />
+      <div class="modal-msg" id="withdrawMsg"></div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancelWithdrawBtn">取消</button>
+        <button class="modal-btn confirm" id="confirmWithdrawBtn">确定提现</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 独立走势图弹窗 -->
+  <div class="modal-backdrop" id="trendModal">
+    <div class="modal-card trend-card">
+      <div class="ledger-header">
+        <span class="modal-title" style="text-align:left;">历史开奖走势图</span>
+        <button class="ledger-close-btn" id="closeTrendBtn" type="button">×</button>
+      </div>
+      <div class="trend-sub-bar">
+        <span class="trend-game-title" id="trendGameName">极速快三</span>
+        <span id="trendCountText">近 0 期记录</span>
+      </div>
+      <div class="trend-line-wrap" id="trendLineWrap" style="margin-top:8px; display:flex; flex-direction:column; gap:10px; background:var(--bg-surface-alt); border-radius:10px; padding:12px;"></div>
+    </div>
+  </div>
+
+  <!-- 账户流水弹窗（含全部流水 / 已中奖 / 未中奖分类及总金额统计） -->
+  <div class="modal-backdrop" id="ledgerModal">
+    <div class="modal-card ledger-card">
+      <div class="ledger-header">
+        <span class="modal-title" style="text-align:left;">账户资金与投注流水</span>
+        <button class="ledger-close-btn" id="closeLedgerBtn" type="button">×</button>
+      </div>
+      <div class="ledger-tabs" id="ledgerTabs">
+        <button type="button" class="ledger-tab active" data-tab="ALL">全部流水</button>
+        <button type="button" class="ledger-tab" data-tab="WIN">已中奖</button>
+        <button type="button" class="ledger-tab" data-tab="LOSE">未中奖</button>
+      </div>
+      <div class="ledger-summary-box" id="ledgerSummaryBox"></div>
+      <div class="ledger-list" id="ledgerList"></div>
+    </div>
+  </div>
+
+  <!-- 独立显眼气泡提示框 -->
+  <div class="mini-toast" id="miniToast"></div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'arcade_hall_v8';
+  const VALID_CARD_CODE = '67890';
+  const RECHARGE_AMOUNT = 1000;
+
+  /* 20个游戏配置：彩票 (10个) + 棋牌 (10个) */
+  const GAME_CONFIGS = {
+    // ===== 彩票分类 (10个) =====
+    k3: {
+      name: '极速快三', category: 'LOTTERY', stage: 'k3', sub: '三颗骰子组合结果',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'BIG', name: '大 (11-17)', color: 'red', odds: 1.95 },
+        { key: 'SMALL', name: '小 (4-10)', color: 'blue', odds: 1.95 }
+      ]
+    },
+    jsk3: {
+      name: '江苏快三', category: 'LOTTERY', stage: 'k3', sub: '和值单双极速开奖',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'JS_ODD', name: '和值单', color: 'red', odds: 1.95 },
+        { key: 'JS_EVEN', name: '和值双', color: 'blue', odds: 1.95 }
+      ]
+    },
+    cqk3: {
+      name: '好运快三', category: 'LOTTERY', stage: 'k3', sub: '三骰大小通博盘',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'CQ_BIG', name: '总和大', color: 'gold', odds: 1.95 },
+        { key: 'CQ_SMALL', name: '总和小', color: 'green', odds: 1.95 }
+      ]
+    },
+    lhc: {
+      name: '极速六合彩', category: 'LOTTERY', stage: 'lhc', sub: '6个正码 + 1个特码开奖',
+      grid: 'bet-grid-2x2',
+      zones: [
+        { key: 'LHC_RED', name: '特码红波', color: 'red', odds: 2.85 },
+        { key: 'LHC_BLUE', name: '特码蓝波', color: 'blue', odds: 2.95 },
+        { key: 'LHC_GREEN', name: '特码绿波', color: 'green', odds: 2.95 },
+        { key: 'LHC_BIG', name: '特码大 (25-48)', color: 'gold', odds: 1.95 }
+      ]
+    },
+    pk10: {
+      name: '极速赛车', category: 'LOTTERY', stage: 'lhc', sub: '冠军车号大小单双',
+      grid: 'bet-grid-2x2',
+      zones: [
+        { key: 'PK_BIG', name: '冠军大 (6-10)', color: 'red', odds: 1.95 },
+        { key: 'PK_SMALL', name: '冠军小 (1-5)', color: 'blue', odds: 1.95 },
+        { key: 'PK_ODD', name: '冠军单', color: 'gold', odds: 1.95 },
+        { key: 'PK_EVEN', name: '冠军双', color: 'green', odds: 1.95 }
+      ]
+    },
+    ssc: {
+      name: '分分时时彩', category: 'LOTTERY', stage: 'lhc', sub: '万位开奖大小单双',
+      grid: 'bet-grid-2x2',
+      zones: [
+        { key: 'SSC_BIG', name: '万位大 (5-9)', color: 'red', odds: 1.95 },
+        { key: 'SSC_SMALL', name: '万位小 (0-4)', color: 'blue', odds: 1.95 },
+        { key: 'SSC_ODD', name: '万位单', color: 'gold', odds: 1.95 },
+        { key: 'SSC_EVEN', name: '万位双', color: 'green', odds: 1.95 }
+      ]
+    },
+    kl8: {
+      name: '快乐8', category: 'LOTTERY', stage: 'lhc', sub: '五球总和大小盘',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'KL8_BIG', name: '总和大 (≥203)', color: 'red', odds: 1.95 },
+        { key: 'KL8_SMALL', name: '总和小 (≤202)', color: 'blue', odds: 1.95 }
+      ]
+    },
+    fc3d: {
+      name: '福彩3D', category: 'LOTTERY', stage: 'lhc', sub: '百十个三位数和值',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'FC_BIG', name: '和值大 (14-27)', color: 'red', odds: 1.95 },
+        { key: 'FC_SMALL', name: '和值小 (0-13)', color: 'blue', odds: 1.95 }
+      ]
+    },
+    dlt: {
+      name: '超级大乐透', category: 'LOTTERY', stage: 'lhc', sub: '后区蓝球单双大小',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'DLT_ODD', name: '蓝球单', color: 'gold', odds: 1.95 },
+        { key: 'DLT_EVEN', name: '蓝球双', color: 'blue', odds: 1.95 }
+      ]
+    },
+    wheel: {
+      name: '幸运轮盘', category: 'LOTTERY', stage: 'wheel', sub: '红黑数字轮盘结果',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'WH_RED', name: '红盘', color: 'red', odds: 1.95 },
+        { key: 'WH_BLACK', name: '黑盘', color: 'blue', odds: 1.95 }
+      ]
+    },
+
+    // ===== 棋牌分类 (10个) =====
+    bacc: {
+      name: '经典庄闲', category: 'CARD', stage: 'bacc', sub: '闲家 vs 庄家点数比拼',
+      grid: 'bet-grid-3col',
+      zones: [
+        { key: 'BANKER', name: '庄', color: 'red', odds: 1.95 },
+        { key: 'TIE', name: '和', color: 'green', odds: 8.00 },
+        { key: 'PLAYER', name: '闲', color: 'blue', odds: 2.00 }
+      ]
+    },
+    bull: {
+      name: '百人斗牛', category: 'CARD', stage: 'bull', sub: '庄家与四门牛牌比拼',
+      grid: 'bet-grid-2x2',
+      zones: [
+        { key: 'BULL_TIAN', name: '天门胜庄', color: 'red', odds: 1.95 },
+        { key: 'BULL_DI', name: '地门胜庄', color: 'blue', odds: 1.95 },
+        { key: 'BULL_XUAN', name: '玄门胜庄', color: 'gold', odds: 1.95 },
+        { key: 'BULL_HUANG', name: '黄门胜庄', color: 'green', odds: 1.95 }
+      ]
+    },
+    lh: {
+      name: '龙虎斗', category: 'CARD', stage: 'lh', sub: '龙牌 vs 虎牌单张大小',
+      grid: 'bet-grid-3col',
+      zones: [
+        { key: 'DRAGON', name: '龙', color: 'red', odds: 2.00 },
+        { key: 'LH_TIE', name: '和', color: 'green', odds: 8.00 },
+        { key: 'TIGER', name: '虎', color: 'blue', odds: 2.00 }
+      ]
+    },
+    zjh: {
+      name: '炸金花', category: 'CARD', stage: 'zjh', sub: '龙凤三张牌型对决',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'ZJH_DRAGON', name: '龙方胜', color: 'red', odds: 1.95 },
+        { key: 'ZJH_PHOENIX', name: '凤方胜', color: 'blue', odds: 1.95 }
+      ]
+    },
+    holdem: {
+      name: '德州扑克', category: 'CARD', stage: 'holdem', sub: '牛仔 vs 公牛底牌比大小',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'HD_COWBOY', name: '牛仔胜', color: 'blue', odds: 1.95 },
+        { key: 'HD_BULL', name: '公牛胜', color: 'red', odds: 1.95 }
+      ]
+    },
+    rb: {
+      name: '红黑大战', category: 'CARD', stage: 'rb', sub: '红黑三张牌型比拼',
+      grid: 'bet-grid-3col',
+      zones: [
+        { key: 'RB_RED', name: '红方胜', color: 'red', odds: 1.95 },
+        { key: 'RB_LUCKY', name: '幸运一击', color: 'gold', odds: 3.20 },
+        { key: 'RB_BLACK', name: '黑方胜', color: 'blue', odds: 1.95 }
+      ]
+    },
+    yxx: {
+      name: '鱼虾蟹', category: 'CARD', stage: 'yxx', sub: '三骰鱼虾蟹图案组合',
+      grid: 'bet-grid-3col',
+      zones: [
+        { key: 'YXX_FISH', name: '🐟 鱼', color: 'red', odds: 2.20 },
+        { key: 'YXX_PRAWN', name: '🦐 虾', color: 'gold', odds: 2.20 },
+        { key: 'YXX_CRAB', name: '🦀 蟹', color: 'green', odds: 2.20 }
+      ]
+    },
+    sss: {
+      name: '十三水', category: 'CARD', stage: 'bull', sub: '头中尾三墩综合对决',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'SSS_EAST', name: '东方胜', color: 'red', odds: 1.95 },
+        { key: 'SSS_WEST', name: '西方胜', color: 'blue', odds: 1.95 }
+      ]
+    },
+    scmj: {
+      name: '四川麻将', category: 'CARD', stage: 'mj', sub: '血战到底听牌抢胡',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'SC_EAST', name: '东家先胡', color: 'red', odds: 1.95 },
+        { key: 'SC_SOUTH', name: '南家先胡', color: 'blue', odds: 1.95 }
+      ]
+    },
+    gdmj: {
+      name: '广东麻将', category: 'CARD', stage: 'mj', sub: '推倒胡自摸对决',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'GD_ZHUANG', name: '庄家胡牌', color: 'gold', odds: 1.95 },
+        { key: 'GD_XIAN', name: '闲家胡牌', color: 'green', odds: 1.95 }
+      ]
+    },
+
+    // ===== 游戏分类 (5个趣味循环动画游戏) =====
+    archery: {
+      name: '弓箭射靶', category: 'MINI', stage: 'mini', sub: '弓箭瞄准靶心随机跳动',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'ARC_BULL', name: '正中靶心', color: 'red', odds: 2.20 },
+        { key: 'ARC_RING', name: '外环命中', color: 'blue', odds: 1.85 }
+      ]
+    },
+    lucky_wheel: {
+      name: '幸运转盘', category: 'MINI', stage: 'mini', sub: '指针转盘持续随机转动',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'LW_GOLD', name: '金星格', color: 'gold', odds: 2.10 },
+        { key: 'LW_STAR', name: '银星格', color: 'green', odds: 1.85 }
+      ]
+    },
+    revolver: {
+      name: '手枪轮盘', category: 'MINI', stage: 'mini', sub: '左轮弹巢随机旋转定位',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'REV_HIT', name: '击中弹仓', color: 'red', odds: 2.40 },
+        { key: 'REV_SAFE', name: '安全弹槽', color: 'blue', odds: 1.75 }
+      ]
+    },
+    dart_balloon: {
+      name: '飞镖气球', category: 'MINI', stage: 'mini', sub: '彩球飞镖循环随机跳动',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'DB_RED', name: '红气球', color: 'red', odds: 1.95 },
+        { key: 'DB_GREEN', name: '绿气球', color: 'green', odds: 1.95 }
+      ]
+    },
+    treasure_coin: {
+      name: '抛币寻宝', category: 'MINI', stage: 'mini', sub: '金币翻转随机循环摇动',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'TC_HEAD', name: '金面朝上', color: 'gold', odds: 1.95 },
+        { key: 'TC_TAIL', name: '宝纹朝上', color: 'blue', odds: 1.95 }
+      ]
+    }
+  };
+
+  const GAMES = Object.keys(GAME_CONFIGS);
+  const STAGE_IDS = ['k3', 'bacc', 'lhc', 'bull', 'lh', 'zjh', 'holdem', 'rb', 'wheel', 'yxx', 'mj', 'mini'];
+
+  const BET_LABELS = {};
+  Object.values(GAME_CONFIGS).forEach(cfg => {
+    cfg.zones.forEach(z => {
+      BET_LABELS[z.key] = z.name;
+    });
+  });
+
+  function createEmptyMap(defaultValFactory) {
+    const obj = {};
+    GAMES.forEach(g => { obj[g] = defaultValFactory(); });
+    return obj;
+  }
+
+  const state = {
+    balance: 100,
+    game: 'k3',
+    drawerCategory: 'ALL',
+    ledgerTab: 'ALL',
+    selectedChip: 10,
+    autoBet: false,
+    autoBetDoneThisRound: false,
+    phase: 'BETTING',
+    timer: 6,
+    rounds: createEmptyMap(() => 1),
+    bets: {},
+    betChips: {},
+    botChips: {},
+    closedGames: {},
+    history: createEmptyMap(() => []),
+    ledger: [],
+    lastDice: [3, 4, 4],
+    lastBacc: {
+      player: [{ r: 'K', s: '♠', v: 0 }, { r: '8', s: '♥', v: 8 }],
+      banker: [{ r: '9', s: '♦', v: 9 }, { r: '7', s: '♣', v: 7 }]
+    },
+    lastLhc: [3, 14, 21, 29, 36, 42, 8],
+    lastBull: {
+      banker: {
+        cards: [
+          { r: 'K', s: '♠', pts: 10, rankVal: 13 },
+          { r: '10', s: '♥', pts: 10, rankVal: 10 },
+          { r: 'J', s: '♦', pts: 10, rankVal: 11 },
+          { r: '7', s: '♣', pts: 7, rankVal: 7 },
+          { r: 'Q', s: '♠', pts: 10, rankVal: 12 }
+        ],
+        label: '牛七'
+      },
+      player: {
+        cards: [
+          { r: 'A', s: '♥', pts: 1, rankVal: 1 },
+          { r: '9', s: '♠', pts: 9, rankVal: 9 },
+          { r: 'K', s: '♦', pts: 10, rankVal: 13 },
+          { r: '9', s: '♣', pts: 9, rankVal: 9 },
+          { r: 'Q', s: '♥', pts: 10, rankVal: 12 }
+        ],
+        label: '天门·牛九'
+      }
+    },
+    lastLh: {
+      dragon: { r: 'K', s: '♠', rankVal: 13 },
+      tiger: { r: '8', s: '♦', rankVal: 8 }
+    },
+    lastZjh: {
+      dragon: [{ r: 'Q', s: '♠', rankVal: 12 }, { r: 'J', s: '♥', rankVal: 11 }, { r: '10', s: '♦', rankVal: 10 }],
+      phoenix: [{ r: 'K', s: '♣', rankVal: 13 }, { r: '8', s: '♠', rankVal: 8 }, { r: '4', s: '♥', rankVal: 4 }]
+    },
+    lastHoldem: {
+      cowboy: [{ r: 'A', s: '♠', rankVal: 14 }, { r: 'A', s: '♥', rankVal: 14 }],
+      bull: [{ r: 'K', s: '♦', rankVal: 13 }, { r: '9', s: '♣', rankVal: 9 }]
+    },
+    lastRb: {
+      red: [{ r: 'K', s: '♥', rankVal: 13 }, { r: 'K', s: '♦', rankVal: 13 }, { r: '7', s: '♠', rankVal: 7 }],
+      black: [{ r: 'J', s: '♠', rankVal: 11 }, { r: '8', s: '♣', rankVal: 8 }, { r: '3', s: '♦', rankVal: 3 }]
+    },
+    lastWheel: { num: 18, color: 'RED' },
+    lastYxx: [0, 1, 2],
+    lastMj: {
+      left: [{ num: '九', suit: '万', color: 'red' }, { num: '八', suit: '万', color: 'red' }, { num: '七', suit: '万', color: 'red' }],
+      right: [{ num: '六', suit: '筒', color: 'blue' }, { num: '五', suit: '筒', color: 'blue' }, { num: '四', suit: '筒', color: 'blue' }]
+    }
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.balance === 'number') state.balance = parsed.balance;
+        if (parsed.rounds) state.rounds = { ...state.rounds, ...parsed.rounds };
+        if (parsed.history) state.history = { ...state.history, ...parsed.history };
+        if (Array.isArray(parsed.ledger)) state.ledger = parsed.ledger;
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        balance: state.balance,
+        rounds: state.rounds,
+        history: state.history,
+        ledger: state.ledger.slice(0, 150)
+      }));
+    } catch (e) {}
+  }
+
+  function formatDateTime(ms) {
+    const d = new Date(ms);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function formatTimeOnly(ms) {
+    const d = new Date(ms);
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function addLedgerRecord({ type = 'BET', title, detail, amount, status, payout = 0, balanceAfter }) {
+    state.ledger.unshift({
+      id: Date.now() + Math.random(),
+      type,
+      time: formatDateTime(Date.now()),
+      title,
+      detail,
+      amount,
+      status, // 'WIN' | 'LOSE' | 'TIE' | 'RECHARGE' | 'WITHDRAW'
+      payout,
+      balanceAfter: Math.floor(balanceAfter)
+    });
+    if (state.ledger.length > 150) {
+      state.ledger.length = 150;
+    }
+    saveState();
+  }
+
+  /* 始终维持 5 个游戏处于 2~6 分钟随机关盘状态，其余 15 个游戏正常开放 */
+  function syncClosedGames() {
+    const now = Date.now();
+    let changed = false;
+
+    for (const g of Object.keys(state.closedGames)) {
+      if (now >= state.closedGames[g].endMs) {
+        delete state.closedGames[g];
+        changed = true;
+      }
+    }
+
+    while (Object.keys(state.closedGames).length < 5) {
+      let candidates = GAMES.filter(g => !state.closedGames[g] && g !== state.game);
+      if (candidates.length === 0) {
+        candidates = GAMES.filter(g => !state.closedGames[g]);
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const durationMs = (120 + Math.floor(Math.random() * 241)) * 1000;
+      state.closedGames[chosen] = {
+        startMs: now,
+        endMs: now + durationMs
+      };
+      changed = true;
+    }
+
+    if (changed) {
+      renderGamePickerStatus();
+      updateClosedOverlay();
+    }
+  }
+
+  function renderGamePickerStatus() {
+    const pickerBtn = document.getElementById('gamePickerBtn');
+    const isCurClosed = Boolean(state.closedGames[state.game]);
+    pickerBtn.classList.toggle('closed-mode', isCurClosed);
+
+    const gridEl = document.getElementById('drawerGrid');
+    const filteredGames = GAMES
+      .filter(g => {
+        if (state.drawerCategory === 'ALL') return true;
+        return GAME_CONFIGS[g].category === state.drawerCategory;
+      })
+      .sort((a, b) => {
+        const ca = state.closedGames[a] ? 1 : 0;
+        const cb = state.closedGames[b] ? 1 : 0;
+        return ca - cb;
+      });
+
+    gridEl.innerHTML = filteredGames.map(g => {
+      const cfg = GAME_CONFIGS[g];
+      const closed = Boolean(state.closedGames[g]);
+      const active = g === state.game;
+      const cls = `drawer-option${active ? ' active' : ''}${closed ? ' is-closed' : ''}`;
+      return `<button type="button" class="${cls}" data-game="${g}">
+        <span>${cfg.name}</span>${closed ? '<span class="closed-mini-tag">维护</span>' : ''}
+      </button>`;
+    }).join('');
+  }
+
+  function updateClosedOverlay() {
+    const overlay = document.getElementById('closedGameOverlay');
+    const roadEl = document.getElementById('roadmapStrip');
+    const info = state.closedGames[state.game];
+    if (info) {
+      document.getElementById('closedEndTime').textContent = formatTimeOnly(info.endMs);
+      overlay.classList.add('open');
+      roadEl.innerHTML = '';
+      roadEl.classList.add('disabled');
+    } else {
+      overlay.classList.remove('open');
+      roadEl.classList.remove('disabled');
+      const list = state.history[state.game].slice(-10);
+      roadEl.innerHTML = list.map(item => `<span class="road-dot ${item.cls}">${item.txt}</span>`).join('');
+    }
+  }
+
+  /* 虚拟氛围筹码系统（放置于底部筹码区左右两侧，永不遮挡上方文字与正中真实筹码） */
+  function getTimeWeightConfig() {
+    const h = new Date().getHours();
+    if (h >= 19 && h <= 23) return { denoms: [100, 200, 500, 1000] };
+    if (h >= 9 && h <= 18) return { denoms: [50, 100, 200, 500] };
+    if (h >= 0 && h <= 2) return { denoms: [50, 100, 200] };
+    return { denoms: [20, 50, 100] };
+  }
+
+  let botChipSeq = 1;
+  let nextSlowBotDropMs = 0;
+
+  function pickRandomBotPos() {
+    // 严格限定在底部筹码区左右边缘（左侧 16%~28% 或右侧 72%~84%），避开正中真实筹码
+    const sideLeft = Math.random() < 0.5
+      ? (16 + Math.random() * 12)
+      : (72 + Math.random() * 12);
+    const topPct = 36 + Math.random() * 34;
+    return {
+      left: `${sideLeft.toFixed(1)}%`,
+      top: `${topPct.toFixed(1)}%`,
+      rx: `${((Math.random() > 0.5 ? 1 : -1) * (6 + Math.random() * 8)).toFixed(1)}px`
+    };
+  }
+
+  function makeBotChipEntry(val, pos, animate = true) {
+    return {
+      id: 'bc_' + (botChipSeq++) + '_' + Math.random().toString(36).slice(2, 6),
+      val,
+      left: pos.left,
+      top: pos.top,
+      rx: pos.rx || '0px',
+      animate
+    };
+  }
+
+  function resetBotChipsForRound() {
+    state.botChips = {};
+    nextSlowBotDropMs = Date.now() + 900 + Math.floor(Math.random() * 1100);
+    if (state.closedGames[state.game]) return;
+
+    const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
+    if (!cells.length) return;
+
+    const cfg = getTimeWeightConfig();
+    const initialCell = cells[Math.floor(Math.random() * cells.length)];
+    if (initialCell && Math.random() < 0.75) {
+      const key = initialCell.dataset.bet;
+      const val = cfg.denoms[Math.floor(Math.random() * cfg.denoms.length)];
+      state.botChips[key] = [makeBotChipEntry(val, pickRandomBotPos(), true)];
+    }
+  }
+
+  function trickleBotChips() {
+    if (state.phase !== 'BETTING' || state.closedGames[state.game]) return;
+    const now = Date.now();
+    if (now < nextSlowBotDropMs) return;
+
+    const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
+    if (!cells.length) return;
+
+    const cfg = getTimeWeightConfig();
+    const targetCell = cells[Math.floor(Math.random() * cells.length)];
+    const key = targetCell.dataset.bet;
+    if (!state.botChips[key]) state.botChips[key] = [];
+    if (state.botChips[key].length >= 3) {
+      nextSlowBotDropMs = now + 1100 + Math.floor(Math.random() * 1200);
+      return;
+    }
+
+    const val = cfg.denoms[Math.floor(Math.random() * cfg.denoms.length)];
+    state.botChips[key].push(makeBotChipEntry(val, pickRandomBotPos(), true));
+    nextSlowBotDropMs = now + 1300 + Math.floor(Math.random() * 1200);
+    updateUI();
+  }
+
+  /* 轻量化低延迟音效引擎（优先使用纯 WebAudio 零阻塞发声，避免点击筹码时创建 Audio 对象导致卡顿） */
+  let audioCtx = null;
+
+  function ensureAudioCtx() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx || audioCtx.state === 'closed') {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function unlockAudioChannel() {
+    const ctx = ensureAudioCtx();
+    if (ctx && ctx.state !== 'running') {
+      ctx.resume().catch(() => {});
+    }
+  }
+
+  ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+    document.addEventListener(evt, unlockAudioChannel, { passive: true, capture: true });
+  });
+
+  function withAudio(fn) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    try {
+      if (ctx.state !== 'running') {
+        ctx.resume().catch(() => {});
+      }
+      fn(ctx);
+    } catch (e) {}
+  }
+
+  const SFX = {
+    chip() {
+      withAudio(ctx => {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1750, now);
+        osc.frequency.exponentialRampToValueAtTime(1050, now + 0.05);
+        gain.gain.setValueAtTime(0.42, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      });
+    },
+    selectChip() {
+      withAudio(ctx => {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1240, now);
+        osc.frequency.exponentialRampToValueAtTime(1760, now + 0.045);
+        gain.gain.setValueAtTime(0.34, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      });
+    },
+    tick(urgent = false) {
+      if (document.hidden || state.closedGames[state.game]) return;
+      withAudio(ctx => {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = urgent ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(urgent ? 1040 : 780, now);
+        osc.frequency.exponentialRampToValueAtTime(urgent ? 620 : 520, now + 0.065);
+        gain.gain.setValueAtTime(urgent ? 0.36 : 0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      });
+    },
+    deal() {
+      if (document.hidden || state.closedGames[state.game]) return;
+      withAudio(ctx => {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.085);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      });
+    },
+    reveal() {
+      if (document.hidden || state.closedGames[state.game]) return;
+      withAudio(ctx => {
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.36, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.17);
+        });
+      });
+    },
+    win() {
+      withAudio(ctx => {
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          gain.gain.setValueAtTime(0.42, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.26);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.27);
+        });
+      });
+    },
+    lose() {
+      withAudio(ctx => {
+        const now = ctx.currentTime;
+        [349.23, 261.63].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.1);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.85, now + i * 0.1 + 0.15);
+          gain.gain.setValueAtTime(0.26, now + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.1);
+          osc.stop(now + i * 0.1 + 0.17);
+        });
+      });
+    }
+  };
+
+  function showMiniToast(msg, isSuccess = false) {
+    const el = document.getElementById('miniToast');
+    el.textContent = msg;
+    el.className = 'mini-toast' + (isSuccess ? ' success' : '');
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  /* 通用牌组与工具 */
+  const SUITS = ['♠', '♥', '♣', '♦'];
+  const RANKS = [
+    { r: 'A', bacc: 1, pts: 1, rankVal: 14 },
+    { r: '2', bacc: 2, pts: 2, rankVal: 2 },
+    { r: '3', bacc: 3, pts: 3, rankVal: 3 },
+    { r: '4', bacc: 4, pts: 4, rankVal: 4 },
+    { r: '5', bacc: 5, pts: 5, rankVal: 5 },
+    { r: '6', bacc: 6, pts: 6, rankVal: 6 },
+    { r: '7', bacc: 7, pts: 7, rankVal: 7 },
+    { r: '8', bacc: 8, pts: 8, rankVal: 8 },
+    { r: '9', bacc: 9, pts: 9, rankVal: 9 },
+    { r: '10', bacc: 0, pts: 10, rankVal: 10 },
+    { r: 'J', bacc: 0, pts: 10, rankVal: 11 },
+    { r: 'Q', bacc: 0, pts: 10, rankVal: 12 },
+    { r: 'K', bacc: 0, pts: 10, rankVal: 13 }
+  ];
+
+  function createShuffledDeck() {
+    const deck = [];
+    for (const s of SUITS) {
+      for (const item of RANKS) {
+        deck.push({
+          r: item.r,
+          s,
+          v: item.bacc,
+          pts: item.pts,
+          rankVal: item.rankVal,
+          bullRank: item.r === 'A' ? 1 : item.rankVal
+        });
+      }
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
+  function drawCard() {
+    const s = SUITS[Math.floor(Math.random() * 4)];
+    const item = RANKS[Math.floor(Math.random() * 13)];
+    return {
+      r: item.r,
+      s,
+      v: item.bacc,
+      pts: item.pts,
+      rankVal: item.rankVal,
+      bullRank: item.r === 'A' ? 1 : item.rankVal
+    };
+  }
+
+  /* 1. 快三渲染 */
+  const PIP_MAP = {
+    1: [4], 2: [0, 8], 3: [0, 4, 8],
+    4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+  };
+
+  function renderDice(nums, rolling = false) {
+    nums.forEach((n, idx) => {
+      const die = document.getElementById('die' + idx);
+      die.className = 'die' + (rolling ? ' rolling' : '');
+      let html = '';
+      const active = PIP_MAP[n] || [];
+      for (let i = 0; i < 9; i++) {
+        if (active.includes(i)) {
+          const isRed = (n === 1 || n === 4);
+          html += `<span class="pip ${isRed ? 'red' : ''}"></span>`;
+        } else {
+          html += `<span></span>`;
+        }
+      }
+      die.innerHTML = html;
+    });
+  }
+
+  /* 2. 扑克牌通用渲染 */
+  function renderCards(containerId, cards) {
+    const el = document.getElementById(containerId);
+    el.className = 'cards-row' + (cards.length >= 3 ? ' has-three' : '');
+    el.innerHTML = cards.map(c => {
+      if (c.back) return `<div class="poker-card back"></div>`;
+      const isRed = (c.s === '♥' || c.s === '♦');
+      return `<div class="poker-card ${isRed ? 'red' : 'black'}">
+        <span class="card-rank">${c.r}</span>
+        <span class="card-suit">${c.s}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function calcBaccPoints(cards) {
+    const visible = cards.filter(c => !c.back);
+    return visible.reduce((sum, c) => sum + c.v, 0) % 10;
+  }
+
+  /* 3. 彩票球号渲染（兼容六合彩、赛车、时时彩、快乐8、福彩3D、大乐透） */
+  const LHC_RED_BALLS = new Set([1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46]);
+  const LHC_BLUE_BALLS = new Set([3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48]);
+
+  function getLhcWaveInfo(num) {
+    if (LHC_RED_BALLS.has(num)) return { cls: 'red', name: '红波', betKey: 'LHC_RED' };
+    if (LHC_BLUE_BALLS.has(num)) return { cls: 'blue', name: '蓝波', betKey: 'LHC_BLUE' };
+    return { cls: 'green', name: '绿波', betKey: 'LHC_GREEN' };
+  }
+
+  function renderLhc(nums, rolling = false) {
+    const ballsEl = document.getElementById('lhcBalls');
+    const regulars = nums.slice(0, 6);
+    const special = nums[6];
+
+    const regHtml = regulars.map(n => {
+      const wave = getLhcWaveInfo(n);
+      const pad = String(n).padStart(2, '0');
+      return `<div class="lhc-ball ${wave.cls}${rolling ? ' rolling' : ''}">${rolling ? '?' : pad}</div>`;
+    }).join('');
+
+    const spWave = getLhcWaveInfo(special);
+    const spPad = String(special).padStart(2, '0');
+    const spHtml = `<div class="lhc-ball special ${spWave.cls}${rolling ? ' rolling' : ''}">${rolling ? '?' : spPad}</div>`;
+
+    ballsEl.innerHTML = `${regHtml}<span class="lhc-plus">+</span>${spHtml}`;
+
+    if (rolling) {
+      document.getElementById('lhcSpecialText').textContent = '特码: 摇奖中...';
+      document.getElementById('lhcAttrText').textContent = '请留意开奖结果';
+    } else {
+      const isBig = special >= 25;
+      const isOdd = special % 2 === 1;
+      document.getElementById('lhcSpecialText').textContent = `特码: ${spPad}号 · ${spWave.name}`;
+      document.getElementById('lhcAttrText').textContent = `特码属性: ${isBig ? '大' : '小'} · ${isOdd ? '单' : '双'}`;
+    }
+  }
+
+  function renderLotteryBallsCustom(balls, leftText, rightText, rolling = false) {
+    const ballsEl = document.getElementById('lhcBalls');
+    ballsEl.innerHTML = balls.map(b => {
+      const cls = `lhc-ball ${b.cls || 'red'}${b.special ? ' special' : ''}${rolling ? ' rolling' : ''}`;
+      return `<div class="${cls}">${rolling ? '?' : b.txt}</div>`;
+    }).join('');
+    document.getElementById('lhcSpecialText').textContent = rolling ? '开奖摇号中...' : leftText;
+    document.getElementById('lhcAttrText').textContent = rolling ? '请稍候' : rightText;
+  }
+
+  /* 4. 斗牛 / 十三水 扇形舞台渲染 */
+  function evalBullHand(cards) {
+    let bestNiu = -1;
+    for (let i = 0; i < 3; i++) {
+      for (let j = i + 1; j < 4; j++) {
+        for (let k = j + 1; k < 5; k++) {
+          const sum3 = cards[i].pts + cards[j].pts + cards[k].pts;
+          if (sum3 % 10 === 0) {
+            const rem = cards.reduce((acc, c, idx) => (idx !== i && idx !== j && idx !== k ? acc + c.pts : acc), 0);
+            const niu = rem % 10 === 0 ? 10 : rem % 10;
+            if (niu > bestNiu) bestNiu = niu;
+          }
+        }
+      }
+    }
+    const maxCard = cards.reduce((m, c) => ((c.bullRank || c.rankVal) > (m.bullRank || m.rankVal) ? c : m), cards[0]);
+    const names = ['无牛', '牛一', '牛二', '牛三', '牛四', '牛五', '牛六', '牛七', '牛八', '牛九', '牛牛'];
+    const level = bestNiu === -1 ? 0 : bestNiu;
+    return { level, label: names[level], maxRank: maxCard.bullRank || maxCard.rankVal };
+  }
+
+  function compareBull(playerEval, bankerEval) {
+    if (playerEval.level !== bankerEval.level) return playerEval.level > bankerEval.level;
+    return playerEval.maxRank > bankerEval.maxRank;
+  }
+
+  function renderBullFan(containerId, cards, faceDown = false) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = cards.map(c => {
+      if (faceDown) return `<div class="bull-mini-card back"></div>`;
+      const isRed = (c.s === '♥' || c.s === '♦');
+      return `<div class="bull-mini-card ${isRed ? 'red' : 'black'}">
+        <span>${c.r}</span>
+        <span style="align-self:flex-end;">${c.s}</span>
+      </div>`;
+    }).join('');
+  }
+
+  /* 5. 龙虎斗渲染 */
+  function renderLhStage(dragon, tiger, faceDown = false) {
+    if (faceDown) {
+      renderCards('dragonCards', [{ back: true }]);
+      renderCards('tigerCards', [{ back: true }]);
+      document.getElementById('dragonPts').textContent = '?';
+      document.getElementById('tigerPts').textContent = '?';
+    } else {
+      renderCards('dragonCards', [dragon]);
+      renderCards('tigerCards', [tiger]);
+      const dVal = dragon.r === 'A' ? 1 : dragon.rankVal;
+      const tVal = tiger.r === 'A' ? 1 : tiger.rankVal;
+      document.getElementById('dragonPts').textContent = `${dragon.r} (${dVal}点)`;
+      document.getElementById('tigerPts').textContent = `${tiger.r} (${tVal}点)`;
+    }
+  }
+
+  /* 6 & 8. 三张牌评估与渲染 */
+  function evalThreeCards(cards) {
+    const sorted = [...cards].sort((a, b) => b.rankVal - a.rankVal);
+    const r0 = sorted[0].rankVal, r1 = sorted[1].rankVal, r2 = sorted[2].rankVal;
+    const isFlush = (cards[0].s === cards[1].s && cards[1].s === cards[2].s);
+    const isStraight = (r0 - r1 === 1 && r1 - r2 === 1) || (r0 === 14 && r1 === 3 && r2 === 2);
+
+    if (r0 === r1 && r1 === r2) {
+      return { rank: 6, score: 60000 + r0, label: '豹子', isHighPairOrAbove: true };
+    }
+    if (isFlush && isStraight) {
+      return { rank: 5, score: 50000 + r0, label: '顺金', isHighPairOrAbove: true };
+    }
+    if (isFlush) {
+      return { rank: 4, score: 40000 + r0 * 225 + r1 * 15 + r2, label: '金花', isHighPairOrAbove: true };
+    }
+    if (isStraight) {
+      return { rank: 3, score: 30000 + r0, label: '顺子', isHighPairOrAbove: true };
+    }
+    if (r0 === r1 || r1 === r2) {
+      const pairVal = r0 === r1 ? r0 : r1;
+      const kicker = r0 === r1 ? r2 : r0;
+      return { rank: 2, score: 20000 + pairVal * 20 + kicker, label: '对子', isHighPairOrAbove: pairVal >= 9 };
+    }
+    return { rank: 1, score: 10000 + r0 * 225 + r1 * 15 + r2, label: '高牌', isHighPairOrAbove: false };
+  }
+
+  function renderZjhStage(dragon, phoenix, faceDown = false) {
+    if (faceDown) {
+      renderCards('zjhDragonCards', [{ back: true }, { back: true }, { back: true }]);
+      renderCards('zjhPhoenixCards', [{ back: true }, { back: true }, { back: true }]);
+      document.getElementById('zjhDragonType').textContent = '发牌中';
+      document.getElementById('zjhPhoenixType').textContent = '发牌中';
+    } else {
+      renderCards('zjhDragonCards', dragon);
+      renderCards('zjhPhoenixCards', phoenix);
+      document.getElementById('zjhDragonType').textContent = evalThreeCards(dragon).label;
+      document.getElementById('zjhPhoenixType').textContent = evalThreeCards(phoenix).label;
+    }
+  }
+
+  function renderRbStage(redCards, blackCards, faceDown = false) {
+    if (faceDown) {
+      renderCards('rbRedCards', [{ back: true }, { back: true }, { back: true }]);
+      renderCards('rbBlackCards', [{ back: true }, { back: true }, { back: true }]);
+      document.getElementById('rbRedType').textContent = '发牌中';
+      document.getElementById('rbBlackType').textContent = '发牌中';
+    } else {
+      renderCards('rbRedCards', redCards);
+      renderCards('rbBlackCards', blackCards);
+      document.getElementById('rbRedType').textContent = evalThreeCards(redCards).label;
+      document.getElementById('rbBlackType').textContent = evalThreeCards(blackCards).label;
+    }
+  }
+
+  /* 7. 德州扑克渲染 */
+  function evalTwoCards(cards) {
+    const sorted = [...cards].sort((a, b) => b.rankVal - a.rankVal);
+    if (sorted[0].rankVal === sorted[1].rankVal) {
+      return { score: 1000 + sorted[0].rankVal, label: `对${sorted[0].r}` };
+    }
+    return { score: sorted[0].rankVal * 20 + sorted[1].rankVal, label: `${sorted[0].r}高` };
+  }
+
+  function renderHoldemStage(cowboy, bull, faceDown = false) {
+    if (faceDown) {
+      renderCards('holdemCowboyCards', [{ back: true }, { back: true }]);
+      renderCards('holdemBullCards', [{ back: true }, { back: true }]);
+      document.getElementById('holdemCowboyPts').textContent = '?';
+      document.getElementById('holdemBullPts').textContent = '?';
+    } else {
+      renderCards('holdemCowboyCards', cowboy);
+      renderCards('holdemBullCards', bull);
+      document.getElementById('holdemCowboyPts').textContent = evalTwoCards(cowboy).label;
+      document.getElementById('holdemBullPts').textContent = evalTwoCards(bull).label;
+    }
+  }
+
+  /* 9. 幸运轮盘渲染 */
+  const RED_NUMS = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+  function renderWheelStage(num, rolling = false) {
+    const ball = document.getElementById('wheelBall');
+    const isRed = RED_NUMS.has(num);
+    ball.className = 'wheel-ball-display ' + (isRed ? 'red' : 'black');
+    ball.textContent = rolling ? '?' : String(num);
+    document.getElementById('wheelNumText').textContent = rolling ? '转动中' : `${num}号`;
+    document.getElementById('wheelColorText').textContent = rolling ? '即将落球' : (isRed ? '红盘' : '黑盘');
+  }
+
+  /* 10. 鱼虾蟹渲染 */
+  const YXX_ITEMS = [
+    { icon: '🐟', name: '鱼', key: 'YXX_FISH' },
+    { icon: '🦐', name: '虾', key: 'YXX_PRAWN' },
+    { icon: '🦀', name: '蟹', key: 'YXX_CRAB' }
+  ];
+
+  function renderYxxStage(indices, rolling = false) {
+    indices.forEach((idx, i) => {
+      const el = document.getElementById('yxxDie' + i);
+      el.className = 'yxx-die' + (rolling ? ' rolling' : '');
+      const item = YXX_ITEMS[idx];
+      el.innerHTML = `<span class="yxx-icon">${item.icon}</span><span class="yxx-name">${item.name}</span>`;
+    });
+    const names = indices.map(i => YXX_ITEMS[i].name).join(' · ');
+    document.getElementById('yxxMainText').textContent = rolling ? '摇骰中' : names;
+    document.getElementById('yxxSubText').textContent = rolling ? '请稍候' : '本局开出图案';
+  }
+
+  /* 11. 麻将舞台渲染 */
+  function renderMjTiles(containerId, tiles, faceDown = false) {
+    const el = document.getElementById(containerId);
+    el.className = 'cards-row has-three';
+    el.innerHTML = tiles.map(t => {
+      if (faceDown) return `<div class="mj-tile back"></div>`;
+      return `<div class="mj-tile ${t.color || 'red'}">
+        <span class="mj-num">${t.num}</span>
+        <span class="mj-suit">${t.suit}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderMjStage(leftTiles, rightTiles, leftTitle, rightTitle, leftBadge, rightBadge, faceDown = false) {
+    document.getElementById('mjLeftTitle').textContent = leftTitle;
+    document.getElementById('mjRightTitle').textContent = rightTitle;
+    document.getElementById('mjLeftPts').textContent = faceDown ? '摸牌中' : leftBadge;
+    document.getElementById('mjRightPts').textContent = faceDown ? '摸牌中' : rightBadge;
+    renderMjTiles('mjLeftCards', leftTiles, faceDown);
+    renderMjTiles('mjRightCards', rightTiles, faceDown);
+  }
+
+  /* 12. 趣味小游戏循环动画与结算 */
+  const MINI_PRESETS = {
+    archery: { icon: '🏹', anim: 'aim-loop', marks: ['10环', '9环', '8环', '靶心'], winKey: 'ARC_BULL', loseKey: 'ARC_RING' },
+    lucky_wheel: { icon: '🎡', anim: 'spin-loop', marks: ['金星', '银星', '幸运', '大奖'], winKey: 'LW_GOLD', loseKey: 'LW_STAR' },
+    revolver: { icon: '🔫', anim: 'spin-loop', marks: ['1槽', '2槽', '3槽', '4槽'], winKey: 'REV_HIT', loseKey: 'REV_SAFE' },
+    dart_balloon: { icon: '🎯', anim: 'aim-loop', marks: ['红球', '绿球', '黄球', '中彩'], winKey: 'DB_RED', loseKey: 'DB_GREEN' },
+    treasure_coin: { icon: '🪙', anim: 'pulse-loop', marks: ['金面', '宝纹', '翻面', '吉兆'], winKey: 'TC_HEAD', loseKey: 'TC_TAIL' }
+  };
+
+  function tickMiniLoopAnimation() {
+    const cfg = GAME_CONFIGS[state.game];
+    if (!cfg || cfg.stage !== 'mini' || state.closedGames[state.game]) return;
+    const preset = MINI_PRESETS[state.game] || MINI_PRESETS.archery;
+    const iconEl = document.getElementById('miniAnimIcon');
+    const markEl = document.getElementById('miniAnimMark');
+    const mainEl = document.getElementById('miniMainText');
+    const subEl = document.getElementById('miniSubText');
+    if (!iconEl || !markEl || !mainEl || !subEl) return;
+
+    const pickMark = preset.marks[Math.floor(Math.random() * preset.marks.length)];
+    iconEl.className = `mini-emoji-main ${preset.anim}`;
+    iconEl.textContent = preset.icon;
+    markEl.textContent = pickMark;
+    mainEl.textContent = `${cfg.name} · ${pickMark}`;
+    subEl.textContent = state.phase === 'BETTING' ? '循环随机跳动中' : '等待开奖定格';
+  }
+
+  /* 动态构建当前游戏的投注盘面（头部文字 + 底部筹码停泊区分离） */
+  function buildBoardForGame(gameKey) {
+    const cfg = GAME_CONFIGS[gameKey];
+    const zoneEl = document.getElementById('dynamicBoardZone');
+    zoneEl.innerHTML = `
+      <div class="${cfg.grid}">
+        ${cfg.zones.map(z => `
+          <div class="bet-cell" data-bet="${z.key}">
+            <div class="bet-cell-header">
+              <span class="bet-name ${z.color}">${z.name}</span>
+              <span class="bet-odds">1 赔 ${z.odds.toFixed(2)}</span>
+              <span class="bet-zone-total" data-zone-total="${z.key}">已投注0元</span>
+            </div>
+            <div class="chip-dock-area"></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function getChipColorClass(val) {
+    if (val >= 5000) return 'c-5000';
+    if (val >= 1000) return 'c-1000';
+    if (val >= 500) return 'c-500';
+    if (val >= 250) return 'c-250';
+    if (val >= 200) return 'c-200';
+    if (val >= 100) return 'c-100';
+    if (val >= 50) return 'c-50';
+    if (val >= 25) return 'c-25';
+    if (val >= 20) return 'c-20';
+    if (val >= 10) return 'c-10';
+    if (val >= 5) return 'c-5';
+    return 'c-1';
+  }
+
+  function formatChipAmount(val) {
+    if (val >= 10000) return (val / 1000).toFixed(0) + 'k';
+    return String(val);
+  }
+
+  function updatePoolAndZoneSummary() {
+    const cells = document.querySelectorAll('#dynamicBoardZone .bet-cell');
+    cells.forEach(cell => {
+      const key = cell.dataset.bet;
+      const botSum = (state.botChips[key] || []).reduce((acc, item) => acc + item.val, 0);
+      const playerSum = state.bets[key] || 0;
+      const zoneTotal = botSum + playerSum;
+      const totalEl = cell.querySelector('.bet-zone-total');
+      if (totalEl) {
+        totalEl.textContent = `已投注${zoneTotal}元`;
+      }
+    });
+  }
+
+  function syncChipsWithBalance() {
+    const bal = Math.floor(state.balance);
+    const chipEls = Array.from(document.querySelectorAll('#chipsContainer .chip-item'));
+
+    chipEls.forEach(el => {
+      const val = Number(el.dataset.val);
+      const canAfford = bal >= val;
+      el.classList.toggle('insufficient', !canAfford);
+    });
+
+    if (bal < state.selectedChip) {
+      const affordable = chipEls
+        .map(el => Number(el.dataset.val))
+        .filter(v => bal >= v)
+        .sort((a, b) => b - a);
+      state.selectedChip = affordable.length > 0 ? affordable[0] : 1;
+    }
+
+    chipEls.forEach(el => {
+      const val = Number(el.dataset.val);
+      el.classList.toggle('selected', val === state.selectedChip && bal >= val);
+    });
+  }
+
+  function updateUI(lastAddedKey = null) {
+    document.getElementById('balanceDisplay').textContent = Math.floor(state.balance);
+    syncChipsWithBalance();
+
+    const cfg = GAME_CONFIGS[state.game];
+    const rNum = String(state.rounds[state.game]).padStart(3, '0');
+    document.getElementById('roundLabel').textContent = `第 ${rNum} 期 开奖区`;
+    document.getElementById('stageSubDesc').textContent = cfg.sub;
+    document.getElementById('currentGameName').textContent = cfg.name;
+
+    updatePoolAndZoneSummary();
+
+    const roadEl = document.getElementById('roadmapStrip');
+    if (state.closedGames[state.game]) {
+      roadEl.innerHTML = '';
+      roadEl.classList.add('disabled');
+    } else {
+      roadEl.classList.remove('disabled');
+      const list = state.history[state.game].slice(-10);
+      roadEl.innerHTML = list.map(item => `<span class="road-dot ${item.cls}">${item.txt}</span>`).join('');
+    }
+
+    const cells = document.querySelectorAll('#dynamicBoardZone .bet-cell');
+    cells.forEach(cell => {
+      const key = cell.dataset.bet;
+      const amt = state.bets[key] || 0;
+      const dock = cell.querySelector('.chip-dock-area');
+      if (!dock) return;
+
+      // 渲染虚拟氛围筹码（限定在底部筹码区两侧，绝不遮挡文字）
+      let botLayer = dock.querySelector('.bot-chip-layer');
+      const bots = state.botChips[key] || [];
+      if (bots.length > 0) {
+        if (!botLayer) {
+          botLayer = document.createElement('div');
+          botLayer.className = 'bot-chip-layer';
+          dock.appendChild(botLayer);
+        }
+        const activeIds = new Set(bots.map(b => b.id));
+        Array.from(botLayer.children).forEach(el => {
+          if (!activeIds.has(el.dataset.bcid)) el.remove();
+        });
+        bots.forEach(b => {
+          let chipEl = botLayer.querySelector(`[data-bcid="${b.id}"]`);
+          const colorCls = getChipColorClass(b.val);
+          if (!chipEl) {
+            chipEl = document.createElement('div');
+            chipEl.dataset.bcid = b.id;
+            chipEl.className = `bot-chip ${colorCls}` + (b.animate ? ' slow-drop' : '');
+            chipEl.style.left = b.left;
+            chipEl.style.top = b.top;
+            chipEl.style.setProperty('--rx', b.rx || '0px');
+            chipEl.textContent = b.val;
+            botLayer.appendChild(chipEl);
+            if (b.animate) {
+              b.animate = false;
+              setTimeout(() => chipEl.classList.remove('slow-drop'), 450);
+            }
+          }
+        });
+      } else if (botLayer) {
+        botLayer.remove();
+      }
+
+      // 渲染真实玩家筹码（居中停泊在底部筹码区，不与文字及两侧虚拟筹码重叠）
+      let stack = dock.querySelector('.cell-chip-stack');
+      if (amt > 0) {
+        cell.classList.add('has-bet');
+        if (!stack) {
+          stack = document.createElement('div');
+          stack.className = 'cell-chip-stack';
+          dock.appendChild(stack);
+        }
+
+        const chipsArr = state.betChips[key] || [amt];
+        const visibleChips = chipsArr.slice(-3);
+        const totalLayers = visibleChips.length;
+        stack.innerHTML = visibleChips.map((chipVal, idx) => {
+          const isTop = idx === totalLayers - 1;
+          const displayNum = isTop ? formatChipAmount(amt) : chipVal;
+          const colorCls = getChipColorClass(chipVal);
+          const popCls = (isTop && lastAddedKey === key) ? 'pop' : '';
+          const offsetY = (idx - (totalLayers - 1) / 2) * -3;
+          return `<div class="placed-chip ${colorCls} ${popCls}" style="transform: translate3d(-50%, calc(-50% + ${offsetY}px), 0); z-index:${idx + 1};">${displayNum}</div>`;
+        }).join('');
+      } else {
+        cell.classList.remove('has-bet');
+        if (stack) stack.remove();
+      }
+    });
+  }
+
+  /* 独立显眼气泡提示渲染 */
+  function renderPhaseBanner() {
+    const banner = document.getElementById('statusBannerSlot');
+    if (state.closedGames[state.game]) {
+      banner.innerHTML = '';
+      return;
+    }
+
+    if (state.phase === 'BETTING') {
+      const isUrgent = state.timer <= 2;
+      const autoHint = state.autoBet ? ' · 自动投注运行中' : '';
+      banner.innerHTML = `
+        <div class="speech-bubble-banner${isUrgent ? ' urgent-shake' : ''}">
+          <span class="bet-tag-pill">可下注</span>
+          <span class="prompt-text">已选 <span class="prompt-num">${state.selectedChip}</span> 筹码 · 倒计时 <span class="prompt-num">${state.timer}s</span>${autoHint}</span>
+        </div>`;
+    } else if (state.phase === 'LOCKED') {
+      banner.innerHTML = `
+        <div class="speech-bubble-banner locked">
+          <span class="bet-tag-pill">停止下注</span>
+          <span class="prompt-text">本局已停止下注 · 即将开奖 <span class="prompt-num">${state.timer}s</span></span>
+        </div>`;
+    } else if (state.phase === 'DEALING') {
+      banner.innerHTML = `
+        <div class="speech-bubble-banner dealing">
+          <span class="prompt-dot countdown"></span>
+          <span class="prompt-text">正在开奖摇号中 · 请留意上方开奖结果</span>
+        </div>`;
+    } else {
+      banner.innerHTML = `
+        <div class="speech-bubble-banner result">
+          <span class="prompt-dot"></span>
+          <span class="prompt-text">开奖完成 · 即将开启新一轮下注</span>
+        </div>`;
+    }
+  }
+
+  function simulateBaccarat() {
+    const p = [drawCard(), drawCard()];
+    const b = [drawCard(), drawCard()];
+    const pInit = (p[0].v + p[1].v) % 10;
+    const bInit = (b[0].v + b[1].v) % 10;
+
+    if (pInit < 8 && bInit < 8) {
+      let pThirdVal = null;
+      if (pInit <= 5) {
+        const c3 = drawCard();
+        p.push(c3);
+        pThirdVal = c3.v;
+      }
+      if (pThirdVal === null) {
+        if (bInit <= 5) b.push(drawCard());
+      } else {
+        if (bInit <= 2) b.push(drawCard());
+        else if (bInit === 3 && pThirdVal !== 8) b.push(drawCard());
+        else if (bInit === 4 && pThirdVal >= 2 && pThirdVal <= 7) b.push(drawCard());
+        else if (bInit === 5 && pThirdVal >= 4 && pThirdVal <= 7) b.push(drawCard());
+        else if (bInit === 6 && (pThirdVal === 6 || pThirdVal === 7)) b.push(drawCard());
+      }
+    }
+    return { player: p, banker: b };
+  }
+
+  function syncStageVisualForGame(gameKey) {
+    const cfg = GAME_CONFIGS[gameKey];
+    STAGE_IDS.forEach(s => {
+      const el = document.getElementById(`${s}Stage`);
+      if (el) el.style.display = (cfg.stage === s) ? 'flex' : 'none';
+    });
+
+    if (gameKey === 'bull') {
+      document.getElementById('bullLeftTitle').textContent = '庄家';
+      document.getElementById('bullBestSeatLabel').textContent = '天门牌型';
+    } else if (gameKey === 'sss') {
+      document.getElementById('bullLeftTitle').textContent = '东方五张';
+      document.getElementById('bullBestSeatLabel').textContent = '西方五张';
+    } else if (gameKey === 'lhc') {
+      renderLhc(state.lastLhc, false);
+    } else if (gameKey === 'pk10') {
+      renderLotteryBallsCustom(
+        [{ cls: 'red', txt: '07', special: true }, { cls: 'blue', txt: '02' }, { cls: 'gold', txt: '09' }, { cls: 'green', txt: '04' }, { cls: 'blue', txt: '01' }],
+        '冠军车号: 07号', '属性: 大 · 单', false
+      );
+    } else if (gameKey === 'ssc') {
+      renderLotteryBallsCustom(
+        [{ cls: 'red', txt: '8', special: true }, { cls: 'blue', txt: '3' }, { cls: 'green', txt: '6' }, { cls: 'gold', txt: '1' }, { cls: 'blue', txt: '9' }],
+        '万位号码: 8号', '属性: 大 · 双', false
+      );
+    } else if (gameKey === 'kl8') {
+      renderLotteryBallsCustom(
+        [{ cls: 'red', txt: '42' }, { cls: 'blue', txt: '58' }, { cls: 'gold', txt: '67' }, { cls: 'green', txt: '31' }, { cls: 'red', txt: '19' }],
+        '五球总和: 217点', '大小结果: 总和大', false
+      );
+    } else if (gameKey === 'fc3d') {
+      renderLotteryBallsCustom(
+        [{ cls: 'red', txt: '6' }, { cls: 'gold', txt: '5' }, { cls: 'blue', txt: '4' }],
+        '开奖号: 6 · 5 · 4', '和值: 15点 (大)', false
+      );
+    } else if (gameKey === 'dlt') {
+      renderLotteryBallsCustom(
+        [{ cls: 'red', txt: '05' }, { cls: 'red', txt: '12' }, { cls: 'red', txt: '19' }, { cls: 'red', txt: '27' }, { cls: 'red', txt: '33' }, { cls: 'blue', txt: '07', special: true }],
+        '后区蓝球: 07号', '单双属性: 单号', false
+      );
+    } else if (cfg.stage === 'mini') {
+      tickMiniLoopAnimation();
+    } else if (gameKey === 'scmj' || gameKey === 'gdmj') {
+      renderMjStage(state.lastMj.left, state.lastMj.right,
+        gameKey === 'scmj' ? '东家听牌' : '庄家听牌',
+        gameKey === 'scmj' ? '南家听牌' : '闲家听牌',
+        '九万胡', '六筒胡', false);
+    }
+  }
+
+  async function runDealAndSettle() {
+    state.phase = 'DEALING';
+    renderPhaseBanner();
+    updateUI();
+
+    const currentGame = state.game;
+    const cfg = GAME_CONFIGS[currentGame];
+    const currentRoundStr = String(state.rounds[currentGame]).padStart(3, '0');
+    const currentBets = { ...state.bets };
+    const hasPlacedBet = Object.keys(currentBets).length > 0;
+
+    let winKeys = [];
+    let payout = 0;
+
+    if (currentGame === 'k3' || currentGame === 'jsk3' || currentGame === 'cqk3') {
+      renderDice(state.lastDice, true);
+      SFX.deal();
+      await sleep(850);
+
+      const dice = [
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1,
+        Math.floor(Math.random() * 6) + 1
+      ];
+      state.lastDice = dice;
+      renderDice(dice, false);
+      SFX.reveal();
+
+      const sum = dice[0] + dice[1] + dice[2];
+      const isTriple = (dice[0] === dice[1] && dice[1] === dice[2]);
+      const isBig = !isTriple && sum >= 11;
+      const isSmall = !isTriple && sum <= 10;
+      const isOdd = sum % 2 === 1;
+
+      document.getElementById('k3SumText').textContent = `${sum}点`;
+
+      if (currentGame === 'jsk3') {
+        document.getElementById('k3TypeText').textContent = isOdd ? '单' : '双';
+        state.history.jsk3.push({ cls: isOdd ? 'road-red' : 'road-blue', txt: isOdd ? '单' : '双' });
+        winKeys.push(isOdd ? 'JS_ODD' : 'JS_EVEN');
+      } else if (currentGame === 'cqk3') {
+        if (isTriple) {
+          document.getElementById('k3TypeText').textContent = '豹子通吃';
+          state.history.cqk3.push({ cls: 'road-green', txt: '豹' });
+        } else {
+          document.getElementById('k3TypeText').textContent = isBig ? '大' : '小';
+          state.history.cqk3.push({ cls: isBig ? 'road-gold' : 'road-green', txt: isBig ? '大' : '小' });
+          winKeys.push(isBig ? 'CQ_BIG' : 'CQ_SMALL');
+        }
+      } else {
+        if (isTriple) {
+          document.getElementById('k3TypeText').textContent = '豹子通吃';
+          state.history.k3.push({ cls: 'road-green', txt: '豹' });
+        } else {
+          document.getElementById('k3TypeText').textContent = isBig ? '大' : '小';
+          state.history.k3.push({ cls: isBig ? 'road-red' : 'road-blue', txt: isBig ? '大' : '小' });
+          winKeys.push(isBig ? 'BIG' : 'SMALL');
+        }
+      }
+
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'bacc') {
+      const hand = simulateBaccarat();
+      state.lastBacc = hand;
+      renderCards('playerCards', [{ back: true }, { back: true }]);
+      renderCards('bankerCards', [{ back: true }, { back: true }]);
+      document.getElementById('playerPts').textContent = '?点';
+      document.getElementById('bankerPts').textContent = '?点';
+      SFX.deal();
+      await sleep(420);
+
+      renderCards('playerCards', hand.player.slice(0, 2));
+      document.getElementById('playerPts').textContent = `${calcBaccPoints(hand.player.slice(0, 2))}点`;
+      SFX.deal();
+      await sleep(380);
+
+      renderCards('bankerCards', hand.banker.slice(0, 2));
+      document.getElementById('bankerPts').textContent = `${calcBaccPoints(hand.banker.slice(0, 2))}点`;
+      SFX.reveal();
+
+      if (hand.player.length === 3 || hand.banker.length === 3) {
+        await sleep(380);
+        renderCards('playerCards', hand.player);
+        renderCards('bankerCards', hand.banker);
+        document.getElementById('playerPts').textContent = `${calcBaccPoints(hand.player)}点`;
+        document.getElementById('bankerPts').textContent = `${calcBaccPoints(hand.banker)}点`;
+        SFX.reveal();
+      }
+
+      const pPts = calcBaccPoints(hand.player);
+      const bPts = calcBaccPoints(hand.banker);
+
+      if (bPts > pPts) {
+        winKeys.push('BANKER');
+        state.history.bacc.push({ cls: 'road-red', txt: '庄' });
+      } else if (pPts > bPts) {
+        winKeys.push('PLAYER');
+        state.history.bacc.push({ cls: 'road-blue', txt: '闲' });
+      } else {
+        winKeys.push('TIE');
+        state.history.bacc.push({ cls: 'road-green', txt: '和' });
+      }
+
+      const ODDS = { BANKER: 1.95, PLAYER: 2.0, TIE: 8.0 };
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * ODDS[k]; });
+      if (winKeys.includes('TIE')) {
+        if (currentBets['BANKER']) payout += currentBets['BANKER'];
+        if (currentBets['PLAYER']) payout += currentBets['PLAYER'];
+      }
+
+    } else if (currentGame === 'lhc') {
+      renderLhc(state.lastLhc, true);
+      SFX.deal();
+      await sleep(850);
+
+      const pool = Array.from({ length: 49 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const drawn = pool.slice(0, 7);
+      state.lastLhc = drawn;
+      renderLhc(drawn, false);
+      SFX.reveal();
+
+      const special = drawn[6];
+      const spWave = getLhcWaveInfo(special);
+      winKeys.push(spWave.betKey);
+      if (special !== 49 && special >= 25) winKeys.push('LHC_BIG');
+
+      const roadClsMap = { red: 'road-red', blue: 'road-blue', green: 'road-green' };
+      state.history.lhc.push({
+        cls: roadClsMap[spWave.cls],
+        txt: String(special).padStart(2, '0')
+      });
+
+      const LHC_ODDS = { LHC_RED: 2.85, LHC_BLUE: 2.95, LHC_GREEN: 2.95, LHC_BIG: 1.95 };
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * LHC_ODDS[k]; });
+      if (special === 49 && currentBets['LHC_BIG']) payout += currentBets['LHC_BIG'];
+
+    } else if (currentGame === 'pk10') {
+      const cars = Array.from({ length: 10 }, (_, i) => i + 1).sort(() => Math.random() - 0.5).slice(0, 5);
+      const colors = ['red', 'blue', 'gold', 'green', 'blue'];
+      renderLotteryBallsCustom(cars.map((n, idx) => ({ cls: colors[idx], txt: String(n).padStart(2, '0'), special: idx === 0 })), '', '', true);
+      SFX.deal();
+      await sleep(800);
+
+      const champ = cars[0];
+      const isBig = champ >= 6;
+      const isOdd = champ % 2 === 1;
+      renderLotteryBallsCustom(
+        cars.map((n, idx) => ({ cls: colors[idx], txt: String(n).padStart(2, '0'), special: idx === 0 })),
+        `冠军车号: ${String(champ).padStart(2, '0')}号`,
+        `属性: ${isBig ? '大' : '小'} · ${isOdd ? '单' : '双'}`,
+        false
+      );
+      SFX.reveal();
+
+      winKeys.push(isBig ? 'PK_BIG' : 'PK_SMALL', isOdd ? 'PK_ODD' : 'PK_EVEN');
+      state.history.pk10.push({ cls: isBig ? 'road-red' : 'road-blue', txt: String(champ).padStart(2, '0') });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'ssc') {
+      const digits = Array.from({ length: 5 }, () => Math.floor(Math.random() * 10));
+      const colors = ['red', 'blue', 'green', 'gold', 'blue'];
+      renderLotteryBallsCustom(digits.map((n, idx) => ({ cls: colors[idx], txt: String(n), special: idx === 0 })), '', '', true);
+      SFX.deal();
+      await sleep(800);
+
+      const wan = digits[0];
+      const isBig = wan >= 5;
+      const isOdd = wan % 2 === 1;
+      renderLotteryBallsCustom(
+        digits.map((n, idx) => ({ cls: colors[idx], txt: String(n), special: idx === 0 })),
+        `万位号码: ${wan}号`,
+        `属性: ${isBig ? '大' : '小'} · ${isOdd ? '单' : '双'}`,
+        false
+      );
+      SFX.reveal();
+
+      winKeys.push(isBig ? 'SSC_BIG' : 'SSC_SMALL', isOdd ? 'SSC_ODD' : 'SSC_EVEN');
+      state.history.ssc.push({ cls: isBig ? 'road-red' : 'road-blue', txt: String(wan) });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'kl8') {
+      const nums = Array.from({ length: 5 }, () => Math.floor(Math.random() * 80) + 1);
+      const colors = ['red', 'blue', 'gold', 'green', 'red'];
+      renderLotteryBallsCustom(nums.map((n, idx) => ({ cls: colors[idx], txt: String(n).padStart(2, '0') })), '', '', true);
+      SFX.deal();
+      await sleep(800);
+
+      const sum = nums.reduce((a, b) => a + b, 0);
+      const isBig = sum >= 203;
+      renderLotteryBallsCustom(
+        nums.map((n, idx) => ({ cls: colors[idx], txt: String(n).padStart(2, '0') })),
+        `五球总和: ${sum}点`,
+        `大小结果: ${isBig ? '总和大' : '总和小'}`,
+        false
+      );
+      SFX.reveal();
+
+      winKeys.push(isBig ? 'KL8_BIG' : 'KL8_SMALL');
+      state.history.kl8.push({ cls: isBig ? 'road-red' : 'road-blue', txt: isBig ? '大' : '小' });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'fc3d') {
+      const nums = [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)];
+      const colors = ['red', 'gold', 'blue'];
+      renderLotteryBallsCustom(nums.map((n, idx) => ({ cls: colors[idx], txt: String(n) })), '', '', true);
+      SFX.deal();
+      await sleep(800);
+
+      const sum = nums[0] + nums[1] + nums[2];
+      const isBig = sum >= 14;
+      renderLotteryBallsCustom(
+        nums.map((n, idx) => ({ cls: colors[idx], txt: String(n) })),
+        `开奖号: ${nums.join(' · ')}`,
+        `和值: ${sum}点 (${isBig ? '大' : '小'})`,
+        false
+      );
+      SFX.reveal();
+
+      winKeys.push(isBig ? 'FC_BIG' : 'FC_SMALL');
+      state.history.fc3d.push({ cls: isBig ? 'road-red' : 'road-blue', txt: String(sum) });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'dlt') {
+      const reds = Array.from({ length: 35 }, (_, i) => i + 1).sort(() => Math.random() - 0.5).slice(0, 5).sort((a, b) => a - b);
+      const blue = Math.floor(Math.random() * 12) + 1;
+      const previewBalls = [...reds.map(n => ({ cls: 'red', txt: String(n).padStart(2, '0') })), { cls: 'blue', txt: String(blue).padStart(2, '0'), special: true }];
+      renderLotteryBallsCustom(previewBalls, '', '', true);
+      SFX.deal();
+      await sleep(800);
+
+      const isOdd = blue % 2 === 1;
+      renderLotteryBallsCustom(
+        previewBalls,
+        `后区蓝球: ${String(blue).padStart(2, '0')}号`,
+        `单双属性: ${isOdd ? '单号' : '双号'}`,
+        false
+      );
+      SFX.reveal();
+
+      winKeys.push(isOdd ? 'DLT_ODD' : 'DLT_EVEN');
+      state.history.dlt.push({ cls: isOdd ? 'road-gold' : 'road-blue', txt: String(blue).padStart(2, '0') });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'bull' || currentGame === 'sss') {
+      const deck = createShuffledDeck();
+      const bankerCards = deck.slice(0, 5);
+
+      if (currentGame === 'sss') {
+        const westCards = deck.slice(5, 10);
+        renderBullFan('bullBankerCards', bankerCards, true);
+        renderBullFan('bullPlayerCards', westCards, true);
+        document.getElementById('bullBankerType').textContent = '理牌中';
+        document.getElementById('bullPlayerType').textContent = '理牌中';
+        SFX.deal();
+        await sleep(650);
+
+        const eastEval = evalBullHand(bankerCards);
+        const westEval = evalBullHand(westCards);
+        const eastWin = !compareBull(westEval, eastEval);
+
+        renderBullFan('bullBankerCards', bankerCards, false);
+        renderBullFan('bullPlayerCards', westCards, false);
+        document.getElementById('bullBankerType').textContent = eastEval.label;
+        document.getElementById('bullPlayerType').textContent = westEval.label;
+        SFX.reveal();
+
+        winKeys.push(eastWin ? 'SSS_EAST' : 'SSS_WEST');
+        state.history.sss.push({ cls: eastWin ? 'road-red' : 'road-blue', txt: eastWin ? '东' : '西' });
+        winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      } else {
+        const seats = {
+          BULL_TIAN: { name: '天门', cards: deck.slice(5, 10) },
+          BULL_DI: { name: '地门', cards: deck.slice(10, 15) },
+          BULL_XUAN: { name: '玄门', cards: deck.slice(15, 20) },
+          BULL_HUANG: { name: '黄门', cards: deck.slice(20, 25) }
+        };
+
+        renderBullFan('bullBankerCards', bankerCards, true);
+        renderBullFan('bullPlayerCards', seats.BULL_TIAN.cards, true);
+        document.getElementById('bullBankerType').textContent = '发牌中';
+        document.getElementById('bullPlayerType').textContent = '发牌中';
+        SFX.deal();
+        await sleep(650);
+
+        const bEval = evalBullHand(bankerCards);
+        let winCount = 0;
+        let showcaseSeat = seats.BULL_TIAN;
+        let showcaseEval = evalBullHand(seats.BULL_TIAN.cards);
+
+        for (const [key, seat] of Object.entries(seats)) {
+          const pEval = evalBullHand(seat.cards);
+          if (compareBull(pEval, bEval)) {
+            winKeys.push(key);
+            winCount++;
+            showcaseSeat = seat;
+            showcaseEval = pEval;
+          }
+        }
+
+        state.lastBull = {
+          banker: { cards: bankerCards, label: bEval.label },
+          player: { cards: showcaseSeat.cards, label: `${showcaseSeat.name}·${showcaseEval.label}` }
+        };
+
+        renderBullFan('bullBankerCards', bankerCards, false);
+        renderBullFan('bullPlayerCards', showcaseSeat.cards, false);
+        document.getElementById('bullBankerType').textContent = bEval.label;
+        document.getElementById('bullBestSeatLabel').textContent = `${showcaseSeat.name}牌型`;
+        document.getElementById('bullPlayerType').textContent = showcaseEval.label;
+        SFX.reveal();
+
+        state.history.bull.push({
+          cls: winCount >= 2 ? 'road-blue' : 'road-red',
+          txt: `${winCount}胜`
+        });
+        winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      }
+
+    } else if (currentGame === 'lh') {
+      const dragon = drawCard();
+      const tiger = drawCard();
+      state.lastLh = { dragon, tiger };
+
+      renderLhStage(dragon, tiger, true);
+      SFX.deal();
+      await sleep(520);
+
+      renderLhStage(dragon, tiger, false);
+      SFX.reveal();
+
+      const dVal = dragon.r === 'A' ? 1 : dragon.rankVal;
+      const tVal = tiger.r === 'A' ? 1 : tiger.rankVal;
+
+      if (dVal > tVal) {
+        winKeys.push('DRAGON');
+        state.history.lh.push({ cls: 'road-red', txt: '龙' });
+      } else if (tVal > dVal) {
+        winKeys.push('TIGER');
+        state.history.lh.push({ cls: 'road-blue', txt: '虎' });
+      } else {
+        winKeys.push('LH_TIE');
+        state.history.lh.push({ cls: 'road-green', txt: '和' });
+      }
+
+      const LH_ODDS = { DRAGON: 2.0, TIGER: 2.0, LH_TIE: 8.0 };
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * LH_ODDS[k]; });
+      if (winKeys.includes('LH_TIE')) {
+        if (currentBets['DRAGON']) payout += currentBets['DRAGON'] * 0.5;
+        if (currentBets['TIGER']) payout += currentBets['TIGER'] * 0.5;
+      }
+
+    } else if (currentGame === 'zjh') {
+      const deck = createShuffledDeck();
+      const dragon = deck.slice(0, 3);
+      const phoenix = deck.slice(3, 6);
+      state.lastZjh = { dragon, phoenix };
+
+      renderZjhStage(dragon, phoenix, true);
+      SFX.deal();
+      await sleep(600);
+
+      renderZjhStage(dragon, phoenix, false);
+      SFX.reveal();
+
+      const dEval = evalThreeCards(dragon);
+      const pEval = evalThreeCards(phoenix);
+      if (dEval.score >= pEval.score) {
+        winKeys.push('ZJH_DRAGON');
+        state.history.zjh.push({ cls: 'road-red', txt: '龙' });
+      } else {
+        winKeys.push('ZJH_PHOENIX');
+        state.history.zjh.push({ cls: 'road-blue', txt: '凤' });
+      }
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'holdem') {
+      const deck = createShuffledDeck();
+      const cowboy = deck.slice(0, 2);
+      const bull = deck.slice(2, 4);
+      state.lastHoldem = { cowboy, bull };
+
+      renderHoldemStage(cowboy, bull, true);
+      SFX.deal();
+      await sleep(550);
+
+      renderHoldemStage(cowboy, bull, false);
+      SFX.reveal();
+
+      const cEval = evalTwoCards(cowboy);
+      const bEval = evalTwoCards(bull);
+      if (cEval.score >= bEval.score) {
+        winKeys.push('HD_COWBOY');
+        state.history.holdem.push({ cls: 'road-blue', txt: '牛' });
+      } else {
+        winKeys.push('HD_BULL');
+        state.history.holdem.push({ cls: 'road-red', txt: '公' });
+      }
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'rb') {
+      const deck = createShuffledDeck();
+      const redCards = deck.slice(0, 3);
+      const blackCards = deck.slice(3, 6);
+      state.lastRb = { red: redCards, black: blackCards };
+
+      renderRbStage(redCards, blackCards, true);
+      SFX.deal();
+      await sleep(600);
+
+      renderRbStage(redCards, blackCards, false);
+      SFX.reveal();
+
+      const rEval = evalThreeCards(redCards);
+      const bEval = evalThreeCards(blackCards);
+      if (rEval.score >= bEval.score) {
+        winKeys.push('RB_RED');
+        state.history.rb.push({ cls: 'road-red', txt: '红' });
+      } else {
+        winKeys.push('RB_BLACK');
+        state.history.rb.push({ cls: 'road-blue', txt: '黑' });
+      }
+      if (rEval.isHighPairOrAbove || bEval.isHighPairOrAbove) {
+        winKeys.push('RB_LUCKY');
+      }
+
+      const RB_ODDS = { RB_RED: 1.95, RB_BLACK: 1.95, RB_LUCKY: 3.20 };
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * RB_ODDS[k]; });
+
+    } else if (currentGame === 'wheel') {
+      renderWheelStage(state.lastWheel.num, true);
+      SFX.deal();
+      await sleep(800);
+
+      const num = Math.floor(Math.random() * 36) + 1;
+      const isRed = RED_NUMS.has(num);
+      state.lastWheel = { num, color: isRed ? 'RED' : 'BLACK' };
+      renderWheelStage(num, false);
+      SFX.reveal();
+
+      if (isRed) {
+        winKeys.push('WH_RED');
+        state.history.wheel.push({ cls: 'road-red', txt: '红' });
+      } else {
+        winKeys.push('WH_BLACK');
+        state.history.wheel.push({ cls: 'road-blue', txt: '黑' });
+      }
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+
+    } else if (currentGame === 'yxx') {
+      renderYxxStage(state.lastYxx, true);
+      SFX.deal();
+      await sleep(800);
+
+      const indices = [
+        Math.floor(Math.random() * 3),
+        Math.floor(Math.random() * 3),
+        Math.floor(Math.random() * 3)
+      ];
+      state.lastYxx = indices;
+      renderYxxStage(indices, false);
+      SFX.reveal();
+
+      const counts = { YXX_FISH: 0, YXX_PRAWN: 0, YXX_CRAB: 0 };
+      indices.forEach(idx => {
+        counts[YXX_ITEMS[idx].key] += 1;
+      });
+      Object.entries(counts).forEach(([k, c]) => {
+        if (c > 0) winKeys.push(k);
+        if (c > 0 && currentBets[k]) {
+          payout += currentBets[k] * (1.2 + c);
+        }
+      });
+      const firstItem = YXX_ITEMS[indices[0]];
+      state.history.yxx.push({
+        cls: indices[0] === 0 ? 'road-red' : (indices[0] === 1 ? 'road-gold' : 'road-green'),
+        txt: firstItem.name
+      });
+
+    } else if (cfg.stage === 'mini') {
+      const preset = MINI_PRESETS[currentGame] || MINI_PRESETS.archery;
+      SFX.deal();
+      await sleep(750);
+      const hitPrimary = Math.random() < 0.5;
+      const mark = hitPrimary ? preset.marks[0] : preset.marks[1];
+      const chosenKey = hitPrimary ? preset.winKey : preset.loseKey;
+      document.getElementById('miniAnimMark').textContent = mark;
+      document.getElementById('miniMainText').textContent = `${cfg.name} · ${mark}`;
+      document.getElementById('miniSubText').textContent = '本轮随机定格';
+      SFX.reveal();
+      winKeys.push(chosenKey);
+      state.history[currentGame].push({
+        cls: hitPrimary ? 'road-red' : 'road-blue',
+        txt: mark.slice(0, 2)
+      });
+      const zObj = cfg.zones.find(z => z.key === chosenKey);
+      const oddVal = zObj ? zObj.odds : 1.95;
+      if (currentBets[chosenKey]) payout += currentBets[chosenKey] * oddVal;
+
+    } else if (currentGame === 'scmj' || currentGame === 'gdmj') {
+      const isSc = currentGame === 'scmj';
+      const lTitle = isSc ? '东家听牌' : '庄家听牌';
+      const rTitle = isSc ? '南家听牌' : '闲家听牌';
+      renderMjStage(state.lastMj.left, state.lastMj.right, lTitle, rTitle, '', '', true);
+      SFX.deal();
+      await sleep(750);
+
+      const mjPool = [
+        { num: '九', suit: '万', color: 'red', val: 9 },
+        { num: '八', suit: '万', color: 'red', val: 8 },
+        { num: '六', suit: '筒', color: 'blue', val: 6 },
+        { num: '五', suit: '条', color: 'green', val: 5 },
+        { num: '发', suit: '财', color: 'green', val: 10 },
+        { num: '红', suit: '中', color: 'red', val: 11 }
+      ];
+      const leftPick = mjPool[Math.floor(Math.random() * mjPool.length)];
+      const rightPick = mjPool[Math.floor(Math.random() * mjPool.length)];
+      const leftWin = Math.random() < 0.5;
+
+      renderMjStage(
+        state.lastMj.left,
+        state.lastMj.right,
+        lTitle,
+        rTitle,
+        leftWin ? `胡·${leftPick.num}${leftPick.suit}` : `${leftPick.num}${leftPick.suit}`,
+        !leftWin ? `胡·${rightPick.num}${rightPick.suit}` : `${rightPick.num}${rightPick.suit}`,
+        false
+      );
+      SFX.reveal();
+
+      if (isSc) {
+        winKeys.push(leftWin ? 'SC_EAST' : 'SC_SOUTH');
+        state.history.scmj.push({ cls: leftWin ? 'road-red' : 'road-blue', txt: leftWin ? '东' : '南' });
+      } else {
+        winKeys.push(leftWin ? 'GD_ZHUANG' : 'GD_XIAN');
+        state.history.gdmj.push({ cls: leftWin ? 'road-gold' : 'road-green', txt: leftWin ? '庄' : '闲' });
+      }
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+    }
+
+    winKeys.forEach(k => {
+      const cell = document.querySelector(`#dynamicBoardZone .bet-cell[data-bet="${k}"]`);
+      if (cell) cell.classList.add('winner');
+    });
+
+    const totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
+    const roundedPayout = Math.round(payout);
+    if (roundedPayout > 0) {
+      state.balance += roundedPayout;
+    }
+
+    if (hasPlacedBet) {
+      const betDetail = Object.entries(currentBets)
+        .map(([k, v]) => `${BET_LABELS[k] || k}(${v})`)
+        .join('、');
+      let status = 'LOSE';
+      if (roundedPayout > totalBet) status = 'WIN';
+      else if (roundedPayout > 0) status = 'TIE';
+
+      addLedgerRecord({
+        type: 'BET',
+        title: `${cfg.name} · 第${currentRoundStr}期`,
+        detail: `下注项: ${betDetail}`,
+        amount: totalBet,
+        status,
+        payout: roundedPayout,
+        balanceAfter: state.balance
+      });
+    }
+
+    state.rounds[currentGame] += 1;
+    saveState();
+    updateUI();
+
+    state.phase = 'RESULT';
+    renderPhaseBanner();
+    const overlay = document.getElementById('centerOverlay');
+
+    if (hasPlacedBet && !state.closedGames[currentGame]) {
+      if (roundedPayout > totalBet) {
+        SFX.win();
+        overlay.innerHTML = `
+          <div class="result-circle-badge win">
+            <div class="res-title">已中奖金</div>
+            <div class="res-amount">+${roundedPayout}</div>
+          </div>`;
+      } else if (roundedPayout === totalBet && roundedPayout > 0) {
+        SFX.win();
+        overlay.innerHTML = `
+          <div class="result-circle-badge win">
+            <div class="res-title">和局退本</div>
+            <div class="res-amount">+${roundedPayout}</div>
+          </div>`;
+      } else {
+        SFX.lose();
+        overlay.innerHTML = `
+          <div class="result-circle-badge lose">
+            <div class="res-title">未中奖</div>
+            <div class="res-sub">再接再厉</div>
+          </div>`;
+      }
+    } else {
+      overlay.innerHTML = '';
+    }
+
+    await sleep(2200);
+
+    overlay.innerHTML = '';
+    document.querySelectorAll('.bet-cell.winner').forEach(el => el.classList.remove('winner'));
+    state.bets = {};
+    state.betChips = {};
+    state.autoBetDoneThisRound = false;
+    state.phase = 'BETTING';
+    state.timer = 6;
+    resetBotChipsForRound();
+    renderPhaseBanner();
+    updateUI();
+    if (state.autoBet) {
+      setTimeout(performAutoBetIfNeeded, 350);
+    }
+  }
+
+  function sleep(ms) {
+    return new Promise(res => setTimeout(res, ms));
+  }
+
+  /* 节拍控制器 */
+  setInterval(() => {
+    syncClosedGames();
+
+    if (state.closedGames[state.game]) {
+      return;
+    }
+
+    if (state.phase === 'BETTING') {
+      tickMiniLoopAnimation();
+      performAutoBetIfNeeded();
+      trickleBotChips();
+      state.timer -= 1;
+      if (state.timer > 0) {
+        if (state.timer <= 2) {
+          SFX.tick(true);
+        }
+        renderPhaseBanner();
+      } else {
+        state.phase = 'LOCKED';
+        state.timer = 2;
+        renderPhaseBanner();
+        updateUI();
+      }
+    } else if (state.phase === 'LOCKED') {
+      state.timer -= 1;
+      if (state.timer > 0) {
+        if (state.timer === 1) {
+          SFX.tick(true);
+        }
+        renderPhaseBanner();
+      } else {
+        runDealAndSettle();
+      }
+    }
+  }, 1000);
+
+  /* 零掉帧 GPU 合成层飞入动画（translate3d + Web Animations API，不触发重排） */
+  function launchChipFlightAnimation(chipVal, targetCell, onLanded) {
+    const sourceChip = document.querySelector(`#chipsContainer .chip-item[data-val="${chipVal}"]`) || document.getElementById('chipsContainer');
+    const dockArea = targetCell.querySelector('.chip-dock-area') || targetCell;
+    const srcRect = sourceChip.getBoundingClientRect();
+    const dstRect = dockArea.getBoundingClientRect();
+
+    const startX = srcRect.left + srcRect.width / 2 - 16;
+    const startY = srcRect.top + srcRect.height / 2 - 16;
+    const endX = dstRect.left + dstRect.width / 2 - 16;
+    const endY = dstRect.top + dstRect.height / 2 - 16;
+
+    const flyer = document.createElement('div');
+    flyer.className = `flying-bet-chip ${getChipColorClass(chipVal)}`;
+    flyer.textContent = chipVal;
+    flyer.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(1.06)`;
+    document.body.appendChild(flyer);
+
+    targetCell.classList.add('tossing');
+
+    const finishFlight = () => {
+      if (flyer.parentNode) flyer.remove();
+      targetCell.classList.remove('tossing');
+      onLanded();
+    };
+
+    if (flyer.animate) {
+      const anim = flyer.animate([
+        { transform: `translate3d(${startX}px, ${startY}px, 0) scale(1.06)` },
+        { transform: `translate3d(${endX}px, ${endY}px, 0) scale(0.92)` }
+      ], {
+        duration: 120,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      });
+      anim.onfinish = finishFlight;
+    } else {
+      requestAnimationFrame(() => {
+        flyer.style.transition = 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)';
+        flyer.style.transform = `translate3d(${endX}px, ${endY}px, 0) scale(0.92)`;
+        setTimeout(finishFlight, 125);
+      });
+    }
+  }
+
+  /* 全局禁用双击放大与双指缩放 */
+  let lastTouchEndTime = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEndTime <= 300) {
+      e.preventDefault();
+    }
+    lastTouchEndTime = now;
+  }, { passive: false });
+
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+  /* 自动投注控制逻辑 */
+  const autoBetBtn = document.getElementById('autoBetBtn');
+
+  function setAutoBetState(enabled, toastMsg = '', isSuccess = false) {
+    state.autoBet = enabled;
+    autoBetBtn.classList.toggle('active', enabled);
+    renderPhaseBanner();
+    if (toastMsg) {
+      showMiniToast(toastMsg, isSuccess);
+    }
+  }
+
+  function executeSingleBet(cell, chip, isAuto = false) {
+    const key = cell.dataset.bet;
+    state.balance -= chip;
+    document.getElementById('balanceDisplay').textContent = Math.floor(state.balance);
+    syncChipsWithBalance();
+    SFX.chip();
+
+    launchChipFlightAnimation(chip, cell, () => {
+      state.bets[key] = (state.bets[key] || 0) + chip;
+      if (!state.betChips[key]) state.betChips[key] = [];
+      state.betChips[key].push(chip);
+      saveState();
+      updateUI(key);
+    });
+
+    if (isAuto) {
+      const zoneLabel = BET_LABELS[key] || key;
+      showMiniToast(`自动投注中：已投 ${zoneLabel} (${chip}元)`, true);
+    }
+  }
+
+  function performAutoBetIfNeeded() {
+    if (!state.autoBet) return;
+    if (state.closedGames[state.game]) return;
+    if (state.phase !== 'BETTING' || state.autoBetDoneThisRound) return;
+
+    const chip = state.selectedChip;
+    if (Math.floor(state.balance) < chip) {
+      setAutoBetState(false, '余额不足，已自动关闭自动投注', false);
+      SFX.lose();
+      return;
+    }
+
+    const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
+    if (!cells.length) return;
+    const randomCell = cells[Math.floor(Math.random() * cells.length)];
+    state.autoBetDoneThisRound = true;
+    executeSingleBet(randomCell, chip, true);
+  }
+
+  autoBetBtn.addEventListener('click', () => {
+    if (state.autoBet) {
+      setAutoBetState(false, '已关闭自动投注', false);
+      SFX.selectChip();
+      return;
+    }
+    if (state.closedGames[state.game]) {
+      showMiniToast('当前游戏已关盘，无法开启自动投注');
+      SFX.lose();
+      return;
+    }
+    if (Math.floor(state.balance) < state.selectedChip) {
+      showMiniToast('余额不足，无法开启自动投注');
+      SFX.lose();
+      return;
+    }
+    state.autoBetDoneThisRound = false;
+    setAutoBetState(true, `已开启自动投注（每次 ${state.selectedChip} 元）`, true);
+    SFX.win();
+    performAutoBetIfNeeded();
+  });
+
+  /* 投注区事件委托（手动点击时若自动投注开启则自动关闭并提示） */
+  document.getElementById('dynamicBoardZone').addEventListener('pointerdown', (e) => {
+    const cell = e.target.closest('.bet-cell');
+    if (!cell) return;
+
+    if (state.closedGames[state.game]) {
+      showMiniToast('该游戏已关盘清算，请切换其他游戏');
+      return;
+    }
+    if (state.phase !== 'BETTING') {
+      showMiniToast('当前已停止下注，请等待下局');
+      return;
+    }
+
+    if (state.autoBet) {
+      setAutoBetState(false, '检测到手动投注，已自动关闭自动投注', false);
+    }
+
+    const chip = state.selectedChip;
+    if (state.balance < chip) {
+      showMiniToast('余额不足，请先点击左下角充值');
+      SFX.lose();
+      return;
+    }
+
+    executeSingleBet(cell, chip, false);
+  });
+
+  /* 筹码栏横向平行滑动 + 点击选择 */
+  const chipsContainer = document.getElementById('chipsContainer');
+
+  // PC端鼠标拖动滑动支持 + 区分滑动与点击
+  let isChipDragging = false;
+  let chipDragStartX = 0;
+  let chipDragStartScroll = 0;
+  let chipMoved = false;
+
+  chipsContainer.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') {
+      isChipDragging = true;
+      chipDragStartX = e.clientX;
+      chipDragStartScroll = chipsContainer.scrollLeft;
+    }
+    chipMoved = false;
+  });
+
+  chipsContainer.addEventListener('pointermove', (e) => {
+    if (!isChipDragging) return;
+    const dx = e.clientX - chipDragStartX;
+    if (Math.abs(dx) > 5) chipMoved = true;
+    chipsContainer.scrollLeft = chipDragStartScroll - dx;
+  });
+
+  window.addEventListener('pointerup', () => {
+    isChipDragging = false;
+  });
+
+  document.querySelectorAll('.chip-item').forEach(chipEl => {
+    chipEl.addEventListener('contextmenu', e => e.preventDefault());
+    chipEl.addEventListener('selectstart', e => e.preventDefault());
+    chipEl.addEventListener('click', () => {
+      if (chipMoved) return;
+      const val = Number(chipEl.dataset.val);
+      if (Math.floor(state.balance) < val) {
+        showMiniToast(`余额不足，无法使用 ${val} 筹码`);
+        SFX.lose();
+        return;
+      }
+      if (state.selectedChip !== val) {
+        state.selectedChip = val;
+        syncChipsWithBalance();
+        renderPhaseBanner();
+      }
+      chipEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      SFX.selectChip();
+    });
+  });
+
+  /* 游戏分类抽屉交互 */
+  const pickerWrap = document.getElementById('gamePickerWrap');
+  const pickerBtn = document.getElementById('gamePickerBtn');
+
+  pickerBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    pickerWrap.classList.toggle('open');
+    SFX.selectChip();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!pickerWrap.contains(e.target)) {
+      pickerWrap.classList.remove('open');
+    }
+  });
+
+  document.getElementById('drawerTabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.drawer-tab');
+    if (!tab) return;
+    e.stopPropagation();
+    state.drawerCategory = tab.dataset.cat;
+    document.querySelectorAll('#drawerTabs .drawer-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.cat === state.drawerCategory);
+    });
+    renderGamePickerStatus();
+    SFX.selectChip();
+  });
+
+  function stopAutoBetForAction(reasonText) {
+    if (!state.autoBet) return;
+    setAutoBetState(false, reasonText, false);
+  }
+
+  function switchToGame(target) {
+    pickerWrap.classList.remove('open');
+    if (target === state.game) return;
+    stopAutoBetForAction('切换游戏已自动关闭自动投注');
+
+    const refund = Object.values(state.bets).reduce((a, b) => a + b, 0);
+    state.balance += refund;
+    state.bets = {};
+    state.betChips = {};
+    state.autoBetDoneThisRound = false;
+    state.game = target;
+
+    buildBoardForGame(target);
+    syncStageVisualForGame(target);
+
+    document.getElementById('centerOverlay').innerHTML = '';
+
+    if (state.phase === 'RESULT' || state.phase === 'DEALING') {
+      state.phase = 'BETTING';
+      state.timer = 6;
+    }
+
+    resetBotChipsForRound();
+    renderGamePickerStatus();
+    updateClosedOverlay();
+    SFX.selectChip();
+    renderPhaseBanner();
+    updateUI();
+  }
+
+  document.getElementById('drawerGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.drawer-option');
+    if (!btn) return;
+    switchToGame(btn.dataset.game);
+  });
+
+  /* 充值弹窗逻辑 */
+  const modal = document.getElementById('rechargeModal');
+  const codeInput = document.getElementById('cardCodeInput');
+  const modalMsg = document.getElementById('modalMsg');
+
+  document.getElementById('openRechargeBtn').addEventListener('click', () => {
+    stopAutoBetForAction('打开充值已自动关闭自动投注');
+    codeInput.value = '';
+    modalMsg.textContent = '';
+    codeInput.classList.remove('shake');
+    modal.classList.add('open');
+    setTimeout(() => codeInput.focus(), 100);
+  });
+
+  document.getElementById('cancelRechargeBtn').addEventListener('click', () => {
+    modal.classList.remove('open');
+  });
+
+  function handleRecharge() {
+    const val = codeInput.value.trim();
+    if (val === VALID_CARD_CODE) {
+      state.balance += RECHARGE_AMOUNT;
+      addLedgerRecord({
+        type: 'RECHARGE',
+        title: '账户充值 · 卡密核销',
+        detail: `核销卡密: ${val}`,
+        amount: RECHARGE_AMOUNT,
+        status: 'RECHARGE',
+        payout: RECHARGE_AMOUNT,
+        balanceAfter: state.balance
+      });
+      updateUI();
+      modal.classList.remove('open');
+      SFX.win();
+      showMiniToast(`充值成功！余额 +${RECHARGE_AMOUNT}`, true);
+    } else {
+      modalMsg.textContent = '卡密错误，请重新输入';
+      codeInput.classList.remove('shake');
+      void codeInput.offsetWidth;
+      codeInput.classList.add('shake');
+      SFX.lose();
+    }
+  }
+
+  document.getElementById('confirmRechargeBtn').addEventListener('click', handleRecharge);
+  codeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleRecharge();
+  });
+
+  /* 提现弹窗逻辑 */
+  const withdrawModal = document.getElementById('withdrawModal');
+  const withdrawInput = document.getElementById('withdrawAmountInput');
+  const withdrawMsg = document.getElementById('withdrawMsg');
+
+  document.getElementById('openWithdrawBtn').addEventListener('click', () => {
+    stopAutoBetForAction('打开提现已自动关闭自动投注');
+    withdrawInput.value = '';
+    withdrawMsg.textContent = '';
+    withdrawInput.classList.remove('shake');
+    withdrawModal.classList.add('open');
+    setTimeout(() => withdrawInput.focus(), 100);
+  });
+
+  document.getElementById('cancelWithdrawBtn').addEventListener('click', () => {
+    withdrawModal.classList.remove('open');
+  });
+
+  function triggerWithdrawError(msg) {
+    withdrawMsg.textContent = msg;
+    withdrawInput.classList.remove('shake');
+    void withdrawInput.offsetWidth;
+    withdrawInput.classList.add('shake');
+    SFX.lose();
+  }
+
+  function handleWithdraw() {
+    const rawVal = withdrawInput.value.trim();
+    const amount = Number(rawVal);
+    if (!rawVal || isNaN(amount)) {
+      triggerWithdrawError('请输入有效的提现金额');
+      return;
+    }
+    if (amount < 10) {
+      triggerWithdrawError('最低提现金额为 10 元');
+      return;
+    }
+    if (amount > 10000) {
+      triggerWithdrawError('最高提现金额为 10000 元');
+      return;
+    }
+    if (amount > state.balance) {
+      triggerWithdrawError('当前可用余额不足');
+      return;
+    }
+
+    state.balance -= amount;
+    addLedgerRecord({
+      type: 'WITHDRAW',
+      title: '账户提现 · 余额转出',
+      detail: '申请余额提现出款',
+      amount: amount,
+      status: 'WITHDRAW',
+      payout: amount,
+      balanceAfter: state.balance
+    });
+    updateUI();
+    withdrawModal.classList.remove('open');
+    SFX.win();
+    showMiniToast('恭喜您，提现成功！', true);
+  }
+
+  document.getElementById('confirmWithdrawBtn').addEventListener('click', handleWithdraw);
+  withdrawInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleWithdraw();
+  });
+
+  /* 独立走势图弹窗逻辑 */
+  const trendModal = document.getElementById('trendModal');
+  const trendLineWrap = document.getElementById('trendLineWrap');
+
+  const LINE_COLOR_MAP = {
+    'road-red': '#ef4444',
+    'road-blue': '#3b82f6',
+    'road-green': '#22c55e',
+    'road-gold': '#eab308'
+  };
+
+  function scoreTrendItem(item) {
+    const txt = String(item.txt || '');
+    if (item.cls === 'road-red') return 82;
+    if (item.cls === 'road-gold') return 62;
+    if (item.cls === 'road-green') return 48;
+    if (item.cls === 'road-blue') return 24;
+    const num = parseInt(txt, 10);
+    if (!isNaN(num)) return Math.max(12, Math.min(88, num * 2));
+    return 50;
+  }
+
+  function renderTrendModal() {
+    const rawList = state.history[state.game] || [];
+    const list = rawList.slice(-15);
+    document.getElementById('trendGameName').textContent = GAME_CONFIGS[state.game].name;
+    document.getElementById('trendCountText').textContent = `近 ${list.length} 期走势`;
+
+    if (!list.length) {
+      trendLineWrap.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:12px; padding:24px 0;">暂无历史开奖记录，开奖后自动生成折线图</div>`;
+      return;
+    }
+
+    const svgW = 300;
+    const svgH = 132;
+    const padX = 20;
+    const padTop = 22;
+    const padBot = 24;
+    const plotW = svgW - padX * 2;
+    const plotH = svgH - padTop - padBot;
+
+    const points = list.map((it, idx) => {
+      const x = list.length === 1
+        ? svgW / 2
+        : padX + (idx / (list.length - 1)) * plotW;
+      const val = scoreTrendItem(it);
+      const y = padTop + plotH - ((val - 10) / 80) * plotH;
+      return {
+        x: Number(x.toFixed(1)),
+        y: Number(y.toFixed(1)),
+        label: it.txt,
+        color: LINE_COLOR_MAP[it.cls] || '#eab308',
+        period: idx + 1
+      };
+    });
+
+    const polylinePts = points.map(p => `${p.x},${p.y}`).join(' ');
+
+    const nodesSvg = points.map(p => `
+      <g>
+        <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.color}"></circle>
+        <text x="${p.x}" y="${Math.max(12, p.y - 8)}" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="800">${p.label}</text>
+        <text x="${p.x}" y="${svgH - 6}" text-anchor="middle" fill="#94a3b8" font-size="8.5">#${p.period}</text>
+      </g>
+    `).join('');
+
+    const counts = {};
+    list.forEach(item => {
+      counts[item.txt] = (counts[item.txt] || 0) + 1;
+    });
+
+    const summaryBadges = Object.entries(counts).map(([k, c]) => `
+      <span style="background:var(--bg-surface); padding:3px 8px; border-radius:6px; font-size:11px; color:#e2e8f0; font-weight:700;">
+        ${k}: <strong style="color:#eab308;">${c}</strong>
+      </span>
+    `).join('');
+
+    trendLineWrap.innerHTML = `
+      <svg width="100%" viewBox="0 0 ${svgW} ${svgH}" style="display:block; background:var(--bg-canvas); border-radius:8px;">
+        <line x1="${padX}" y1="${padTop + plotH / 2}" x2="${svgW - padX}" y2="${padTop + plotH / 2}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3,3" stroke-width="1"></line>
+        <polyline fill="none" stroke="#eab308" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${polylinePts}"></polyline>
+        ${nodesSvg}
+      </svg>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">${summaryBadges}</div>
+    `;
+  }
+
+  document.getElementById('roadmapStrip').addEventListener('click', () => {
+    if (state.closedGames[state.game]) return;
+    SFX.selectChip();
+    renderTrendModal();
+    trendModal.classList.add('open');
+  });
+
+  document.getElementById('closeTrendBtn').addEventListener('click', () => {
+    trendModal.classList.remove('open');
+  });
+
+  trendModal.addEventListener('click', (e) => {
+    if (e.target === trendModal) {
+      trendModal.classList.remove('open');
+    }
+  });
+
+  /* 账户流水弹窗逻辑（含全部流水 / 已中奖 / 未中奖分类及总金额计算） */
+  const ledgerModal = document.getElementById('ledgerModal');
+  const ledgerList = document.getElementById('ledgerList');
+  const ledgerSummaryBox = document.getElementById('ledgerSummaryBox');
+
+  function renderLedgerModal() {
+    document.querySelectorAll('#ledgerTabs .ledger-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.tab === state.ledgerTab);
+    });
+
+    let filtered = state.ledger;
+    if (state.ledgerTab === 'WIN') {
+      filtered = state.ledger.filter(item => item.status === 'WIN');
+    } else if (state.ledgerTab === 'LOSE') {
+      filtered = state.ledger.filter(item => item.status === 'LOSE');
+    }
+
+    if (state.ledgerTab === 'WIN') {
+      const totalWinPayout = filtered.reduce((sum, item) => sum + (Number(item.payout) || 0), 0);
+      ledgerSummaryBox.innerHTML = `
+        <div class="ledger-summary-left">
+          <span class="ledger-summary-label">已中奖记录统计</span>
+          <span class="ledger-summary-count">共 ${filtered.length} 笔中奖</span>
+        </div>
+        <div class="ledger-summary-right">
+          <span class="ledger-summary-label">中奖返奖总金额</span>
+          <span class="ledger-summary-total win">+${totalWinPayout} 元</span>
+        </div>
+      `;
+    } else if (state.ledgerTab === 'LOSE') {
+      const totalLoseAmount = filtered.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      ledgerSummaryBox.innerHTML = `
+        <div class="ledger-summary-left">
+          <span class="ledger-summary-label">未中奖记录统计</span>
+          <span class="ledger-summary-count">共 ${filtered.length} 笔未中</span>
+        </div>
+        <div class="ledger-summary-right">
+          <span class="ledger-summary-label">未中奖投注总金额</span>
+          <span class="ledger-summary-total lose">${totalLoseAmount} 元</span>
+        </div>
+      `;
+    } else {
+      const totalTurnover = filtered.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      ledgerSummaryBox.innerHTML = `
+        <div class="ledger-summary-left">
+          <span class="ledger-summary-label">全部账户流水统计</span>
+          <span class="ledger-summary-count">共 ${filtered.length} 笔流水</span>
+        </div>
+        <div class="ledger-summary-right">
+          <span class="ledger-summary-label">流水总金额</span>
+          <span class="ledger-summary-total">${totalTurnover} 元</span>
+        </div>
+      `;
+    }
+
+    if (!filtered.length) {
+      const emptyTip = state.ledgerTab === 'WIN'
+        ? '暂无已中奖流水记录'
+        : (state.ledgerTab === 'LOSE' ? '暂无未中奖流水记录' : '暂无账户资金与投注流水记录');
+      ledgerList.innerHTML = `<div class="ledger-empty">${emptyTip}</div>`;
+      return;
+    }
+
+    ledgerList.innerHTML = filtered.map(item => {
+      let badgeCls = 'lose';
+      let badgeText = '未中奖';
+      let midRightText = `下注: <strong style="color:#fff;">${item.amount}</strong>`;
+
+      if (item.status === 'RECHARGE') {
+        badgeCls = 'recharge';
+        badgeText = `充值到账 (+${item.amount})`;
+        midRightText = `充值金额: <strong style="color:#fbbf24;">+${item.amount}</strong>`;
+      } else if (item.status === 'WITHDRAW') {
+        badgeCls = 'withdraw';
+        badgeText = `提现扣款 (-${item.amount})`;
+        midRightText = `提现金额: <strong style="color:#60a5fa;">-${item.amount}</strong>`;
+      } else if (item.status === 'WIN') {
+        badgeCls = 'win';
+        badgeText = `已中奖 (+${item.payout})`;
+      } else if (item.status === 'TIE') {
+        badgeCls = 'tie';
+        badgeText = `退回 (+${item.payout})`;
+      }
+
+      const displayTitle = item.title || item.gameName || '账户流水';
+      return `
+        <div class="ledger-item">
+          <div class="ledger-row-top">
+            <span class="ledger-game-tag">${displayTitle}</span>
+            <span class="ledger-status-badge ${badgeCls}">${badgeText}</span>
+          </div>
+          <div class="ledger-row-mid">
+            <span>${item.detail}</span>
+            <span>${midRightText}</span>
+          </div>
+          <div class="ledger-row-bot">
+            <span>${item.time}</span>
+            <span>结算后余额: <span class="ledger-bal">${item.balanceAfter}</span></span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('ledgerTabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.ledger-tab');
+    if (!tab) return;
+    state.ledgerTab = tab.dataset.tab;
+    SFX.selectChip();
+    renderLedgerModal();
+  });
+
+  document.getElementById('openLedgerBtn').addEventListener('click', () => {
+    stopAutoBetForAction('查看流水已自动关闭自动投注');
+    SFX.selectChip();
+    renderLedgerModal();
+    ledgerModal.classList.add('open');
+  });
+
+  document.getElementById('closeLedgerBtn').addEventListener('click', () => {
+    ledgerModal.classList.remove('open');
+  });
+
+  ledgerModal.addEventListener('click', (e) => {
+    if (e.target === ledgerModal) {
+      ledgerModal.classList.remove('open');
+    }
+  });
+
+  /* 初始化 */
+  loadState();
+  syncClosedGames();
+  buildBoardForGame(state.game);
+  resetBotChipsForRound();
+
+  renderDice(state.lastDice, false);
+  renderCards('playerCards', state.lastBacc.player);
+  renderCards('bankerCards', state.lastBacc.banker);
+  document.getElementById('playerPts').textContent = `${calcBaccPoints(state.lastBacc.player)}点`;
+  document.getElementById('bankerPts').textContent = `${calcBaccPoints(state.lastBacc.banker)}点`;
+  renderLhc(state.lastLhc, false);
+  renderBullFan('bullBankerCards', state.lastBull.banker.cards, false);
+  renderBullFan('bullPlayerCards', state.lastBull.player.cards, false);
+  renderLhStage(state.lastLh.dragon, state.lastLh.tiger, false);
+  renderZjhStage(state.lastZjh.dragon, state.lastZjh.phoenix, false);
+  renderHoldemStage(state.lastHoldem.cowboy, state.lastHoldem.bull, false);
+  renderRbStage(state.lastRb.red, state.lastRb.black, false);
+  renderWheelStage(state.lastWheel.num, false);
+  renderYxxStage(state.lastYxx, false);
+  renderMjStage(state.lastMj.left, state.lastMj.right, '东家听牌', '南家听牌', '九万胡', '六筒胡', false);
+
+  renderGamePickerStatus();
+  updateClosedOverlay();
+  renderPhaseBanner();
+  updateUI();
+})();
+</script>
+</body>
+</html>
