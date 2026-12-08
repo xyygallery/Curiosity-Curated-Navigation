@@ -2840,7 +2840,7 @@
   }
 
   function trickleBotChips() {
-    if (state.phase !== 'BETTING' || state.closedGames[state.game]) return;
+    if (state.phase !== 'BETTING') return;
     const now = Date.now();
     if (now < nextSlowBotDropMs) return;
 
