@@ -86,8 +86,8 @@
   }
 
   .game-picker-btn {
-    height: 38px;
-    padding: 0 14px;
+    height: 36px;
+    padding: 0 10px;
     border-radius: 11px;
     border: 1.5px solid rgba(250, 204, 21, 0.65);
     background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
@@ -125,21 +125,21 @@
     transform: rotate(180deg);
   }
 
-  /* 玩法分类抽屉（20个游戏 + 收藏/全部/彩票/棋牌四分类） */
+  /* 玩法分类抽屉（全部/彩票/棋牌三分类） */
   .game-drawer {
     position: absolute;
     top: 46px;
     left: 0;
-    width: 314px;
+    width: 232px;
     max-height: 68dvh;
     background: #1e2838;
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     border-radius: 14px;
-    padding: 9px;
+    padding: 8px;
     display: none;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     z-index: 55;
   }
 
@@ -150,7 +150,7 @@
 
   .drawer-tabs {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     background: #131a24;
     padding: 3px;
@@ -181,7 +181,7 @@
   .drawer-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 5px;
     overflow-y: auto;
     max-height: 52dvh;
     scrollbar-width: none;
@@ -192,18 +192,18 @@
   }
 
   .drawer-option {
-    padding: 7px 6px 7px 8px;
-    border-radius: 8px;
+    padding: 5px 6px;
+    border-radius: 7px;
     border: 1px solid rgba(255, 255, 255, 0.06);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 3px;
+    justify-content: center;
+    gap: 2px;
     touch-action: manipulation;
   }
 
