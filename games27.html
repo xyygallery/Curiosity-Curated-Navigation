@@ -971,22 +971,25 @@
     border-color: #5b21b6 transparent transparent transparent;
   }
 
-  @keyframes frontBackShake {
+  @keyframes secMicroShake {
     0%, 100% { transform: translate3d(0, 0, 0); }
-    25% { transform: translate3d(-2.5px, 0, 0); }
-    75% { transform: translate3d(2.5px, 0, 0); }
+    22% { transform: translate3d(-1.4px, 0, 0); }
+    55% { transform: translate3d(1.4px, 0, 0); }
+    78% { transform: translate3d(-0.6px, 0, 0); }
+  }
+
+  .speech-bubble-banner.sec-tick-shake {
+    animation: secMicroShake 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .speech-bubble-banner.urgent-shake {
-    animation: frontBackShake 0.24s infinite ease-in-out;
-    box-shadow: 0 0 22px rgba(167, 139, 250, 0.85), 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 20px rgba(167, 139, 250, 0.78), 0 4px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.32);
   }
 
   .speech-bubble-banner.locked {
     background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
     border-color: #fecaca;
-    box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), 0 6px 16px rgba(220, 38, 38, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    animation: frontBackShake 0.24s infinite ease-in-out;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.52), 0 6px 16px rgba(220, 38, 38, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
 
   .speech-bubble-banner.locked::after {
@@ -2628,7 +2631,7 @@
     autoBet: false,
     autoBetDoneThisRound: false,
     phase: 'BETTING',
-    timer: 9,
+    timer: 7,
     rounds: createEmptyMap(() => 1),
     bets: {},
     betChips: {},
@@ -3024,7 +3027,45 @@
     document.addEventListener(evt, unlockAudioChannel, { passive: true, capture: true });
   });
 
-  // 监听切后台、锁屏、页面隐藏/离开：自动暂停自动投注；切回前台时自动唤醒音频上下文
+  let audioRecoveryTimer = null;
+
+  function recoverAudioAutomatically() {
+    if (document.hidden) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+
+    if (!audioCtx || audioCtx.state === 'closed' || audioCtx.state === 'interrupted') {
+      rebuildAudioContext();
+    }
+    if (audioCtx && audioCtx.state !== 'running') {
+      audioCtx.resume().catch(() => {});
+    }
+    try {
+      if (!keepAliveAudioEl) {
+        keepAliveAudioEl = new Audio(buildSilentWavDataUri());
+        keepAliveAudioEl.setAttribute('playsinline', '');
+      }
+      keepAliveAudioEl.currentTime = 0;
+      keepAliveAudioEl.play().catch(() => {});
+    } catch (e) {}
+  }
+
+  function scheduleAutoAudioRecovery() {
+    if (audioRecoveryTimer) clearInterval(audioRecoveryTimer);
+    let attempts = 0;
+    recoverAudioAutomatically();
+    audioRecoveryTimer = setInterval(() => {
+      attempts += 1;
+      if (document.hidden) return;
+      recoverAudioAutomatically();
+      if ((audioCtx && audioCtx.state === 'running') || attempts >= 8) {
+        clearInterval(audioRecoveryTimer);
+        audioRecoveryTimer = null;
+      }
+    }, 180);
+  }
+
+  // 监听切后台、锁屏、页面隐藏/离开：自动暂停自动投注；切回前台时自动多轮唤醒音频上下文
   function handleAppVisibilityOrBackground() {
     if (document.hidden) {
       if (typeof state !== 'undefined' && state.autoBet) {
@@ -3032,11 +3073,7 @@
       }
       return;
     }
-    if (audioCtx && (audioCtx.state === 'interrupted' || audioCtx.state === 'closed')) {
-      rebuildAudioContext();
-    }
-    unlockAudioChannel();
-    setTimeout(unlockAudioChannel, 120);
+    scheduleAutoAudioRecovery();
   }
 
   function handleAppPageHideOrBlur() {
@@ -3050,6 +3087,13 @@
   window.addEventListener('blur', handleAppPageHideOrBlur);
   window.addEventListener('pageshow', handleAppVisibilityOrBackground);
   window.addEventListener('focus', handleAppVisibilityOrBackground);
+
+  // 周期性检测并自动恢复被系统挂起或中断的 AudioContext
+  setInterval(() => {
+    if (!document.hidden && audioCtx && audioCtx.state !== 'running') {
+      recoverAudioAutomatically();
+    }
+  }, 1000);
 
   // 页面加载后立即预热音频引擎，保证首局无需点击筹码也有声音
   ensureAudioCtx();
@@ -3081,17 +3125,21 @@
       }
     };
 
-    if (ctx && ctx.state === 'running') {
+    if (!ctx || ctx.state === 'interrupted' || ctx.state === 'closed') {
+      recoverAudioAutomatically();
+    }
+
+    if (audioCtx && audioCtx.state === 'running') {
       try {
-        renderWebAudio(ctx);
+        renderWebAudio(audioCtx);
         return;
       } catch (e) {}
     }
 
-    if (ctx) {
-      ctx.resume().then(() => {
-        if (ctx.state === 'running') {
-          renderWebAudio(ctx);
+    if (audioCtx) {
+      audioCtx.resume().then(() => {
+        if (audioCtx.state === 'running') {
+          renderWebAudio(audioCtx);
         } else {
           playHtml5Fallback(cacheKey, notes, waveType);
         }
@@ -4012,20 +4060,26 @@
   }
 
   /* 独立显眼气泡提示渲染 */
+  let lastBannerTickKey = '';
+
   function renderPhaseBanner() {
     const banner = document.getElementById('statusBannerSlot');
+    const tickKey = `${state.phase}:${state.timer}`;
+    const shouldShakeOnce = (state.phase === 'BETTING' || state.phase === 'LOCKED') && tickKey !== lastBannerTickKey;
+    lastBannerTickKey = tickKey;
+    const shakeCls = shouldShakeOnce ? ' sec-tick-shake' : '';
 
     if (state.phase === 'BETTING') {
       const isUrgent = state.timer <= 2;
       const autoHint = state.autoBet ? ' · 自动投注运行中' : '';
       banner.innerHTML = `
-        <div class="speech-bubble-banner${isUrgent ? ' urgent-shake' : ''}">
+        <div class="speech-bubble-banner${isUrgent ? ' urgent-shake' : ''}${shakeCls}">
           <span class="bet-tag-pill">可下注</span>
           <span class="prompt-text">已选 <span class="prompt-num">${state.selectedChip}</span> 筹码 · 倒计时 <span class="prompt-num">${state.timer}s</span>${autoHint}</span>
         </div>`;
     } else if (state.phase === 'LOCKED') {
       banner.innerHTML = `
-        <div class="speech-bubble-banner locked">
+        <div class="speech-bubble-banner locked${shakeCls}">
           <span class="bet-tag-pill">停止下注</span>
           <span class="prompt-text">本局已停止下注 · 即将开奖 <span class="prompt-num">${state.timer}s</span></span>
         </div>`;
@@ -4041,6 +4095,13 @@
           <span class="prompt-dot"></span>
           <span class="prompt-text">开奖完成 · 即将开启新一轮下注</span>
         </div>`;
+    }
+
+    if (shouldShakeOnce) {
+      const el = banner.querySelector('.speech-bubble-banner');
+      if (el) {
+        setTimeout(() => el.classList.remove('sec-tick-shake'), 220);
+      }
     }
   }
 
@@ -4848,7 +4909,7 @@
     state.betChips = {};
     state.autoBetDoneThisRound = false;
     state.phase = 'BETTING';
-    state.timer = 9;
+    state.timer = 7;
     resetBotChipsForRound();
     renderPhaseBanner();
     updateUI();
@@ -4909,7 +4970,7 @@
         renderPhaseBanner();
       } else {
         state.phase = 'LOCKED';
-        state.timer = 2;
+        state.timer = 7;
         renderPhaseBanner();
         updateUI();
       }
@@ -5227,7 +5288,7 @@
       gamePausedByPicker = false;
       if (savedPhaseBeforePicker) {
         state.phase = savedPhaseBeforePicker === 'DEALING' ? 'BETTING' : savedPhaseBeforePicker;
-        state.timer = savedTimerBeforePicker || 9;
+        state.timer = savedTimerBeforePicker || 7;
       }
       savedPhaseBeforePicker = null;
       savedTimerBeforePicker = null;
@@ -5301,7 +5362,7 @@
 
     if (state.phase === 'RESULT' || state.phase === 'DEALING') {
       state.phase = 'BETTING';
-      state.timer = 9;
+      state.timer = 7;
     }
 
     resetBotChipsForRound();
