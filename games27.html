@@ -4065,24 +4065,36 @@
   function renderPhaseBanner() {
     const banner = document.getElementById('statusBannerSlot');
     const tickKey = `${state.phase}:${state.timer}`;
-    const shouldShakeOnce = (state.phase === 'BETTING' || state.phase === 'LOCKED') && tickKey !== lastBannerTickKey;
+    const isTickChange = tickKey !== lastBannerTickKey;
     lastBannerTickKey = tickKey;
-    const shakeCls = shouldShakeOnce ? ' sec-tick-shake' : '';
 
     if (state.phase === 'BETTING') {
-      const isUrgent = state.timer <= 2;
+      const isLastTwoSec = state.timer <= 2 && state.timer > 0;
+      const shouldShakeOnce = isLastTwoSec && isTickChange;
+      const shakeCls = shouldShakeOnce ? ' sec-tick-shake' : '';
       const autoHint = state.autoBet ? ' · 自动投注运行中' : '';
       banner.innerHTML = `
-        <div class="speech-bubble-banner${isUrgent ? ' urgent-shake' : ''}${shakeCls}">
+        <div class="speech-bubble-banner${isLastTwoSec ? ' urgent-shake' : ''}${shakeCls}">
           <span class="bet-tag-pill">可下注</span>
           <span class="prompt-text">已选 <span class="prompt-num">${state.selectedChip}</span> 筹码 · 倒计时 <span class="prompt-num">${state.timer}s</span>${autoHint}</span>
         </div>`;
+      if (shouldShakeOnce) {
+        const el = banner.querySelector('.speech-bubble-banner');
+        if (el) setTimeout(() => el.classList.remove('sec-tick-shake'), 220);
+      }
     } else if (state.phase === 'LOCKED') {
+      const isLastOneSec = state.timer <= 1 && state.timer > 0;
+      const shouldShakeOnce = isLastOneSec && isTickChange;
+      const shakeCls = shouldShakeOnce ? ' sec-tick-shake' : '';
       banner.innerHTML = `
         <div class="speech-bubble-banner locked${shakeCls}">
           <span class="bet-tag-pill">停止下注</span>
           <span class="prompt-text">本局已停止下注 · 即将开奖 <span class="prompt-num">${state.timer}s</span></span>
         </div>`;
+      if (shouldShakeOnce) {
+        const el = banner.querySelector('.speech-bubble-banner');
+        if (el) setTimeout(() => el.classList.remove('sec-tick-shake'), 220);
+      }
     } else if (state.phase === 'DEALING') {
       banner.innerHTML = `
         <div class="speech-bubble-banner dealing">
@@ -4095,13 +4107,6 @@
           <span class="prompt-dot"></span>
           <span class="prompt-text">开奖完成 · 即将开启新一轮下注</span>
         </div>`;
-    }
-
-    if (shouldShakeOnce) {
-      const el = banner.querySelector('.speech-bubble-banner');
-      if (el) {
-        setTimeout(() => el.classList.remove('sec-tick-shake'), 220);
-      }
     }
   }
 
@@ -4970,7 +4975,7 @@
         renderPhaseBanner();
       } else {
         state.phase = 'LOCKED';
-        state.timer = 7;
+        state.timer = 2;
         renderPhaseBanner();
         updateUI();
       }
@@ -5288,7 +5293,8 @@
       gamePausedByPicker = false;
       if (savedPhaseBeforePicker) {
         state.phase = savedPhaseBeforePicker === 'DEALING' ? 'BETTING' : savedPhaseBeforePicker;
-        state.timer = savedTimerBeforePicker || 7;
+        const defaultResumeTimer = state.phase === 'LOCKED' ? 2 : 7;
+        state.timer = savedTimerBeforePicker || defaultResumeTimer;
       }
       savedPhaseBeforePicker = null;
       savedTimerBeforePicker = null;
