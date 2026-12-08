@@ -221,44 +221,6 @@
     text-overflow: ellipsis;
   }
 
-  .fav-star-btn {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    border: none;
-    background: rgba(255, 255, 255, 0.06);
-    font-size: 12px;
-    line-height: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    cursor: pointer;
-    filter: grayscale(1) opacity(0.5);
-    transition: transform 0.12s, filter 0.12s, background-color 0.12s;
-  }
-
-  .fav-star-btn.is-fav {
-    filter: none;
-    background: rgba(234, 179, 8, 0.22);
-  }
-
-  .drawer-option.active .fav-star-btn {
-    background: rgba(15, 23, 42, 0.16);
-  }
-
-  .fav-star-btn:active {
-    transform: scale(1.22);
-  }
-
-  .drawer-empty-fav {
-    grid-column: 1 / -1;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 11.5px;
-    padding: 22px 8px;
-  }
-
   .drawer-option.active {
     background: var(--accent);
     color: #111827;
@@ -2098,7 +2060,6 @@
       <div class="game-drawer" id="gameDrawer">
         <div class="drawer-tabs" id="drawerTabs">
           <button type="button" class="drawer-tab active" data-cat="ALL">全部</button>
-          <button type="button" class="drawer-tab" data-cat="FAV">收藏</button>
           <button type="button" class="drawer-tab" data-cat="LOTTERY">彩票</button>
           <button type="button" class="drawer-tab" data-cat="CARD">棋牌</button>
         </div>
@@ -2637,7 +2598,6 @@
     betChips: {},
     botChips: {},
     history: createEmptyMap(() => []),
-    favorites: [],
     ledger: [],
     lastDice: [3, 4, 4],
     lastBacc: {
@@ -2703,7 +2663,6 @@
         if (typeof parsed.balance === 'number') state.balance = parsed.balance;
         if (parsed.rounds) state.rounds = { ...state.rounds, ...parsed.rounds };
         if (parsed.history) state.history = { ...state.history, ...parsed.history };
-        if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites.filter(g => GAMES.includes(g));
         if (Array.isArray(parsed.ledger)) state.ledger = parsed.ledger;
         if (parsed.checkIn && typeof parsed.checkIn === 'object') {
           state.checkIn = {
@@ -2721,7 +2680,6 @@
         balance: state.balance,
         rounds: state.rounds,
         history: state.history,
-        favorites: state.favorites,
         ledger: state.ledger.slice(0, 150),
         checkIn: state.checkIn
       }));
@@ -2760,25 +2718,17 @@
     const filteredGames = GAMES
       .filter(g => {
         if (state.drawerCategory === 'ALL') return true;
-        if (state.drawerCategory === 'FAV') return state.favorites.includes(g);
         return GAME_CONFIGS[g].category === state.drawerCategory;
       });
-
-    if (state.drawerCategory === 'FAV' && filteredGames.length === 0) {
-      gridEl.innerHTML = `<div class="drawer-empty-fav">暂无收藏游戏，点击游戏右侧 ⭐️ 即可收藏</div>`;
-      return;
-    }
 
     gridEl.innerHTML = filteredGames.map(g => {
       const cfg = GAME_CONFIGS[g];
       const active = g === state.game;
-      const isFav = state.favorites.includes(g);
       const cls = `drawer-option${active ? ' active' : ''}`;
       return `<div role="button" tabindex="0" class="${cls}" data-game="${g}">
         <span class="drawer-opt-left">
           <span class="drawer-opt-title">${cfg.name}</span>
         </span>
-        <button type="button" class="fav-star-btn${isFav ? ' is-fav' : ''}" data-fav-game="${g}" title="${isFav ? '取消收藏' : '收藏游戏'}">⭐️</button>
       </div>`;
     }).join('');
   }
@@ -5379,37 +5329,12 @@
     updateUI();
   }
 
-  function toggleFavoriteGame(gameKey) {
-    const cfg = GAME_CONFIGS[gameKey];
-    if (!cfg) return;
-    const idx = state.favorites.indexOf(gameKey);
-    if (idx === -1) {
-      state.favorites.push(gameKey);
-      saveState();
-      renderGamePickerStatus();
-      SFX.selectChip();
-      showMiniToast(`已收藏「${cfg.name}」`, true);
-    } else {
-      state.favorites.splice(idx, 1);
-      saveState();
-      renderGamePickerStatus();
-      SFX.selectChip();
-      showMiniToast(`已取消收藏「${cfg.name}」`, false);
-    }
-  }
-
   document.getElementById('drawerGrid').addEventListener('click', (e) => {
     if (state.autoBet) {
       setAutoBetState(false, '已停止自动投注', false);
     }
     setGameRunningLockedByPicker(true);
 
-    const starBtn = e.target.closest('.fav-star-btn');
-    if (starBtn) {
-      e.stopPropagation();
-      toggleFavoriteGame(starBtn.dataset.favGame);
-      return;
-    }
     const btn = e.target.closest('.drawer-option');
     if (!btn) return;
     pickerWrap.classList.remove('open');
