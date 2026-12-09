@@ -2014,12 +2014,12 @@
     font-size: 13.5px;
   }
 
-  /* 独立显眼气泡提示框（水平居中） */
+  /* 独立显眼气泡提示框（水平居中，防溢出） */
   .mini-toast {
     position: absolute;
     top: 52px;
-    left: 0;
-    right: 0;
+    left: 14px;
+    right: 14px;
     margin: 0 auto;
     width: fit-content;
     max-width: calc(100% - 28px);
@@ -2029,15 +2029,18 @@
     border: 1.5px solid #fecaca;
     box-shadow: 0 8px 22px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     color: #ffffff;
-    padding: 9px 18px;
-    border-radius: 999px;
-    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 16px;
+    font-size: 12px;
+    line-height: 1.35;
     font-weight: 900;
     z-index: 85;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.16s ease-out, transform 0.16s ease-out;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   .mini-toast::after {
@@ -3233,12 +3236,16 @@
 
   function showMiniToast(msg, isSuccess = false) {
     const el = document.getElementById('miniToast');
+    clearTimeout(el._delayT);
+    clearTimeout(el._t);
+    el.classList.remove('show');
     el.textContent = msg;
     el.className = 'mini-toast' + (isSuccess ? ' success' : '');
-    void el.offsetWidth;
-    el.classList.add('show');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    el._delayT = setTimeout(() => {
+      void el.offsetWidth;
+      el.classList.add('show');
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }, 1000);
   }
 
   /* 通用牌组与工具 */
@@ -5231,12 +5238,8 @@
       SFX.lose();
       return;
     }
-    const candidates = getAutoBetCandidatePool(state.balance);
-    const highestExcluded = avail.length > 1 ? avail[avail.length - 1] : null;
-    const previewCount = Math.min(5, candidates.length);
-    const exclText = highestExcluded !== null ? `，已剔除最高 ${formatWanAmount(highestExcluded)}` : '';
     state.autoBetDoneThisRound = false;
-    setAutoBetState(true, `已开启自动投注（可用 ${avail.length} 个${exclText}，每次抽 ${previewCount} 个可重复）`, true);
+    setAutoBetState(true, '已开启自动投注', true);
     SFX.win();
     performAutoBetIfNeeded();
   });
