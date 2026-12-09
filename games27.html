@@ -5102,7 +5102,10 @@
   document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
-  /* 自动投注控制逻辑：从当前余额可用的筹码池中随机抽选最多 5 个不同面额筹码同时投注 */
+  /* 自动投注控制逻辑：
+     1. 筛选出当前余额可用的筹码（余额 >= 筹码面额）
+     2. 当可用筹码数量 > 1 时，剔除最高可用筹码（例如余额 1000 元时 1~1000 共 11 个可用，剔除最高 1000 后从其余 10 个中抽选）
+     3. 在候选筹码池中有放回地随机抽选最多 5 个筹码（允许重复），并确保累计金额不超过当前余额 */
   const autoBetBtn = document.getElementById('autoBetBtn');
 
   let autoBetDelayTimer = null;
@@ -5111,29 +5114,30 @@
     const bal = Math.floor(Number(maxBalance) || 0);
     return Array.from(document.querySelectorAll('#chipsContainer .chip-item'))
       .map(el => Number(el.dataset.val))
-      .filter(v => Number.isFinite(v) && v > 0 && bal >= v);
+      .filter(v => Number.isFinite(v) && v > 0 && bal >= v)
+      .sort((a, b) => a - b);
+  }
+
+  function getAutoBetCandidatePool(maxBalance = state.balance) {
+    const avail = getAvailableChipDenoms(maxBalance);
+    if (avail.length <= 1) return avail;
+    return avail.slice(0, -1);
   }
 
   function pickAutoBetChips(maxCount = 5) {
-    const avail = getAvailableChipDenoms(state.balance);
-    if (!avail.length) return [];
-
-    // 洗牌后抽取最多 maxCount 个不重复可用筹码，并确保总金额不超过当前余额
-    const pool = [...avail];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
+    const candidates = getAutoBetCandidatePool(state.balance);
+    if (!candidates.length) return [];
 
     const picked = [];
     let runningSum = 0;
     const bal = Math.floor(Number(state.balance) || 0);
-    for (const val of pool) {
-      if (picked.length >= maxCount) break;
-      if (runningSum + val <= bal) {
-        picked.push(val);
-        runningSum += val;
-      }
+
+    for (let i = 0; i < maxCount; i++) {
+      const affordableCandidates = candidates.filter(v => runningSum + v <= bal);
+      if (!affordableCandidates.length) break;
+      const chosen = affordableCandidates[Math.floor(Math.random() * affordableCandidates.length)];
+      picked.push(chosen);
+      runningSum += chosen;
     }
     return picked;
   }
@@ -5230,9 +5234,12 @@
       SFX.lose();
       return;
     }
-    const previewCount = Math.min(5, avail.length);
+    const candidates = getAutoBetCandidatePool(state.balance);
+    const highestExcluded = avail.length > 1 ? avail[avail.length - 1] : null;
+    const previewCount = Math.min(5, candidates.length);
+    const exclText = highestExcluded !== null ? `，已剔除最高 ${formatWanAmount(highestExcluded)}` : '';
     state.autoBetDoneThisRound = false;
-    setAutoBetState(true, `已开启自动投注（可用 ${avail.length} 种，每次抽 ${previewCount} 个）`, true);
+    setAutoBetState(true, `已开启自动投注（可用 ${avail.length} 个${exclText}，每次抽 ${previewCount} 个可重复）`, true);
     SFX.win();
     performAutoBetIfNeeded();
   });
