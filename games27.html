@@ -1211,17 +1211,21 @@
   }
 
   .bot-chip.slow-drop {
-    animation: botSlowPlace 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: botRealToss 0.34s cubic-bezier(0.18, 0.92, 0.32, 1.08) forwards;
   }
 
-  @keyframes botSlowPlace {
+  @keyframes botRealToss {
     0% {
       opacity: 0;
-      transform: translate3d(calc(-50% + var(--rx, 8px)), calc(-50% - 16px), 0) scale(0.75);
+      transform: translate3d(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 48px)), 0) scale(1.22) rotate(var(--rot, -25deg));
+    }
+    70% {
+      opacity: 0.98;
+      transform: translate3d(-50%, -50%, 0) scale(0.96) rotate(0deg);
     }
     100% {
-      opacity: 0.92;
-      transform: translate3d(-50%, -50%, 0) scale(1);
+      opacity: 0.94;
+      transform: translate3d(-50%, -50%, 0) scale(1) rotate(0deg);
     }
   }
 
@@ -2784,17 +2788,19 @@
 
   let botChipSeq = 1;
 
-  function pickRandomBotPos(slotIdx = 0) {
-    // 筹码限定在底部筹码停泊区内部（左右分布并允许适度重叠，绝不遮挡上方文字或超出投注区）
-    const isLeftCluster = (slotIdx % 2 === 0);
-    const baseLeft = isLeftCluster
-      ? (14 + Math.random() * 20)
-      : (66 + Math.random() * 20);
-    const topPct = 30 + Math.random() * 44;
+  function pickRandomBotPos() {
+    // 筹码限定在底部筹码停泊区内部（最大化全区域随机散布，留出安全内边距不超出边框、不遮挡上方文字）
+    const leftPct = 11 + Math.random() * 78; // 11% ~ 89%
+    const topPct = 22 + Math.random() * 58;  // 22% ~ 80%
+    const fromX = (Math.random() - 0.5) * 90;
+    const fromY = 42 + Math.random() * 38;
+    const rotDeg = ((Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 45)).toFixed(0);
     return {
-      left: `${baseLeft.toFixed(1)}%`,
+      left: `${leftPct.toFixed(1)}%`,
       top: `${topPct.toFixed(1)}%`,
-      rx: `${((Math.random() > 0.5 ? 1 : -1) * (5 + Math.random() * 8)).toFixed(1)}px`
+      fx: `${fromX.toFixed(1)}px`,
+      fy: `${fromY.toFixed(1)}px`,
+      rot: `${rotDeg}deg`
     };
   }
 
@@ -2804,22 +2810,22 @@
       val,
       left: pos.left,
       top: pos.top,
-      rx: pos.rx || '0px',
+      fx: pos.fx || '0px',
+      fy: pos.fy || '48px',
+      rot: pos.rot || '0deg',
       animate
     };
   }
 
   function buildMandatoryTierChipsForCell() {
     const entries = [];
-    let slotIdx = 0;
     for (const tier of BOT_CHIP_TIERS) {
       const count = tier.minCount + (Math.random() < 0.35 ? 1 : 0);
       for (let i = 0; i < count; i++) {
         const val = tier.denoms[Math.floor(Math.random() * tier.denoms.length)];
-        entries.push(makeBotChipEntry(val, pickRandomBotPos(slotIdx++), true));
+        entries.push(makeBotChipEntry(val, pickRandomBotPos(), true));
       }
     }
-    // 打乱生成顺序使叠加更自然
     for (let i = entries.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [entries[i], entries[j]] = [entries[j], entries[i]];
@@ -2827,38 +2833,64 @@
     return entries;
   }
 
+  let botQueueByCell = {};
+  let botStreamTimer = null;
+
+  function stopBotChipStream() {
+    if (botStreamTimer) {
+      clearInterval(botStreamTimer);
+      botStreamTimer = null;
+    }
+  }
+
   function resetBotChipsForRound() {
+    stopBotChipStream();
     state.botChips = {};
+    botQueueByCell = {};
     const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
     if (!cells.length) return;
 
     cells.forEach(cell => {
       const key = cell.dataset.bet;
-      state.botChips[key] = buildMandatoryTierChipsForCell();
+      state.botChips[key] = [];
+      botQueueByCell[key] = buildMandatoryTierChipsForCell();
     });
+
+    // 倒计时期间高频分批模拟真实玩家连续下注（约每 220ms 飞入 1~2 枚筹码，已投注总额随之持续增长）
+    botStreamTimer = setInterval(() => {
+      if (gamePausedByPicker || state.phase !== 'BETTING') {
+        if (state.phase !== 'BETTING') stopBotChipStream();
+        return;
+      }
+      const activeCells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
+      if (!activeCells.length) return;
+
+      let added = false;
+      const batch = 1 + Math.floor(Math.random() * 2);
+      for (let b = 0; b < batch; b++) {
+        const targetCell = activeCells[Math.floor(Math.random() * activeCells.length)];
+        const key = targetCell.dataset.bet;
+        if (!state.botChips[key]) state.botChips[key] = [];
+
+        if (botQueueByCell[key] && botQueueByCell[key].length > 0) {
+          const nextChip = botQueueByCell[key].shift();
+          nextChip.animate = true;
+          state.botChips[key].push(nextChip);
+          added = true;
+        } else if (state.botChips[key].length < 34 && Math.random() < 0.45) {
+          const val = pickRandomBotChipDenom();
+          state.botChips[key].push(makeBotChipEntry(val, pickRandomBotPos(), true));
+          added = true;
+        }
+      }
+      if (added) {
+        updateUI();
+      }
+    }, 220);
   }
 
   function trickleBotChips() {
-    if (state.phase !== 'BETTING') return;
-    // 纯随机方式追加虚拟投注，完全不依赖时间
-    if (Math.random() > 0.72) return;
-
-    const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
-    if (!cells.length) return;
-
-    const burstCount = 1 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < burstCount; i++) {
-      const targetCell = cells[Math.floor(Math.random() * cells.length)];
-      const key = targetCell.dataset.bet;
-      if (!state.botChips[key]) state.botChips[key] = [];
-      if (state.botChips[key].length >= 32) continue;
-
-      const val = pickRandomBotChipDenom();
-      state.botChips[key].push(
-        makeBotChipEntry(val, pickRandomBotPos(state.botChips[key].length), true)
-      );
-    }
-    updateUI();
+    // 兼容每秒节拍调用，由 resetBotChipsForRound 中的高频模拟流驱动连续下注
   }
 
   /* 高兼容移动端/桌面端 WebAudio + HTML5 WAV 合成兜底双引擎（切后台/锁屏自动重建激活，无需手动点击筹码即可恢复全部音效） */
@@ -3953,7 +3985,7 @@
       const zoneTotal = botSum + playerSum;
       const totalEl = cell.querySelector('.bet-zone-total');
       if (totalEl) {
-        totalEl.textContent = `已投注 ${formatWanAmount(zoneTotal)} 元`;
+        totalEl.textContent = `已投注 ${formatWanAmount(zoneTotal)}元`;
       }
     });
   }
@@ -4028,7 +4060,9 @@
             chipEl.className = `bot-chip ${colorCls}` + (b.animate ? ' slow-drop' : '');
             chipEl.style.left = b.left;
             chipEl.style.top = b.top;
-            chipEl.style.setProperty('--rx', b.rx || '0px');
+            chipEl.style.setProperty('--fx', b.fx || '0px');
+            chipEl.style.setProperty('--fy', b.fy || '48px');
+            chipEl.style.setProperty('--rot', b.rot || '0deg');
             chipEl.textContent = formatChipAmount(b.val);
             botLayer.appendChild(chipEl);
             if (b.animate) {
@@ -4984,6 +5018,7 @@
         }
         renderPhaseBanner();
       } else {
+        stopBotChipStream();
         state.phase = 'LOCKED';
         state.timer = 2;
         renderPhaseBanner();
@@ -5671,7 +5706,7 @@
         </div>
         <div class="ledger-summary-right">
           <span class="ledger-summary-label">中奖派彩总金额</span>
-          <span class="ledger-summary-total win">+${formatWanAmount(totalWinPayout)} 元</span>
+          <span class="ledger-summary-total win">+${formatWanAmount(totalWinPayout)}元</span>
         </div>
       `;
     } else if (state.ledgerTab === 'LOSE') {
@@ -5683,7 +5718,7 @@
         </div>
         <div class="ledger-summary-right">
           <span class="ledger-summary-label">未中奖投注总金额</span>
-          <span class="ledger-summary-total lose">${formatWanAmount(totalLoseAmount)} 元</span>
+          <span class="ledger-summary-total lose">${formatWanAmount(totalLoseAmount)}元</span>
         </div>
       `;
     } else {
@@ -5695,7 +5730,7 @@
         </div>
         <div class="ledger-summary-right">
           <span class="ledger-summary-label">总投注流水金额</span>
-          <span class="ledger-summary-total">${formatWanAmount(totalTurnover)} 元</span>
+          <span class="ledger-summary-total">${formatWanAmount(totalTurnover)}元</span>
         </div>
       `;
     }
@@ -5711,26 +5746,26 @@
     ledgerList.innerHTML = filtered.map(item => {
       let badgeCls = 'lose';
       let badgeText = '未中奖';
-      let midRightText = `下注：<strong style="color:#fff;">${formatWanAmount(item.amount)} 元</strong>`;
+      let midRightText = `下注：<strong style="color:#fff;">${formatWanAmount(item.amount)}元</strong>`;
 
       if (item.status === 'REWARD') {
         badgeCls = 'recharge';
-        badgeText = `奖励到账 (${formatWanAmount(item.amount)} 元)`;
-        midRightText = `奖励金额：<strong style="color:#4ade80;">${formatWanAmount(item.amount)} 元</strong>`;
+        badgeText = `奖励到账 ${formatWanAmount(item.amount)}元`;
+        midRightText = `奖励金额：<strong style="color:#4ade80;">${formatWanAmount(item.amount)}元</strong>`;
       } else if (item.status === 'RECHARGE') {
         badgeCls = 'recharge';
-        badgeText = `充值到账 (+${formatWanAmount(item.amount)} 元)`;
-        midRightText = `充值金额：<strong style="color:#fbbf24;">+${formatWanAmount(item.amount)} 元</strong>`;
+        badgeText = `充值到账 +${formatWanAmount(item.amount)}元`;
+        midRightText = `充值金额：<strong style="color:#fbbf24;">+${formatWanAmount(item.amount)}元</strong>`;
       } else if (item.status === 'WITHDRAW') {
         badgeCls = 'withdraw';
-        badgeText = `提现扣款 (-${formatWanAmount(item.amount)} 元)`;
-        midRightText = `提现金额：<strong style="color:#60a5fa;">-${formatWanAmount(item.amount)} 元</strong>`;
+        badgeText = `提现扣款 -${formatWanAmount(item.amount)}元`;
+        midRightText = `提现金额：<strong style="color:#60a5fa;">-${formatWanAmount(item.amount)}元</strong>`;
       } else if (item.status === 'WIN') {
         badgeCls = 'win';
-        badgeText = `已派彩 (+${formatWanAmount(item.payout)} 元)`;
+        badgeText = `已派彩 ${formatWanAmount(item.payout)} 元`;
       } else if (item.status === 'TIE') {
         badgeCls = 'tie';
-        badgeText = `退回 (+${formatWanAmount(item.payout)} 元)`;
+        badgeText = `退回 ${formatWanAmount(item.payout)}元`;
       }
 
       const displayTitle = item.title || item.gameName || '账户流水';
