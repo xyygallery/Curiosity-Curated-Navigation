@@ -2262,7 +2262,7 @@
  <div class="mini-readout-card">
  <div class="mini-readout-val" id="miniMainText">10 环靶心</div>
  <div class="mini-readout-sub" id="miniSubText">内环高分命中</div>
- <div class="mini-readout-deg" id="miniDegText">仰角 12° · 偏心 2mm</div>
+ <div class="mini-readout-deg" id="miniDegText">仰角 12° · 偏心 2 mm</div>
  </div>
  </div>
 
@@ -3934,7 +3934,7 @@
             <div class="bet-cell-header">
               <span class="bet-name ${z.color}">${z.name}</span>
               <span class="bet-odds">1 赔 ${z.odds.toFixed(2)}</span>
-              <span class="bet-zone-total" data-zone-total="${z.key}">已投注0元</span>
+              <span class="bet-zone-total" data-zone-total="${z.key}">已投注 0 元</span>
             </div>
             <div class="chip-dock-area"></div>
           </div>
@@ -3969,12 +3969,12 @@
     if (abs >= 100000000) {
       const yi = abs / 100000000;
       const str = yi % 1 === 0 ? yi.toFixed(0) : yi.toFixed(2).replace(/\.?0+$/, '');
-      return `${sign}${str}亿`;
+      return `${sign}${str} 亿`;
     }
     if (abs >= 10000) {
       const wan = abs / 10000;
       const str = wan % 1 === 0 ? wan.toFixed(0) : wan.toFixed(2).replace(/\.?0+$/, '');
-      return `${sign}${str}万`;
+      return `${sign}${str} 万`;
     }
     return String(num);
   }
@@ -3992,7 +3992,7 @@
       const zoneTotal = botSum + playerSum;
       const totalEl = cell.querySelector('.bet-zone-total');
       if (totalEl) {
-        totalEl.textContent = `已投注 ${formatWanAmount(zoneTotal)}元`;
+        totalEl.textContent = `已投注 ${formatWanAmount(zoneTotal)} 元`;
       }
     });
   }
@@ -5713,7 +5713,7 @@
  </div>
  <div class="ledger-summary-right">
  <span class="ledger-summary-label">中奖派彩总金额</span>
- <span class="ledger-summary-total win">+${formatWanAmount(totalWinPayout)}元</span>
+ <span class="ledger-summary-total win">+${formatWanAmount(totalWinPayout)} 元</span>
  </div>
  `;
     } else if (state.ledgerTab === 'LOSE') {
@@ -5725,7 +5725,7 @@
  </div>
  <div class="ledger-summary-right">
  <span class="ledger-summary-label">未中奖投注总金额</span>
- <span class="ledger-summary-total lose">${formatWanAmount(totalLoseAmount)}元</span>
+ <span class="ledger-summary-total lose">${formatWanAmount(totalLoseAmount)} 元</span>
  </div>
  `;
     } else {
@@ -5737,7 +5737,7 @@
  </div>
  <div class="ledger-summary-right">
  <span class="ledger-summary-label">总投注流水金额</span>
- <span class="ledger-summary-total">${formatWanAmount(totalTurnover)}元</span>
+ <span class="ledger-summary-total">${formatWanAmount(totalTurnover)} 元</span>
  </div>
  `;
     }
@@ -5753,26 +5753,26 @@
     ledgerList.innerHTML = filtered.map(item => {
       let badgeCls = 'lose';
       let badgeText = '未中奖';
-      let midRightText = `下注：<strong style="color:#fff;">${formatWanAmount(item.amount)}元</strong>`;
+      let midRightText = `下注：<strong style="color:#fff;">${formatWanAmount(item.amount)} 元</strong>`;
 
       if (item.status === 'REWARD') {
         badgeCls = 'recharge';
-        badgeText = `奖励到账 ${formatWanAmount(item.amount)}元`;
-        midRightText = `奖励金额：<strong style="color:#4ade80;">${formatWanAmount(item.amount)}元</strong>`;
+        badgeText = `奖励到账 ${formatWanAmount(item.amount)} 元`;
+        midRightText = `奖励金额：<strong style="color:#4ade80;">${formatWanAmount(item.amount)} 元</strong>`;
       } else if (item.status === 'RECHARGE') {
         badgeCls = 'recharge';
-        badgeText = `充值到账 +${formatWanAmount(item.amount)}元`;
-        midRightText = `充值金额：<strong style="color:#fbbf24;">+${formatWanAmount(item.amount)}元</strong>`;
+        badgeText = `充值到账 +${formatWanAmount(item.amount)} 元`;
+        midRightText = `充值金额：<strong style="color:#fbbf24;">+${formatWanAmount(item.amount)} 元</strong>`;
       } else if (item.status === 'WITHDRAW') {
         badgeCls = 'withdraw';
-        badgeText = `提现扣款 -${formatWanAmount(item.amount)}元`;
-        midRightText = `提现金额：<strong style="color:#60a5fa;">-${formatWanAmount(item.amount)}元</strong>`;
+        badgeText = `提现扣款 -${formatWanAmount(item.amount)} 元`;
+        midRightText = `提现金额：<strong style="color:#60a5fa;">-${formatWanAmount(item.amount)} 元</strong>`;
       } else if (item.status === 'WIN') {
         badgeCls = 'win';
         badgeText = `已派彩 ${formatWanAmount(item.payout)} 元`;
       } else if (item.status === 'TIE') {
         badgeCls = 'tie';
-        badgeText = `退回 ${formatWanAmount(item.payout)}元`;
+        badgeText = `退回 ${formatWanAmount(item.payout)} 元`;
       }
 
       const displayTitle = item.title || item.gameName || '账户流水';
