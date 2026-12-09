@@ -5201,12 +5201,9 @@
     }
 
     state.autoBetDoneThisRound = true;
-    const summaryParts = [];
 
     chosenChips.forEach((chipVal, idx) => {
       const targetCell = cells[Math.floor(Math.random() * cells.length)];
-      const zoneLabel = BET_LABELS[targetCell.dataset.bet] || targetCell.dataset.bet;
-      summaryParts.push(`${zoneLabel}·${formatWanAmount(chipVal)}`);
       setTimeout(() => {
         if (Math.floor(state.balance) >= chipVal) {
           executeSingleBet(targetCell, chipVal, true, true);
@@ -5216,7 +5213,7 @@
 
     const totalPicked = chosenChips.reduce((a, b) => a + b, 0);
     showMiniToast(
-      `自动投 ${chosenChips.length} 枚筹码（共 ${formatWanAmount(totalPicked)} 元）：${summaryParts.join('、')}`,
+      `自动投注成功，已投注 ${formatWanAmount(totalPicked)} 元`,
       true
     );
   }
