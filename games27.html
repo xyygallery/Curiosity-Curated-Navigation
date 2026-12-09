@@ -5102,10 +5102,41 @@
   document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
-  /* 自动投注控制逻辑 */
+  /* 自动投注控制逻辑：从当前余额可用的筹码池中随机抽选最多 5 个不同面额筹码同时投注 */
   const autoBetBtn = document.getElementById('autoBetBtn');
 
   let autoBetDelayTimer = null;
+
+  function getAvailableChipDenoms(maxBalance = state.balance) {
+    const bal = Math.floor(Number(maxBalance) || 0);
+    return Array.from(document.querySelectorAll('#chipsContainer .chip-item'))
+      .map(el => Number(el.dataset.val))
+      .filter(v => Number.isFinite(v) && v > 0 && bal >= v);
+  }
+
+  function pickAutoBetChips(maxCount = 5) {
+    const avail = getAvailableChipDenoms(state.balance);
+    if (!avail.length) return [];
+
+    // 洗牌后抽取最多 maxCount 个不重复可用筹码，并确保总金额不超过当前余额
+    const pool = [...avail];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    const picked = [];
+    let runningSum = 0;
+    const bal = Math.floor(Number(state.balance) || 0);
+    for (const val of pool) {
+      if (picked.length >= maxCount) break;
+      if (runningSum + val <= bal) {
+        picked.push(val);
+        runningSum += val;
+      }
+    }
+    return picked;
+  }
 
   function setAutoBetState(enabled, toastMsg = '', isSuccess = false) {
     state.autoBet = enabled;
@@ -5123,7 +5154,7 @@
     }
   }
 
-  function executeSingleBet(cell, chip, isAuto = false) {
+  function executeSingleBet(cell, chip, isAuto = false, suppressToast = false) {
     const key = cell.dataset.bet;
     state.balance -= chip;
     document.getElementById('balanceDisplay').textContent = formatWanAmount(state.balance);
@@ -5138,7 +5169,7 @@
       updateUI(key);
     });
 
-    if (isAuto) {
+    if (isAuto && !suppressToast) {
       const zoneLabel = BET_LABELS[key] || key;
       showMiniToast(`自动投注中：已投 ${zoneLabel} (${formatWanAmount(chip)} 元)`, true);
     }
@@ -5148,8 +5179,8 @@
     if (!state.autoBet) return;
     if (gamePausedByPicker || state.phase !== 'BETTING' || state.autoBetDoneThisRound) return;
 
-    const chip = state.selectedChip;
-    if (Math.floor(state.balance) < chip) {
+    const avail = getAvailableChipDenoms(state.balance);
+    if (!avail.length) {
       setAutoBetState(false, '余额不足，已自动关闭自动投注', false);
       SFX.lose();
       return;
@@ -5157,9 +5188,33 @@
 
     const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
     if (!cells.length) return;
-    const randomCell = cells[Math.floor(Math.random() * cells.length)];
+
+    const chosenChips = pickAutoBetChips(5);
+    if (!chosenChips.length) {
+      setAutoBetState(false, '余额不足，已自动关闭自动投注', false);
+      SFX.lose();
+      return;
+    }
+
     state.autoBetDoneThisRound = true;
-    executeSingleBet(randomCell, chip, true);
+    const summaryParts = [];
+
+    chosenChips.forEach((chipVal, idx) => {
+      const targetCell = cells[Math.floor(Math.random() * cells.length)];
+      const zoneLabel = BET_LABELS[targetCell.dataset.bet] || targetCell.dataset.bet;
+      summaryParts.push(`${zoneLabel}·${formatWanAmount(chipVal)}`);
+      setTimeout(() => {
+        if (Math.floor(state.balance) >= chipVal) {
+          executeSingleBet(targetCell, chipVal, true, true);
+        }
+      }, idx * 75);
+    });
+
+    const totalPicked = chosenChips.reduce((a, b) => a + b, 0);
+    showMiniToast(
+      `自动投 ${chosenChips.length} 枚筹码（共 ${formatWanAmount(totalPicked)} 元）：${summaryParts.join('、')}`,
+      true
+    );
   }
 
   autoBetBtn.addEventListener('click', () => {
@@ -5169,13 +5224,15 @@
       return;
     }
 
-    if (Math.floor(state.balance) < state.selectedChip) {
+    const avail = getAvailableChipDenoms(state.balance);
+    if (!avail.length) {
       showMiniToast('余额不足，无法开启自动投注');
       SFX.lose();
       return;
     }
+    const previewCount = Math.min(5, avail.length);
     state.autoBetDoneThisRound = false;
-    setAutoBetState(true, `已开启自动投注（每次 ${formatWanAmount(state.selectedChip)} 元）`, true);
+    setAutoBetState(true, `已开启自动投注（可用 ${avail.length} 种，每次抽 ${previewCount} 个）`, true);
     SFX.win();
     performAutoBetIfNeeded();
   });
