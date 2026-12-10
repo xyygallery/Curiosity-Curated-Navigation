@@ -1044,6 +1044,7 @@
     align-items: center;
     overflow: hidden;
     min-height: 0;
+    position: relative;
   }
 
   .tabletop-felt-zone {
@@ -1362,15 +1363,11 @@
     background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
   }
 
-  .top-action-btn.checkin.checked-today,
-  .top-action-btn.checkin:disabled {
-    background: #475569;
-    color: #94a3b8;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: none;
-    cursor: not-allowed;
-    opacity: 0.72;
-    transform: none;
+  .top-action-btn.checkin.checked-today {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: #ffffff;
+    cursor: pointer;
+    opacity: 1;
   }
 
   /* 自动投注按钮：更宽一点以区分，开启时微微凸起并亮光 */
@@ -2014,17 +2011,17 @@
     font-size: 13.5px;
   }
 
-  /* 独立显眼气泡提示框（水平居中，防溢出） */
+  /* 独立显眼气泡提示框（显示在投注区居中位置，即时响应） */
   .mini-toast {
     position: absolute;
-    top: 52px;
-    left: 14px;
-    right: 14px;
+    top: 50%;
+    left: 16px;
+    right: 16px;
     margin: 0 auto;
     width: fit-content;
-    max-width: calc(100% - 28px);
+    max-width: calc(100% - 32px);
     text-align: center;
-    transform: translate3d(0, -8px, 0) scale(0.95);
+    transform: translate3d(0, calc(-50% - 6px), 0) scale(0.95);
     background: #dc2626;
     border: 1.5px solid #fecaca;
     box-shadow: 0 8px 22px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -2037,7 +2034,7 @@
     z-index: 85;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.16s ease-out, transform 0.16s ease-out;
+    transition: opacity 0.12s ease-out, transform 0.12s ease-out;
     white-space: normal;
     word-break: break-word;
     overflow-wrap: anywhere;
@@ -2067,7 +2064,7 @@
 
   .mini-toast.show {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, -50%, 0) scale(1);
   }
 </style>
 </head>
@@ -2295,6 +2292,8 @@
  <!-- 动态桌面筹码投注区（文字区与筹码停泊区上下分区隔离，永不遮挡） -->
  <main class="board-wrap">
  <div class="tabletop-felt-zone" id="dynamicBoardZone"></div>
+ <!-- 独立显眼气泡提示框（位于投注区） -->
+ <div class="mini-toast" id="miniToast"></div>
  </main>
 
  <!-- 底部综合栏 -->
@@ -2345,7 +2344,6 @@
  <div class="modal-msg" id="modalMsg"></div>
  <div class="modal-actions">
  <button class="modal-btn cancel" id="cancelRechargeBtn">取消</button>
- <button class="modal-btn confirm" id="confirmRechargeBtn">确认充值</button>
  </div>
  </div>
  </div>
@@ -2354,7 +2352,7 @@
  <div class="modal-backdrop" id="withdrawModal">
  <div class="modal-card">
  <div class="modal-title">余额提现</div>
- <input type="text" class="card-input" id="withdrawAmountInput" value="提现未开放，敬请期待" disabled readonly />
+ <input type="text" class="card-input" id="withdrawAmountInput" value="提现未开放" disabled readonly />
  <div class="modal-msg" id="withdrawMsg"></div>
  <div class="modal-actions">
  <button class="modal-btn cancel" id="cancelWithdrawBtn">关闭</button>
@@ -2395,8 +2393,7 @@
  </div>
  </div>
 
- <!-- 独立显眼气泡提示框 -->
- <div class="mini-toast" id="miniToast"></div>
+
 </div>
 
 <script>
@@ -2594,7 +2591,38 @@
     }
   };
 
-  const GAMES = Object.keys(GAME_CONFIGS);
+  const DAILY_GAME_ORDER_KEY = 'arcade_hall_daily_game_order_v1';
+
+  function getDailyShuffledGames(keys) {
+    const d = new Date();
+    const todayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    try {
+      const saved = JSON.parse(localStorage.getItem(DAILY_GAME_ORDER_KEY) || 'null');
+      if (saved && saved.date === todayStr && Array.isArray(saved.order)) {
+        const valid = saved.order.filter(k => keys.includes(k));
+        const missing = keys.filter(k => !valid.includes(k));
+        if (valid.length > 0) {
+          const merged = [...valid, ...missing];
+          if (missing.length > 0) {
+            localStorage.setItem(DAILY_GAME_ORDER_KEY, JSON.stringify({ date: todayStr, order: merged }));
+          }
+          return merged;
+        }
+      }
+    } catch (e) {}
+
+    const shuffled = [...keys];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    try {
+      localStorage.setItem(DAILY_GAME_ORDER_KEY, JSON.stringify({ date: todayStr, order: shuffled }));
+    } catch (e) {}
+    return shuffled;
+  }
+
+  const GAMES = getDailyShuffledGames(Object.keys(GAME_CONFIGS));
   const STAGE_IDS = ['k3', 'bacc', 'lhc', 'bull', 'lh', 'zjh', 'holdem', 'rb', 'wheel', 'yxx', 'mj', 'mini'];
 
   const BET_LABELS = {};
@@ -2767,39 +2795,16 @@
     roadEl.innerHTML = list.map(item => `<span class="road-dot ${item.cls}">${item.txt}</span>`).join('');
   }
 
-  /* 全新概率与数量分层虚拟氛围筹码系统（纯随机触发，不依赖时间）
- - 1-100: 5% -> 不低于 5 个
- - 100-500: 40% -> 不低于 4 个
- - 500-1000: 35% -> 不低于 3 个
- - 1000-5000: 10% -> 不低于 1 个
- - 5000-2 万: 5% -> 不低于 5 个
- - 5 万-10 万: 5% -> 不低于 5 个
- */
-  const BOT_CHIP_TIERS = [
-    { name: 't1', prob: 0.05, minCount: 5, denoms: [1, 5, 10, 20, 25, 50, 100] },
-    { name: 't2', prob: 0.40, minCount: 4, denoms: [100, 200, 250, 500] },
-    { name: 't3', prob: 0.35, minCount: 3, denoms: [500, 1000] },
-    { name: 't4', prob: 0.10, minCount: 1, denoms: [1000, 5000] },
-    { name: 't5', prob: 0.05, minCount: 3, denoms: [5000, 10000, 20000] },
-    { name: 't6', prob: 0.05, minCount: 1, denoms: [50000, 100000] }
-  ];
+  /* 全部随机投注虚拟筹码系统：等概率随机面额 + 随机数量 */
+  const ALL_BOT_CHIP_DENOMS = [1, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 5000, 10000, 20000, 50000, 100000];
 
   function pickRandomBotChipDenom() {
-    const r = Math.random();
-    let acc = 0;
-    for (const tier of BOT_CHIP_TIERS) {
-      acc += tier.prob;
-      if (r < acc) {
-        return tier.denoms[Math.floor(Math.random() * tier.denoms.length)];
-      }
-    }
-    return 500;
+    return ALL_BOT_CHIP_DENOMS[Math.floor(Math.random() * ALL_BOT_CHIP_DENOMS.length)];
   }
 
   let botChipSeq = 1;
 
   function pickRandomBotPos() {
-    // 筹码限定在底部筹码停泊区内部（最大化全区域随机散布，留出安全内边距不超出边框、不遮挡上方文字）
     const leftPct = 11 + Math.random() * 78; // 11% ~ 89%
     const topPct = 22 + Math.random() * 58;  // 22% ~ 80%
     const fromX = (Math.random() - 0.5) * 90;
@@ -2827,23 +2832,7 @@
     };
   }
 
-  function buildMandatoryTierChipsForCell() {
-    const entries = [];
-    for (const tier of BOT_CHIP_TIERS) {
-      const count = tier.minCount + (Math.random() < 0.35 ? 1 : 0);
-      for (let i = 0; i < count; i++) {
-        const val = tier.denoms[Math.floor(Math.random() * tier.denoms.length)];
-        entries.push(makeBotChipEntry(val, pickRandomBotPos(), true));
-      }
-    }
-    for (let i = entries.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [entries[i], entries[j]] = [entries[j], entries[i]];
-    }
-    return entries;
-  }
-
-  let botQueueByCell = {};
+  let botTargetCountByCell = {};
   let botStreamTimer = null;
 
   function stopBotChipStream() {
@@ -2856,19 +2845,19 @@
   function resetBotChipsForRound() {
     stopBotChipStream();
     state.botChips = {};
-    botQueueByCell = {};
+    botTargetCountByCell = {};
     const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
     if (!cells.length) return;
 
     cells.forEach(cell => {
       const key = cell.dataset.bet;
       state.botChips[key] = [];
-      botQueueByCell[key] = buildMandatoryTierChipsForCell();
+      // 每个投注区完全随机目标筹码数量（0 ~ 32 枚随机）
+      botTargetCountByCell[key] = Math.floor(Math.random() * 33);
     });
 
-    // 倒计时期间高频分批模拟真实玩家连续下注（约每 220ms 飞入 1~2 枚筹码，已投注总额随之持续增长）
     botStreamTimer = setInterval(() => {
-      if (gamePausedByPicker || state.phase !== 'BETTING') {
+      if (isDrawPaused() || state.phase !== 'BETTING') {
         if (state.phase !== 'BETTING') stopBotChipStream();
         return;
       }
@@ -2876,18 +2865,13 @@
       if (!activeCells.length) return;
 
       let added = false;
-      const batch = 1 + Math.floor(Math.random() * 2);
+      const batch = Math.floor(Math.random() * 3); // 每次随机 0~2 枚
       for (let b = 0; b < batch; b++) {
         const targetCell = activeCells[Math.floor(Math.random() * activeCells.length)];
         const key = targetCell.dataset.bet;
         if (!state.botChips[key]) state.botChips[key] = [];
-
-        if (botQueueByCell[key] && botQueueByCell[key].length > 0) {
-          const nextChip = botQueueByCell[key].shift();
-          nextChip.animate = true;
-          state.botChips[key].push(nextChip);
-          added = true;
-        } else if (state.botChips[key].length < 34 && Math.random() < 0.45) {
+        const maxForCell = botTargetCountByCell[key] ?? 15;
+        if (state.botChips[key].length < maxForCell) {
           const val = pickRandomBotChipDenom();
           state.botChips[key].push(makeBotChipEntry(val, pickRandomBotPos(), true));
           added = true;
@@ -2896,7 +2880,7 @@
       if (added) {
         updateUI();
       }
-    }, 220);
+    }, 240);
   }
 
   function trickleBotChips() {
@@ -3241,11 +3225,9 @@
     el.classList.remove('show');
     el.textContent = msg;
     el.className = 'mini-toast' + (isSuccess ? ' success' : '');
-    el._delayT = setTimeout(() => {
-      void el.offsetWidth;
-      el.classList.add('show');
-      el._t = setTimeout(() => el.classList.remove('show'), 2200);
-    }, 1000);
+    void el.offsetWidth;
+    el.classList.add('show');
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
   /* 通用牌组与工具 */
@@ -5011,13 +4993,43 @@
     layer.innerHTML = fragments.join('');
   }
 
-  function sleep(ms) {
-    return new Promise(res => setTimeout(res, ms));
+  const modalPauseReasons = new Set();
+
+  function isDrawPaused() {
+    return gamePausedByPicker || modalPauseReasons.size > 0;
+  }
+
+  function setModalDrawPaused(reason, paused) {
+    if (paused) {
+      modalPauseReasons.add(reason);
+      stopBotChipStream();
+    } else {
+      modalPauseReasons.delete(reason);
+      if (!isDrawPaused() && state.phase === 'BETTING') {
+        resetBotChipsForRound();
+      }
+    }
+    renderPhaseBanner();
+    updateUI();
+  }
+
+  async function sleep(ms) {
+    const step = 50;
+    let remaining = ms;
+    while (remaining > 0) {
+      if (isDrawPaused()) {
+        await new Promise(res => setTimeout(res, step));
+        continue;
+      }
+      const chunk = Math.min(step, remaining);
+      await new Promise(res => setTimeout(res, chunk));
+      remaining -= chunk;
+    }
   }
 
   /* 节拍控制器 */
   setInterval(() => {
-    if (gamePausedByPicker) {
+    if (isDrawPaused()) {
       return;
     }
 
@@ -5188,7 +5200,7 @@
 
   function performAutoBetIfNeeded() {
     if (!state.autoBet) return;
-    if (gamePausedByPicker || state.phase !== 'BETTING' || state.autoBetDoneThisRound) return;
+    if (isDrawPaused() || state.phase !== 'BETTING' || state.autoBetDoneThisRound) return;
 
     const avail = getAvailableChipDenoms(state.balance);
     if (!avail.length) {
@@ -5263,8 +5275,8 @@
 
   function tryPlaceManualBetOnCell(cell) {
     if (!cell || !document.body.contains(cell)) return false;
-    if (gamePausedByPicker) {
-      showMiniToast('游戏已暂停，不可下注');
+    if (isDrawPaused()) {
+      showMiniToast('当前处于暂停状态，不可下注');
       return false;
     }
     if (state.phase !== 'BETTING') {
@@ -5515,8 +5527,14 @@
   const codeInput = document.getElementById('cardCodeInput');
   const modalMsg = document.getElementById('modalMsg');
 
+  function closeRechargeModal() {
+    modal.classList.remove('open');
+    setModalDrawPaused('recharge', false);
+  }
+
   document.getElementById('openRechargeBtn').addEventListener('click', () => {
     stopAutoBetForAction('打开充值已自动关闭自动投注');
+    setModalDrawPaused('recharge', true);
     codeInput.value = '';
     modalMsg.textContent = '';
     codeInput.classList.remove('shake');
@@ -5525,7 +5543,13 @@
   });
 
   document.getElementById('cancelRechargeBtn').addEventListener('click', () => {
-    modal.classList.remove('open');
+    closeRechargeModal();
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeRechargeModal();
+    }
   });
 
   function handleRecharge() {
@@ -5543,7 +5567,7 @@
         balanceAfter: state.balance
       });
       updateUI();
-      modal.classList.remove('open');
+      closeRechargeModal();
       SFX.win();
       showMiniToast(`充值成功！已到账 ${amount} 元`, true);
     } else {
@@ -5555,7 +5579,18 @@
     }
   }
 
-  document.getElementById('confirmRechargeBtn').addEventListener('click', handleRecharge);
+  codeInput.addEventListener('input', () => {
+    const val = codeInput.value.replace(/\D/g, '').slice(0, 4);
+    if (codeInput.value !== val) codeInput.value = val;
+    if (val.length < 4) {
+      modalMsg.textContent = '';
+      codeInput.classList.remove('shake');
+      return;
+    }
+    if (val.length === 4) {
+      handleRecharge();
+    }
+  });
   codeInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') handleRecharge();
   });
@@ -5565,21 +5600,27 @@
   const withdrawInput = document.getElementById('withdrawAmountInput');
   const withdrawMsg = document.getElementById('withdrawMsg');
 
+  function closeWithdrawModal() {
+    withdrawModal.classList.remove('open');
+    setModalDrawPaused('withdraw', false);
+  }
+
   document.getElementById('openWithdrawBtn').addEventListener('click', () => {
     stopAutoBetForAction('打开提现已自动关闭自动投注');
-    withdrawInput.value = '提现未开放，敬请期待';
+    setModalDrawPaused('withdraw', true);
+    withdrawInput.value = '提现未开放';
     withdrawMsg.textContent = '';
     withdrawModal.classList.add('open');
     SFX.selectChip();
   });
 
   document.getElementById('cancelWithdrawBtn').addEventListener('click', () => {
-    withdrawModal.classList.remove('open');
+    closeWithdrawModal();
   });
 
   withdrawModal.addEventListener('click', (e) => {
     if (e.target === withdrawModal) {
-      withdrawModal.classList.remove('open');
+      closeWithdrawModal();
     }
   });
 
@@ -5609,7 +5650,7 @@
     const todayKey = getLocalDateKey(0);
     const isDoneToday = state.checkIn.lastDate === todayKey;
     checkInBtn.classList.toggle('checked-today', isDoneToday);
-    checkInBtn.disabled = isDoneToday;
+    checkInBtn.disabled = false;
   }
 
   checkInBtn.addEventListener('click', () => {
@@ -5617,7 +5658,7 @@
     const yesterdayKey = getLocalDateKey(-1);
 
     if (state.checkIn.lastDate === todayKey) {
-      showMiniToast('不可重复签到哦，明天再来吧', false);
+      showMiniToast('今天已签到，明天再来吧！', false);
       SFX.lose();
       return;
     }
@@ -5867,20 +5908,26 @@
     renderLedgerModal();
   });
 
+  function closeLedgerModal() {
+    ledgerModal.classList.remove('open');
+    setModalDrawPaused('ledger', false);
+  }
+
   document.getElementById('openLedgerBtn').addEventListener('click', () => {
     stopAutoBetForAction('查看流水已自动关闭自动投注');
+    setModalDrawPaused('ledger', true);
     SFX.selectChip();
     renderLedgerModal();
     ledgerModal.classList.add('open');
   });
 
   document.getElementById('closeLedgerBtn').addEventListener('click', () => {
-    ledgerModal.classList.remove('open');
+    closeLedgerModal();
   });
 
   ledgerModal.addEventListener('click', (e) => {
     if (e.target === ledgerModal) {
-      ledgerModal.classList.remove('open');
+      closeLedgerModal();
     }
   });
 
