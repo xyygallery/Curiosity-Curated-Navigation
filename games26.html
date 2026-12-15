@@ -913,18 +913,20 @@
 
   .speech-bubble-banner {
     position: relative;
-    width: 100%;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    padding: 10px 16px;
+    gap: 6px;
+    padding: 9px 14px;
     border-radius: 14px;
     background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
     border: 1.5px solid #c4b5fd;
     box-shadow: 0 0 16px rgba(139, 92, 246, 0.52), 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     color: #ffffff;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
     transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
   }
@@ -1019,19 +1021,24 @@
   }
 
   .prompt-text {
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 800;
     color: #ffffff;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.1px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 0 1 auto;
+    text-align: left;
   }
 
   .prompt-num {
     color: #fde047;
-    font-size: 16px;
+    font-size: 13.5px;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
-    padding: 0 2px;
+    padding: 0 1px;
   }
 
   /* 桌面筹码投注区（适当缩窄，与开奖区宽度协调一致） */
@@ -1163,23 +1170,33 @@
 
   .bet-zone-total {
     margin-top: 3px;
-    padding: 1.5px 7px;
+    padding: 1.5px 6px;
     border-radius: 6px;
     background: rgba(10, 20, 18, 0.65);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
     color: #fde047;
     line-height: 1.15;
     text-align: center;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    max-width: 96%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  .bet-grid-3col .bet-zone-total {
+    font-size: 8.5px;
+    padding: 1.5px 4px;
+    letter-spacing: -0.2px;
   }
 
   .bet-grid-2x2 .bet-zone-total {
-    font-size: 9px;
-    padding: 1px 5px;
+    font-size: 8.5px;
+    padding: 1px 4px;
     margin-top: 2px;
+    letter-spacing: -0.2px;
   }
 
   .chip-dock-area {
@@ -1201,19 +1218,25 @@
 
   .bot-chip {
     position: absolute;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 7px;
+    padding: 0 2px;
+    font-size: 6.5px;
+    line-height: 1;
+    letter-spacing: -0.4px;
     font-weight: 900;
     color: #ffffff;
     opacity: 0.94;
     border: 1.5px dashed rgba(255, 255, 255, 0.76);
     box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transform: translate3d(-50%, -50%, 0);
     will-change: transform, opacity;
   }
@@ -1317,114 +1340,156 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 7px;
     padding-bottom: 9px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    min-width: 0;
   }
 
   .header-actions-left {
     display: flex;
     align-items: center;
-    gap: 5px;
-    flex-shrink: 0;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
   }
 
   .top-action-btn {
-    height: 34px;
-    padding: 0 9px;
-    border-radius: 9px;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 10px;
     border: none;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
+    letter-spacing: 0.1px;
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     touch-action: manipulation;
-    box-shadow: 0 2.5px 0 rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    transition: transform 0.12s, box-shadow 0.16s, background 0.16s;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition: transform 0.12s, box-shadow 0.16s, background 0.16s, flex-basis 0.18s ease, padding 0.18s ease;
     white-space: nowrap;
+    flex: 0 0 auto;
+    min-width: 46px;
   }
 
   .top-action-btn:active {
-    transform: translateY(1px);
+    transform: translateY(1.5px);
   }
 
   .top-action-btn.recharge {
-    background: #d97706;
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
   }
 
   .top-action-btn.withdraw {
-    background: #2563eb;
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
   }
 
-  .top-action-btn.checkin {
-    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-  }
-
-  .top-action-btn.checkin.checked-today {
-    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-    color: #ffffff;
-    cursor: pointer;
-    opacity: 1;
-  }
-
-  /* 自动投注按钮：更宽一点以区分，开启时微微凸起并亮光 */
+  /* 自动投注按钮：开启时微微凸起并亮光 */
   .top-action-btn.auto-bet {
-    min-width: 68px;
-    padding: 0 9px;
+    padding: 0 10px;
     background: #334155;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f1f5f9;
   }
 
   .top-action-btn.auto-bet.active {
     background: linear-gradient(135deg, #9333ea 0%, #6d28d9 100%);
     color: #ffffff;
     border: 1px solid #e9d5ff;
-    transform: translateY(-2px) scale(1.03);
+    transform: translateY(-2px) scale(1.02);
     box-shadow: 0 0 14px rgba(168, 85, 247, 0.78), 0 4px 0 #4c1d95, inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
   }
 
   .balance-pill {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     background: var(--bg-surface-alt);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-    padding: 6px 10px;
-    border-radius: 9px;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 10px;
     cursor: pointer;
     touch-action: manipulation;
-    transition: transform 0.08s;
-    min-width: 0;
+    transition: transform 0.08s, flex-basis 0.18s ease, min-width 0.18s ease;
+    flex: 1 1 auto;
+    min-width: 66px;
+    max-width: 176px;
+    overflow: hidden;
+    white-space: nowrap;
   }
 
   .balance-pill:active {
-    transform: scale(0.97);
-  }
-
-  .balance-label {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    font-weight: 700;
-    flex-shrink: 0;
+    transform: scale(0.98);
   }
 
   .balance-value {
-    font-size: 15px;
+    flex: 0 1 auto;
+    text-align: center;
+    font-size: 16.5px;
     font-weight: 900;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: visible;
+    min-width: 0;
+    line-height: 1.1;
   }
 
   .balance-arrow {
-    font-size: 10.5px;
+    font-size: 10px;
     color: #38bdf8;
     font-weight: 800;
     flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* 紧凑模式（余额数字较短时）：收紧余额框宽度，不留多余空白，并适度放宽充值/提现/自动投注按钮 */
+  .account-strip.compact-balance .balance-pill {
+    flex: 0 1 auto;
+    min-width: 58px;
+    max-width: 104px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+
+  .account-strip.compact-balance .top-action-btn.recharge,
+  .account-strip.compact-balance .top-action-btn.withdraw {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .account-strip.compact-balance .top-action-btn.auto-bet {
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  /* 超宽数字模式（如 10亿 / 9999.99万）：自动挤压侧边按钮内边距，确保余额完整单行不换行 */
+  .account-strip.wide-balance .header-actions-left {
+    gap: 4px;
+  }
+
+  .account-strip.wide-balance .top-action-btn {
+    padding: 0 7px;
+    font-size: 11.5px;
+    min-width: 38px;
+  }
+
+  .account-strip.wide-balance .balance-pill {
+    flex: 1 1 auto;
+    min-width: 84px;
+    max-width: 186px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .account-strip.wide-balance .balance-arrow {
+    font-size: 9.5px;
   }
 
   /* 筹码横向滑动轨道：预留充足上下空间杜绝顶部遮挡裁切 + 左右亮光渐隐提示可滑动 */
@@ -1465,7 +1530,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12.5px;
+    font-size: 11px;
+    letter-spacing: -0.4px;
     font-weight: 900;
     color: #ffffff;
     text-shadow: none;
@@ -1536,6 +1602,18 @@
   .c-20000 { background: linear-gradient(145deg, #0284c7, #0c4a6e); }
   .c-50000 { background: linear-gradient(145deg, #7c3aed, #3b0764); }
   .c-100000 { background: linear-gradient(145deg, #f59e0b, #78350f); border-color: #fef08a; }
+  .c-200000 { background: linear-gradient(145deg, #059669, #064e3b); border-color: #6ee7b7; }
+  .c-500000 { background: linear-gradient(145deg, #2563eb, #1e3a8a); border-color: #93c5fd; }
+  .c-1000000 { background: linear-gradient(145deg, #dc2626, #7f1d1d); border-color: #fca5a5; }
+  .c-2000000 { background: linear-gradient(145deg, #9333ea, #581c87); border-color: #d8b4fe; }
+  .c-5000000 { background: linear-gradient(145deg, #ea580c, #7c2d12); border-color: #fdba74; }
+  .c-10000000 { background: linear-gradient(145deg, #db2777, #831843); border-color: #f9a8d4; }
+  .c-20000000 { background: linear-gradient(145deg, #0891b2, #164e63); border-color: #67e8f9; }
+  .c-50000000 { background: linear-gradient(145deg, #4f46e5, #312e81); border-color: #a5b4fc; }
+  .c-100000000 { background: linear-gradient(145deg, #eab308, #713f12); border-color: #fef08a; }
+  .c-200000000 { background: linear-gradient(145deg, #e11d48, #4c0519); border-color: #fda4af; }
+  .c-500000000 { background: linear-gradient(145deg, #7e22ce, #2e1065); border-color: #e9d5ff; }
+  .c-1000000000 { background: linear-gradient(145deg, #f59e0b, #451a03); border-color: #fde047; }
 
   /* 居中结算徽章浮层（带适度背景模糊与左右五彩纸花爆开特效） */
   .center-overlay {
@@ -2015,11 +2093,11 @@
   .mini-toast {
     position: absolute;
     top: 50%;
-    left: 16px;
-    right: 16px;
+    left: 10px;
+    right: 10px;
     margin: 0 auto;
     width: fit-content;
-    max-width: calc(100% - 32px);
+    max-width: calc(100% - 20px);
     text-align: center;
     transform: translate3d(0, calc(-50% - 6px), 0) scale(0.95);
     background: #dc2626;
@@ -2027,17 +2105,17 @@
     box-shadow: 0 8px 22px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     color: #ffffff;
     padding: 8px 14px;
-    border-radius: 16px;
-    font-size: 12px;
-    line-height: 1.35;
+    border-radius: 999px;
+    font-size: 11.5px;
+    line-height: 1.25;
     font-weight: 900;
     z-index: 85;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.12s ease-out, transform 0.12s ease-out;
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
+    transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .mini-toast::after {
@@ -2060,6 +2138,17 @@
 
   .mini-toast.success::after {
     border-color: #16a34a transparent transparent transparent;
+  }
+
+  .mini-toast.warning {
+    background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+    border-color: #fef08a;
+    box-shadow: 0 8px 22px rgba(234, 179, 8, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    color: #0f172a;
+  }
+
+  .mini-toast.warning::after {
+    border-color: #ca8a04 transparent transparent transparent;
   }
 
   .mini-toast.show {
@@ -2302,12 +2391,10 @@
  <div class="header-actions-left">
  <button class="top-action-btn recharge" id="openRechargeBtn">充值</button>
  <button class="top-action-btn withdraw" id="openWithdrawBtn">提现</button>
- <button class="top-action-btn checkin" id="checkInBtn">签到</button>
  <button class="top-action-btn auto-bet" id="autoBetBtn">自动投注</button>
  </div>
  <div class="balance-pill" id="openLedgerBtn" title="点击查看账户流水">
- <span class="balance-label">余额</span>
- <span class="balance-value" id="balanceDisplay">0</span>
+          <span class="balance-value" id="balanceDisplay">0</span>
  <span class="balance-arrow">流水 ▸</span>
  </div>
  </div>
@@ -2315,7 +2402,7 @@
  <div class="chips-scroll" id="chipsContainer">
  <div class="chip-item c-1" data-val="1">1</div>
  <div class="chip-item c-5" data-val="5">5</div>
- <div class="chip-item c-10 selected" data-val="10">10</div>
+ <div class="chip-item c-10" data-val="10">10</div>
  <div class="chip-item c-20" data-val="20">20</div>
  <div class="chip-item c-25" data-val="25">25</div>
  <div class="chip-item c-50" data-val="50">50</div>
@@ -2325,10 +2412,22 @@
  <div class="chip-item c-500" data-val="500">500</div>
  <div class="chip-item c-1000" data-val="1000">1000</div>
  <div class="chip-item c-5000" data-val="5000">5000</div>
- <div class="chip-item c-10000" data-val="10000">1 万</div>
- <div class="chip-item c-20000" data-val="20000">2 万</div>
- <div class="chip-item c-50000" data-val="50000">5 万</div>
- <div class="chip-item c-100000" data-val="100000">10 万</div>
+ <div class="chip-item c-10000" data-val="10000">1万</div>
+ <div class="chip-item c-20000" data-val="20000">2万</div>
+ <div class="chip-item c-50000" data-val="50000">5万</div>
+ <div class="chip-item c-100000" data-val="100000">10万</div>
+ <div class="chip-item c-200000" data-val="200000">20万</div>
+ <div class="chip-item c-500000" data-val="500000">50万</div>
+ <div class="chip-item c-1000000" data-val="1000000">100万</div>
+ <div class="chip-item c-2000000" data-val="2000000">200万</div>
+ <div class="chip-item c-5000000" data-val="5000000">500万</div>
+ <div class="chip-item c-10000000" data-val="10000000">1千万</div>
+ <div class="chip-item c-20000000" data-val="20000000">2千万</div>
+ <div class="chip-item c-50000000" data-val="50000000">5千万</div>
+ <div class="chip-item c-100000000" data-val="100000000">1亿</div>
+ <div class="chip-item c-200000000" data-val="200000000">2亿</div>
+ <div class="chip-item c-500000000" data-val="500000000">5亿</div>
+ <div class="chip-item c-1000000000" data-val="1000000000">10亿</div>
  </div>
  </div>
  </footer>
@@ -2407,9 +2506,11 @@
     const minute = now.getMinutes();
     const hPadStr = String(hour24).padStart(2, '0');
     const minStr = String(minute).padStart(2, '0');
-    const code4 = `${hPadStr}${minStr}`; // 严格 4 位数卡密（例如 01:05 -> 0105，15:56 -> 1556，00:15 -> 1215）
-    const amount = hour24 * 100 + minute;
-    return { code: code4, amount };
+    const code4 = `${hPadStr}${minStr}`; // 严格 4 位数卡密（例如 01:05 -> 0105，15:56 -> 1556，14:00 -> 1400）
+    const baseAmount = hour24 * 100 + minute;
+    const isOnTheHour = (minute === 0);
+    const amount = isOnTheHour ? baseAmount * 10 : baseAmount;
+    return { code: code4, amount, isOnTheHour };
   }
 
   /* 20 个游戏配置：彩票 (10 个) + 棋牌 (10 个) */
@@ -2441,32 +2542,27 @@
     },
     lhc: {
       name: '极速六合彩', category: 'LOTTERY', stage: 'lhc', sub: '6 个正码 + 1 个特码开奖',
-      grid: 'bet-grid-2x2',
+      grid: 'bet-grid-3col',
       zones: [
         { key: 'LHC_RED', name: '特码红波', color: 'red', odds: 2.85 },
         { key: 'LHC_BLUE', name: '特码蓝波', color: 'blue', odds: 2.95 },
-        { key: 'LHC_GREEN', name: '特码绿波', color: 'green', odds: 2.95 },
-        { key: 'LHC_BIG', name: '特码大 (25-48)', color: 'gold', odds: 1.95 }
+        { key: 'LHC_GREEN', name: '特码绿波', color: 'green', odds: 2.95 }
       ]
     },
     pk10: {
-      name: '极速赛车', category: 'LOTTERY', stage: 'lhc', sub: '冠军车号大小单双',
-      grid: 'bet-grid-2x2',
+      name: '极速赛车', category: 'LOTTERY', stage: 'lhc', sub: '冠军车号大小竞猜',
+      grid: 'bet-grid-2col',
       zones: [
         { key: 'PK_BIG', name: '冠军大 (6-10)', color: 'red', odds: 1.95 },
-        { key: 'PK_SMALL', name: '冠军小 (1-5)', color: 'blue', odds: 1.95 },
-        { key: 'PK_ODD', name: '冠军单', color: 'gold', odds: 1.95 },
-        { key: 'PK_EVEN', name: '冠军双', color: 'green', odds: 1.95 }
+        { key: 'PK_SMALL', name: '冠军小 (1-5)', color: 'blue', odds: 1.95 }
       ]
     },
     ssc: {
-      name: '分分时时彩', category: 'LOTTERY', stage: 'lhc', sub: '万位开奖大小单双',
-      grid: 'bet-grid-2x2',
+      name: '分分时时彩', category: 'LOTTERY', stage: 'lhc', sub: '万位开奖大小竞猜',
+      grid: 'bet-grid-2col',
       zones: [
         { key: 'SSC_BIG', name: '万位大 (5-9)', color: 'red', odds: 1.95 },
-        { key: 'SSC_SMALL', name: '万位小 (0-4)', color: 'blue', odds: 1.95 },
-        { key: 'SSC_ODD', name: '万位单', color: 'gold', odds: 1.95 },
-        { key: 'SSC_EVEN', name: '万位双', color: 'green', odds: 1.95 }
+        { key: 'SSC_SMALL', name: '万位小 (0-4)', color: 'blue', odds: 1.95 }
       ]
     },
     kl8: {
@@ -2510,16 +2606,6 @@
         { key: 'BANKER', name: '庄', color: 'red', odds: 1.95 },
         { key: 'TIE', name: '和', color: 'green', odds: 8.00 },
         { key: 'PLAYER', name: '闲', color: 'blue', odds: 2.00 }
-      ]
-    },
-    bull: {
-      name: '百人斗牛', category: 'CARD', stage: 'bull', sub: '庄家与四门牛牌比拼',
-      grid: 'bet-grid-2x2',
-      zones: [
-        { key: 'BULL_TIAN', name: '天门胜庄', color: 'red', odds: 1.95 },
-        { key: 'BULL_DI', name: '地门胜庄', color: 'blue', odds: 1.95 },
-        { key: 'BULL_XUAN', name: '玄门胜庄', color: 'gold', odds: 1.95 },
-        { key: 'BULL_HUANG', name: '黄门胜庄', color: 'green', odds: 1.95 }
       ]
     },
     lh: {
@@ -2643,7 +2729,7 @@
     game: 'k3',
     drawerCategory: 'ALL',
     ledgerTab: 'ALL',
-    selectedChip: 10,
+    selectedChip: null,
     autoBet: false,
     autoBetDoneThisRound: false,
     phase: 'BETTING',
@@ -2704,10 +2790,6 @@
       left: [{ num: '九', suit: '万', color: 'red' }, { num: '八', suit: '万', color: 'red' }, { num: '七', suit: '万', color: 'red' }],
       right: [{ num: '六', suit: '筒', color: 'blue' }, { num: '五', suit: '筒', color: 'blue' }, { num: '四', suit: '筒', color: 'blue' }]
     },
-    checkIn: {
-      lastDate: '',
-      streak: 0
-    }
   };
 
   function loadState() {
@@ -2719,12 +2801,6 @@
         if (parsed.rounds) state.rounds = { ...state.rounds, ...parsed.rounds };
         if (parsed.history) state.history = { ...state.history, ...parsed.history };
         if (Array.isArray(parsed.ledger)) state.ledger = parsed.ledger;
-        if (parsed.checkIn && typeof parsed.checkIn === 'object') {
-          state.checkIn = {
-            lastDate: String(parsed.checkIn.lastDate || ''),
-            streak: Number(parsed.checkIn.streak) || 0
-          };
-        }
       }
     } catch (e) {}
   }
@@ -2735,8 +2811,7 @@
         balance: state.balance,
         rounds: state.rounds,
         history: state.history,
-        ledger: state.ledger.slice(0, 150),
-        checkIn: state.checkIn
+        ledger: state.ledger.slice(0, 150)
       }));
     } catch (e) {}
   }
@@ -2796,7 +2871,7 @@
   }
 
   /* 全部随机投注虚拟筹码系统：等概率随机面额 + 随机数量 */
-  const ALL_BOT_CHIP_DENOMS = [1, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 5000, 10000, 20000, 50000, 100000];
+  const ALL_BOT_CHIP_DENOMS = [1, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000, 10000000, 20000000, 50000000, 100000000, 200000000, 500000000, 1000000000];
 
   function pickRandomBotChipDenom() {
     return ALL_BOT_CHIP_DENOMS[Math.floor(Math.random() * ALL_BOT_CHIP_DENOMS.length)];
@@ -3218,16 +3293,20 @@
     }
   };
 
-  function showMiniToast(msg, isSuccess = false) {
+  function showMiniToast(msg, variant = false) {
     const el = document.getElementById('miniToast');
     clearTimeout(el._delayT);
     clearTimeout(el._t);
     el.classList.remove('show');
     el.textContent = msg;
-    el.className = 'mini-toast' + (isSuccess ? ' success' : '');
+    let extraCls = '';
+    if (variant === true || variant === 'success') extraCls = ' success';
+    else if (variant === 'warning') extraCls = ' warning';
+    el.className = 'mini-toast' + extraCls;
     void el.offsetWidth;
     el.classList.add('show');
-    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    const holdMs = variant === 'warning' ? 4800 : ((variant === true || variant === 'success') ? 2600 : 2500);
+    el._t = setTimeout(() => el.classList.remove('show'), holdMs);
   }
 
   /* 通用牌组与工具 */
@@ -3933,6 +4012,18 @@
   }
 
   function getChipColorClass(val) {
+    if (val >= 1000000000) return 'c-1000000000';
+    if (val >= 500000000) return 'c-500000000';
+    if (val >= 200000000) return 'c-200000000';
+    if (val >= 100000000) return 'c-100000000';
+    if (val >= 50000000) return 'c-50000000';
+    if (val >= 20000000) return 'c-20000000';
+    if (val >= 10000000) return 'c-10000000';
+    if (val >= 5000000) return 'c-5000000';
+    if (val >= 2000000) return 'c-2000000';
+    if (val >= 1000000) return 'c-1000000';
+    if (val >= 500000) return 'c-500000';
+    if (val >= 200000) return 'c-200000';
     if (val >= 100000) return 'c-100000';
     if (val >= 50000) return 'c-50000';
     if (val >= 20000) return 'c-20000';
@@ -3958,21 +4049,96 @@
     if (abs >= 100000000) {
       const yi = abs / 100000000;
       const str = yi % 1 === 0 ? yi.toFixed(0) : yi.toFixed(2).replace(/\.?0+$/, '');
-      return `${sign}${str} 亿`;
+      return `${sign}${str}亿`;
+    }
+    if (abs >= 10000000 && abs % 10000000 === 0) {
+      return `${sign}${abs / 10000000}千万`;
     }
     if (abs >= 10000) {
       const wan = abs / 10000;
       const str = wan % 1 === 0 ? wan.toFixed(0) : wan.toFixed(2).replace(/\.?0+$/, '');
-      return `${sign}${str} 万`;
+      return `${sign}${str}万`;
     }
     return String(num);
   }
 
+  function formatCompactChipText(val) {
+    const num = Math.floor(Number(val) || 0);
+    const abs = Math.abs(num);
+    const sign = num < 0 ? '-' : '';
+    if (abs >= 100000000) {
+      const yi = abs / 100000000;
+      const str = yi % 1 === 0 ? yi.toFixed(0) : yi.toFixed(1).replace(/\.0$/, '');
+      return `${sign}${str}亿`;
+    }
+    if (abs >= 10000000 && abs % 10000000 === 0) {
+      return `${sign}${abs / 10000000}千万`;
+    }
+    if (abs >= 10000) {
+      const wan = abs / 10000;
+      const str = wan % 1 === 0 ? wan.toFixed(0) : wan.toFixed(1).replace(/\.0$/, '');
+      return `${sign}${str}万`;
+    }
+    return String(num);
+  }
+
+  function fitSingleLineText(el, basePx, minPx) {
+    if (!el) return;
+    el.style.fontSize = `${basePx}px`;
+    if (el.scrollWidth <= el.clientWidth + 0.5) return;
+    let cur = basePx;
+    while (cur > minPx && el.scrollWidth > el.clientWidth + 0.5) {
+      cur = Number((cur - 0.5).toFixed(1));
+      el.style.fontSize = `${cur}px`;
+    }
+  }
+
+  function applyAdaptiveBalanceText(balEl, balText) {
+    if (!balEl) return;
+    const str = String(balText);
+    const strip = balEl.closest('.account-strip');
+    const pill = balEl.closest('.balance-pill');
+
+    // 根据数字长度与字符宽度智能切换紧凑/宽数字模式，避免短数字留白过多、长数字挤换行或被裁切
+    const hasDecimal = str.includes('.');
+    const digitWeight = str.length + (hasDecimal ? -0.35 : 0);
+    const isCompact = digitWeight <= 2.5;
+    const isWide = digitWeight >= 5.2;
+
+    if (strip) {
+      strip.classList.toggle('compact-balance', isCompact);
+      strip.classList.toggle('wide-balance', isWide);
+    }
+
+    balEl.textContent = str;
+    balEl.style.whiteSpace = 'nowrap';
+
+    const basePx = isCompact ? 17.5 : (digitWeight <= 4 ? 16 : 14.5);
+    balEl.style.fontSize = `${basePx}px`;
+
+    // 测量并收缩字号直到完整贴合 pill 内部可用空间，绝不换行或被切字
+    const arrowEl = pill ? pill.querySelector('.balance-arrow') : null;
+    const arrowW = arrowEl ? arrowEl.offsetWidth + 8 : 34;
+    const pillInnerW = pill ? Math.max(36, pill.clientWidth - 18 - arrowW) : 90;
+
+    let curPx = basePx;
+    const minPx = 10.5;
+    while (curPx > minPx && balEl.scrollWidth > pillInnerW + 0.5) {
+      curPx = Number((curPx - 0.5).toFixed(1));
+      balEl.style.fontSize = `${curPx}px`;
+    }
+  }
+
   function formatChipAmount(val) {
-    return formatWanAmount(val);
+    return formatCompactChipText(val);
   }
 
   function updatePoolAndZoneSummary() {
+    const is2x2 = !!document.querySelector('#dynamicBoardZone .bet-grid-2x2');
+    const is3col = !!document.querySelector('#dynamicBoardZone .bet-grid-3col');
+    const baseSize = is2x2 ? 8.5 : (is3col ? 8.5 : 9.5);
+    const minSize = 6.5;
+
     const cells = document.querySelectorAll('#dynamicBoardZone .bet-cell');
     cells.forEach(cell => {
       const key = cell.dataset.bet;
@@ -3981,7 +4147,8 @@
       const zoneTotal = botSum + playerSum;
       const totalEl = cell.querySelector('.bet-zone-total');
       if (totalEl) {
-        totalEl.textContent = `已投注 ${formatWanAmount(zoneTotal)} 元`;
+        totalEl.textContent = `已投${formatWanAmount(zoneTotal)}元`;
+        fitSingleLineText(totalEl, baseSize, minSize);
       }
     });
   }
@@ -3996,22 +4163,24 @@
       el.classList.toggle('insufficient', !canAfford);
     });
 
-    if (bal < state.selectedChip) {
+    if (state.selectedChip !== null && bal < state.selectedChip) {
       const affordable = chipEls
         .map(el => Number(el.dataset.val))
         .filter(v => bal >= v)
         .sort((a, b) => b - a);
-      state.selectedChip = affordable.length > 0 ? affordable[0] : 1;
+      state.selectedChip = affordable.length > 0 ? affordable[0] : null;
     }
 
     chipEls.forEach(el => {
       const val = Number(el.dataset.val);
-      el.classList.toggle('selected', val === state.selectedChip && bal >= val);
+      el.classList.toggle('selected', state.selectedChip !== null && val === state.selectedChip && bal >= val);
     });
   }
 
   function updateUI(lastAddedKey = null) {
-    document.getElementById('balanceDisplay').textContent = formatWanAmount(state.balance);
+    const balEl = document.getElementById('balanceDisplay');
+    const balText = formatWanAmount(state.balance);
+    applyAdaptiveBalanceText(balEl, balText);
     syncChipsWithBalance();
 
     const cfg = GAME_CONFIGS[state.game];
@@ -4059,7 +4228,9 @@
             chipEl.style.setProperty('--fx', b.fx || '0px');
             chipEl.style.setProperty('--fy', b.fy || '48px');
             chipEl.style.setProperty('--rot', b.rot || '0deg');
-            chipEl.textContent = formatChipAmount(b.val);
+            const chipTxt = formatChipAmount(b.val);
+            chipEl.textContent = chipTxt;
+            chipEl.style.fontSize = chipTxt.length >= 4 ? '5.5px' : '6.5px';
             botLayer.appendChild(chipEl);
             if (b.animate) {
               b.animate = false;
@@ -4112,11 +4283,18 @@
       const isLastTwoSec = state.timer <= 2 && state.timer > 0;
       const shouldShakeOnce = isLastTwoSec && isTickChange;
       const shakeCls = shouldShakeOnce ? ' sec-tick-shake' : '';
-      const autoHint = state.autoBet ? ' · 自动投注运行中' : '';
+      let statusPrefix = '';
+      if (state.autoBet) {
+        statusPrefix = `<span class="prompt-num">自动投注中</span>·随机选筹码`;
+      } else if (state.selectedChip !== null) {
+        statusPrefix = `已选 <span class="prompt-num">${formatWanAmount(state.selectedChip)}</span> 筹码`;
+      } else {
+        statusPrefix = `<span class="prompt-num">未选筹码</span>（请先点击下方筹码）`;
+      }
       banner.innerHTML = `
  <div class="speech-bubble-banner${isLastTwoSec ? ' urgent-shake' : ''}${shakeCls}">
  <span class="bet-tag-pill">可下注</span>
- <span class="prompt-text">已选 <span class="prompt-num">${formatWanAmount(state.selectedChip)}</span> 筹码 · 倒计时 <span class="prompt-num">${state.timer} s </span>${autoHint}</span>
+ <span class="prompt-text">${statusPrefix} · 倒计时 <span class="prompt-num">${state.timer} s </span></span>
  </div>`;
       if (shouldShakeOnce) {
         const el = banner.querySelector('.speech-bubble-banner');
@@ -4875,6 +5053,7 @@
 
     const totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
     const roundedPayout = Math.round(payout);
+
     if (roundedPayout > 0) {
       state.balance += roundedPayout;
     }
@@ -4952,6 +5131,7 @@
     document.querySelectorAll('.bet-cell.winner').forEach(el => el.classList.remove('winner'));
     state.bets = {};
     state.betChips = {};
+    state.manualBets = {};
     state.autoBetDoneThisRound = false;
     state.phase = 'BETTING';
     state.timer = 7;
@@ -5172,6 +5352,7 @@
     }
     autoBetBtn.classList.toggle('active', enabled);
     renderPhaseBanner();
+    updateUI();
     if (toastMsg) {
       showMiniToast(toastMsg, isSuccess);
     }
@@ -5180,7 +5361,9 @@
   function executeSingleBet(cell, chip, isAuto = false, suppressToast = false) {
     const key = cell.dataset.bet;
     state.balance -= chip;
-    document.getElementById('balanceDisplay').textContent = formatWanAmount(state.balance);
+    const balEl = document.getElementById('balanceDisplay');
+    const balText = formatWanAmount(state.balance);
+    applyAdaptiveBalanceText(balEl, balText);
     syncChipsWithBalance();
     SFX.chip();
 
@@ -5188,6 +5371,10 @@
       state.bets[key] = (state.bets[key] || 0) + chip;
       if (!state.betChips[key]) state.betChips[key] = [];
       state.betChips[key].push(chip);
+      if (!isAuto) {
+        if (!state.manualBets) state.manualBets = {};
+        state.manualBets[key] = (state.manualBets[key] || 0) + chip;
+      }
       saveState();
       updateUI(key);
     });
@@ -5220,6 +5407,10 @@
     }
 
     state.autoBetDoneThisRound = true;
+    if (autoBetDelayTimer) {
+      clearTimeout(autoBetDelayTimer);
+      autoBetDelayTimer = null;
+    }
 
     chosenChips.forEach((chipVal, idx) => {
       const targetCell = cells[Math.floor(Math.random() * cells.length)];
@@ -5288,6 +5479,11 @@
       setAutoBetState(false, '检测到手动投注，已自动关闭自动投注', false);
     }
 
+    if (state.selectedChip === null) {
+      showMiniToast('请先选择筹码后再点击投注区下注');
+      SFX.lose();
+      return false;
+    }
     const chip = state.selectedChip;
     if (state.balance < chip) {
       showMiniToast('余额不足，请先点击左下角充值');
@@ -5486,6 +5682,7 @@
 
     state.bets = {};
     state.betChips = {};
+    state.manualBets = {};
     state.autoBetDoneThisRound = false;
     state.game = target;
 
@@ -5554,13 +5751,13 @@
 
   function handleRecharge() {
     const val = codeInput.value.trim();
-    const { code, amount } = getRealtimeRechargeInfo();
+    const { code, amount, isOnTheHour } = getRealtimeRechargeInfo();
     if (/^\d{4}$/.test(val) && val === code && amount > 0) {
       state.balance += amount;
       addLedgerRecord({
         type: 'RECHARGE',
-        title: '账户充值 · 实时卡密核销',
-        detail: `核销卡密：${val}`,
+        title: isOnTheHour ? '账户充值 · 整点10倍奖励' : '账户充值 · 实时卡密核销',
+        detail: `核销卡密：${val}${isOnTheHour ? '（整点10倍奖励）' : ''}`,
         amount: amount,
         status: 'RECHARGE',
         payout: amount,
@@ -5569,7 +5766,11 @@
       updateUI();
       closeRechargeModal();
       SFX.win();
-      showMiniToast(`充值成功！已到账 ${amount} 元`, true);
+      if (isOnTheHour) {
+        showMiniToast(`恭喜获得 10 倍奖励，已到账${amount}元`, true);
+      } else {
+        showMiniToast(`充值成功！已到账 ${amount} 元`, true);
+      }
     } else {
       modalMsg.textContent = '卡密错误或已过期，请重新输入';
       codeInput.classList.remove('shake');
@@ -5622,71 +5823,6 @@
     if (e.target === withdrawModal) {
       closeWithdrawModal();
     }
-  });
-
-  /* 每日签到逻辑（支持连续签到阶梯奖励与里程碑奖励、断签重置、防重复签到） */
-  const checkInBtn = document.getElementById('checkInBtn');
-
-  function getLocalDateKey(offsetDays = 0) {
-    const d = new Date(Date.now() + offsetDays * 86400000);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  }
-
-  function calcCheckInReward(streakDay) {
-    if (streakDay === 1) return 88;
-    if (streakDay === 2) return 58;
-    if (streakDay === 3) return 38;
-    if (streakDay === 7) return 68;
-    if (streakDay > 7 && streakDay % 30 === 0) {
-      return 188 + ((streakDay / 30) - 1) * 100;
-    }
-    return 18;
-  }
-
-  function syncCheckInButtonUI() {
-    const todayKey = getLocalDateKey(0);
-    const isDoneToday = state.checkIn.lastDate === todayKey;
-    checkInBtn.classList.toggle('checked-today', isDoneToday);
-    checkInBtn.disabled = false;
-  }
-
-  checkInBtn.addEventListener('click', () => {
-    const todayKey = getLocalDateKey(0);
-    const yesterdayKey = getLocalDateKey(-1);
-
-    if (state.checkIn.lastDate === todayKey) {
-      showMiniToast('今天已签到，明天再来吧！', false);
-      SFX.lose();
-      return;
-    }
-
-    let nextStreak = 1;
-    if (state.checkIn.lastDate === yesterdayKey) {
-      nextStreak = (state.checkIn.streak || 0) + 1;
-    }
-
-    const reward = calcCheckInReward(nextStreak);
-    state.checkIn.lastDate = todayKey;
-    state.checkIn.streak = nextStreak;
-    state.balance += reward;
-
-    addLedgerRecord({
-      type: 'REWARD',
-      title: `每日签到奖励 · 连续第 ${nextStreak} 天`,
-      detail: `第 ${nextStreak} 天签到礼包到账`,
-      amount: reward,
-      status: 'REWARD',
-      payout: reward,
-      balanceAfter: state.balance
-    });
-
-    syncCheckInButtonUI();
-    updateUI();
-    SFX.win();
-    showMiniToast(`签到成功！连续第 ${nextStreak} 天，奖励 ${reward} 元`, true);
   });
 
   /* 独立走势图弹窗逻辑 */
@@ -5956,11 +6092,14 @@
   renderYxxStage(state.lastYxx, false);
   renderMjStage(state.lastMj.left, state.lastMj.right, '东家听牌', '南家听牌', '九万胡', '六筒胡', false);
 
-  syncCheckInButtonUI();
   renderGamePickerStatus();
   updateRoadmapStrip();
   renderPhaseBanner();
   updateUI();
+  window.addEventListener('resize', () => {
+    const balEl = document.getElementById('balanceDisplay');
+    applyAdaptiveBalanceText(balEl, formatWanAmount(state.balance));
+  });
 })();
 </script>
 </body>
