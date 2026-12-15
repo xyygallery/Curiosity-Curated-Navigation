@@ -1163,23 +1163,33 @@
 
   .bet-zone-total {
     margin-top: 3px;
-    padding: 1.5px 7px;
+    padding: 1.5px 6px;
     border-radius: 6px;
     background: rgba(10, 20, 18, 0.65);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
     color: #fde047;
     line-height: 1.15;
     text-align: center;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    max-width: 96%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  .bet-grid-3col .bet-zone-total {
+    font-size: 8.5px;
+    padding: 1.5px 4px;
+    letter-spacing: -0.2px;
   }
 
   .bet-grid-2x2 .bet-zone-total {
-    font-size: 9px;
-    padding: 1px 5px;
+    font-size: 8.5px;
+    padding: 1px 4px;
     margin-top: 2px;
+    letter-spacing: -0.2px;
   }
 
   .chip-dock-area {
@@ -1201,19 +1211,25 @@
 
   .bot-chip {
     position: absolute;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 7px;
+    padding: 0 2px;
+    font-size: 6.5px;
+    line-height: 1;
+    letter-spacing: -0.4px;
     font-weight: 900;
     color: #ffffff;
     opacity: 0.94;
     border: 1.5px dashed rgba(255, 255, 255, 0.76);
     box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.5), 0 2px 5px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transform: translate3d(-50%, -50%, 0);
     will-change: transform, opacity;
   }
@@ -1390,16 +1406,20 @@
   .balance-pill {
     display: flex;
     align-items: center;
-    gap: 5px;
+    justify-content: flex-end;
+    gap: 4px;
     background: var(--bg-surface-alt);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-    padding: 6px 10px;
+    padding: 6px 8px;
     border-radius: 9px;
     cursor: pointer;
     touch-action: manipulation;
     transition: transform 0.08s;
+    flex: 1 1 auto;
     min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
   }
 
   .balance-pill:active {
@@ -1407,24 +1427,30 @@
   }
 
   .balance-label {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--text-muted);
     font-weight: 700;
     flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .balance-value {
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 900;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
 
   .balance-arrow {
-    font-size: 10.5px;
+    font-size: 10px;
     color: #38bdf8;
     font-weight: 800;
     flex-shrink: 0;
+    white-space: nowrap;
   }
 
   /* 筹码横向滑动轨道：预留充足上下空间杜绝顶部遮挡裁切 + 左右亮光渐隐提示可滑动 */
@@ -4010,11 +4036,47 @@
     return String(num);
   }
 
+  function formatCompactChipText(val) {
+    const num = Math.floor(Number(val) || 0);
+    const abs = Math.abs(num);
+    const sign = num < 0 ? '-' : '';
+    if (abs >= 100000000) {
+      const yi = abs / 100000000;
+      const str = yi % 1 === 0 ? yi.toFixed(0) : yi.toFixed(1).replace(/\.0$/, '');
+      return `${sign}${str}亿`;
+    }
+    if (abs >= 10000000 && abs % 10000000 === 0) {
+      return `${sign}${abs / 10000000}千万`;
+    }
+    if (abs >= 10000) {
+      const wan = abs / 10000;
+      const str = wan % 1 === 0 ? wan.toFixed(0) : wan.toFixed(1).replace(/\.0$/, '');
+      return `${sign}${str}万`;
+    }
+    return String(num);
+  }
+
+  function fitSingleLineText(el, basePx, minPx) {
+    if (!el) return;
+    el.style.fontSize = `${basePx}px`;
+    if (el.scrollWidth <= el.clientWidth + 0.5) return;
+    let cur = basePx;
+    while (cur > minPx && el.scrollWidth > el.clientWidth + 0.5) {
+      cur = Number((cur - 0.5).toFixed(1));
+      el.style.fontSize = `${cur}px`;
+    }
+  }
+
   function formatChipAmount(val) {
-    return formatWanAmount(val);
+    return formatCompactChipText(val);
   }
 
   function updatePoolAndZoneSummary() {
+    const is2x2 = !!document.querySelector('#dynamicBoardZone .bet-grid-2x2');
+    const is3col = !!document.querySelector('#dynamicBoardZone .bet-grid-3col');
+    const baseSize = is2x2 ? 8.5 : (is3col ? 8.5 : 9.5);
+    const minSize = 6.5;
+
     const cells = document.querySelectorAll('#dynamicBoardZone .bet-cell');
     cells.forEach(cell => {
       const key = cell.dataset.bet;
@@ -4023,7 +4085,8 @@
       const zoneTotal = botSum + playerSum;
       const totalEl = cell.querySelector('.bet-zone-total');
       if (totalEl) {
-        totalEl.textContent = `已投注 ${formatWanAmount(zoneTotal)} 元`;
+        totalEl.textContent = `已投${formatWanAmount(zoneTotal)}元`;
+        fitSingleLineText(totalEl, baseSize, minSize);
       }
     });
   }
@@ -4053,7 +4116,9 @@
   }
 
   function updateUI(lastAddedKey = null) {
-    document.getElementById('balanceDisplay').textContent = formatWanAmount(state.balance);
+    const balEl = document.getElementById('balanceDisplay');
+    balEl.textContent = formatWanAmount(state.balance);
+    fitSingleLineText(balEl, 13.5, 9.5);
     syncChipsWithBalance();
 
     const cfg = GAME_CONFIGS[state.game];
@@ -4101,7 +4166,9 @@
             chipEl.style.setProperty('--fx', b.fx || '0px');
             chipEl.style.setProperty('--fy', b.fy || '48px');
             chipEl.style.setProperty('--rot', b.rot || '0deg');
-            chipEl.textContent = formatChipAmount(b.val);
+            const chipTxt = formatChipAmount(b.val);
+            chipEl.textContent = chipTxt;
+            chipEl.style.fontSize = chipTxt.length >= 4 ? '5.5px' : '6.5px';
             botLayer.appendChild(chipEl);
             if (b.animate) {
               b.animate = false;
@@ -5264,7 +5331,9 @@
   function executeSingleBet(cell, chip, isAuto = false, suppressToast = false) {
     const key = cell.dataset.bet;
     state.balance -= chip;
-    document.getElementById('balanceDisplay').textContent = formatWanAmount(state.balance);
+    const balEl = document.getElementById('balanceDisplay');
+    balEl.textContent = formatWanAmount(state.balance);
+    fitSingleLineText(balEl, 13.5, 9.5);
     syncChipsWithBalance();
     SFX.chip();
 
