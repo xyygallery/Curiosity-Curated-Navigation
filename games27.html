@@ -2028,11 +2028,11 @@
   .mini-toast {
     position: absolute;
     top: 50%;
-    left: 16px;
-    right: 16px;
+    left: 10px;
+    right: 10px;
     margin: 0 auto;
     width: fit-content;
-    max-width: calc(100% - 32px);
+    max-width: calc(100% - 20px);
     text-align: center;
     transform: translate3d(0, calc(-50% - 6px), 0) scale(0.95);
     background: #dc2626;
@@ -2040,17 +2040,17 @@
     box-shadow: 0 8px 22px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     color: #ffffff;
     padding: 8px 14px;
-    border-radius: 16px;
-    font-size: 12px;
-    line-height: 1.35;
+    border-radius: 999px;
+    font-size: 11.5px;
+    line-height: 1.25;
     font-weight: 900;
     z-index: 85;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.12s ease-out, transform 0.12s ease-out;
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
+    transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .mini-toast::after {
@@ -3253,7 +3253,8 @@
     el.className = 'mini-toast' + extraCls;
     void el.offsetWidth;
     el.classList.add('show');
-    el._t = setTimeout(() => el.classList.remove('show'), variant === 'warning' ? 3200 : 2200);
+    const holdMs = variant === 'warning' ? 4800 : ((variant === true || variant === 'success') ? 2600 : 2500);
+    el._t = setTimeout(() => el.classList.remove('show'), holdMs);
   }
 
   /* 通用牌组与工具 */
@@ -4972,9 +4973,9 @@
       if (insuredKey) {
         const insuredName = BET_LABELS[insuredKey] || insuredKey;
         if (insuredWon) {
-          showMiniToast(`🛡️ 包赔计划触发：【${insuredName}】已中奖，正常派奖！`, 'warning');
+          showMiniToast(`🛡️ 包赔·${insuredName}已中奖，照常派彩`, 'warning');
         } else if (insuredRefund > 0) {
-          showMiniToast(`🛡️ 包赔计划生效：【${insuredName}】未中奖，已全额赔付退回 ${formatWanAmount(insuredRefund)} 元！`, 'warning');
+          showMiniToast(`🛡️ 包赔·${insuredName}未中，全额退回 ${formatWanAmount(insuredRefund)}元`, 'warning');
         }
       }
 
