@@ -4915,26 +4915,25 @@
     });
 
     const totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
+    const currentManualBets = { ...(state.manualBets || {}) };
+    const manualBetKeys = Object.keys(currentManualBets).filter(k => (currentManualBets[k] || 0) > 0 && (currentBets[k] || 0) > 0);
     let roundedPayout = Math.round(payout);
 
-    // 全天候随机启用包赔计划：随机抽取一个已投注项进行包赔
+    // 全天候随机启用包赔计划：仅在存在手动投注时，从手动投注项中随机抽取进行包赔（自动投注除外）
     let insuredKey = null;
     let insuredRefund = 0;
     let insuredWon = false;
-    if (hasPlacedBet && Math.random() < 0.45) {
-      const betKeys = Object.keys(currentBets).filter(k => (currentBets[k] || 0) > 0);
-      if (betKeys.length > 0) {
-        insuredKey = betKeys[Math.floor(Math.random() * betKeys.length)];
-        const insuredBetAmt = currentBets[insuredKey];
-        const isTieRefund = (currentGame === 'bacc' && winKeys.includes('TIE') && (insuredKey === 'BANKER' || insuredKey === 'PLAYER')) ||
-                            (currentGame === 'lh' && winKeys.includes('LH_TIE') && (insuredKey === 'DRAGON' || insuredKey === 'TIGER')) ||
-                            (currentGame === 'lhc' && state.lastLhc[6] === 49 && insuredKey === 'LHC_BIG');
-        if (winKeys.includes(insuredKey)) {
-          insuredWon = true;
-        } else if (!isTieRefund) {
-          insuredRefund = insuredBetAmt;
-          roundedPayout += insuredRefund;
-        }
+    if (manualBetKeys.length > 0 && Math.random() < 0.45) {
+      insuredKey = manualBetKeys[Math.floor(Math.random() * manualBetKeys.length)];
+      const insuredBetAmt = Math.min(currentBets[insuredKey], currentManualBets[insuredKey]);
+      const isTieRefund = (currentGame === 'bacc' && winKeys.includes('TIE') && (insuredKey === 'BANKER' || insuredKey === 'PLAYER')) ||
+                          (currentGame === 'lh' && winKeys.includes('LH_TIE') && (insuredKey === 'DRAGON' || insuredKey === 'TIGER')) ||
+                          (currentGame === 'lhc' && state.lastLhc[6] === 49 && insuredKey === 'LHC_BIG');
+      if (winKeys.includes(insuredKey)) {
+        insuredWon = true;
+      } else if (!isTieRefund) {
+        insuredRefund = insuredBetAmt;
+        roundedPayout += insuredRefund;
       }
     }
 
@@ -5035,6 +5034,7 @@
     document.querySelectorAll('.bet-cell.winner').forEach(el => el.classList.remove('winner'));
     state.bets = {};
     state.betChips = {};
+    state.manualBets = {};
     state.autoBetDoneThisRound = false;
     state.phase = 'BETTING';
     state.timer = 7;
@@ -5271,6 +5271,10 @@
       state.bets[key] = (state.bets[key] || 0) + chip;
       if (!state.betChips[key]) state.betChips[key] = [];
       state.betChips[key].push(chip);
+      if (!isAuto) {
+        if (!state.manualBets) state.manualBets = {};
+        state.manualBets[key] = (state.manualBets[key] || 0) + chip;
+      }
       saveState();
       updateUI(key);
     });
@@ -5569,6 +5573,7 @@
 
     state.bets = {};
     state.betChips = {};
+    state.manualBets = {};
     state.autoBetDoneThisRound = false;
     state.game = target;
 
