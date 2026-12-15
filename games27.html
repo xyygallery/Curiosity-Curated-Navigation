@@ -2365,7 +2365,7 @@
  <div class="chips-scroll" id="chipsContainer">
  <div class="chip-item c-1" data-val="1">1</div>
  <div class="chip-item c-5" data-val="5">5</div>
- <div class="chip-item c-10 selected" data-val="10">10</div>
+ <div class="chip-item c-10" data-val="10">10</div>
  <div class="chip-item c-20" data-val="20">20</div>
  <div class="chip-item c-25" data-val="25">25</div>
  <div class="chip-item c-50" data-val="50">50</div>
@@ -2692,7 +2692,7 @@
     game: 'k3',
     drawerCategory: 'ALL',
     ledgerTab: 'ALL',
-    selectedChip: 10,
+    selectedChip: null,
     autoBet: false,
     autoBetDoneThisRound: false,
     phase: 'BETTING',
@@ -4101,17 +4101,17 @@
       el.classList.toggle('insufficient', !canAfford);
     });
 
-    if (bal < state.selectedChip) {
+    if (state.selectedChip !== null && bal < state.selectedChip) {
       const affordable = chipEls
         .map(el => Number(el.dataset.val))
         .filter(v => bal >= v)
         .sort((a, b) => b - a);
-      state.selectedChip = affordable.length > 0 ? affordable[0] : 1;
+      state.selectedChip = affordable.length > 0 ? affordable[0] : null;
     }
 
     chipEls.forEach(el => {
       const val = Number(el.dataset.val);
-      el.classList.toggle('selected', val === state.selectedChip && bal >= val);
+      el.classList.toggle('selected', state.selectedChip !== null && val === state.selectedChip && bal >= val);
     });
   }
 
@@ -4222,10 +4222,13 @@
       const shouldShakeOnce = isLastTwoSec && isTickChange;
       const shakeCls = shouldShakeOnce ? ' sec-tick-shake' : '';
       const autoHint = state.autoBet ? ' · 自动投注运行中' : '';
+      const chipLabel = state.selectedChip !== null
+        ? `已选 <span class="prompt-num">${formatWanAmount(state.selectedChip)}</span> 筹码`
+        : `<span class="prompt-num">未选筹码</span>（请先点击下方筹码）`;
       banner.innerHTML = `
  <div class="speech-bubble-banner${isLastTwoSec ? ' urgent-shake' : ''}${shakeCls}">
  <span class="bet-tag-pill">可下注</span>
- <span class="prompt-text">已选 <span class="prompt-num">${formatWanAmount(state.selectedChip)}</span> 筹码 · 倒计时 <span class="prompt-num">${state.timer} s </span>${autoHint}</span>
+ <span class="prompt-text">${chipLabel} · 倒计时 <span class="prompt-num">${state.timer} s </span>${autoHint}</span>
  </div>`;
       if (shouldShakeOnce) {
         const el = banner.querySelector('.speech-bubble-banner');
@@ -5405,6 +5408,11 @@
       setAutoBetState(false, '检测到手动投注，已自动关闭自动投注', false);
     }
 
+    if (state.selectedChip === null) {
+      showMiniToast('请先选择筹码后再点击投注区下注');
+      SFX.lose();
+      return false;
+    }
     const chip = state.selectedChip;
     if (state.balance < chip) {
       showMiniToast('余额不足，请先点击左下角充值');
