@@ -913,13 +913,14 @@
 
   .speech-bubble-banner {
     position: relative;
-    width: 100%;
+    width: fit-content;
+    max-width: 100%;
     min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 9px 12px;
+    padding: 9px 14px;
     border-radius: 14px;
     background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
     border: 1.5px solid #c4b5fd;
@@ -1028,8 +1029,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    flex: 1 1 auto;
-    text-align: center;
+    flex: 0 1 auto;
+    text-align: left;
   }
 
   .prompt-num {
