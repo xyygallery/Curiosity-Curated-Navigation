@@ -4983,27 +4983,7 @@
     });
 
     const totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
-    const currentManualBets = { ...(state.manualBets || {}) };
-    const manualBetKeys = Object.keys(currentManualBets).filter(k => (currentManualBets[k] || 0) > 0 && (currentBets[k] || 0) > 0);
-    let roundedPayout = Math.round(payout);
-
-    // 全天候随机启用包赔计划：仅在存在手动投注时，从手动投注项中随机抽取进行包赔（自动投注除外）
-    let insuredKey = null;
-    let insuredRefund = 0;
-    let insuredWon = false;
-    if (manualBetKeys.length > 0 && Math.random() < 0.45) {
-      insuredKey = manualBetKeys[Math.floor(Math.random() * manualBetKeys.length)];
-      const insuredBetAmt = Math.min(currentBets[insuredKey], currentManualBets[insuredKey]);
-      const isTieRefund = (currentGame === 'bacc' && winKeys.includes('TIE') && (insuredKey === 'BANKER' || insuredKey === 'PLAYER')) ||
-                          (currentGame === 'lh' && winKeys.includes('LH_TIE') && (insuredKey === 'DRAGON' || insuredKey === 'TIGER')) ||
-                          (currentGame === 'lhc' && state.lastLhc[6] === 49 && insuredKey === 'LHC_BIG');
-      if (winKeys.includes(insuredKey)) {
-        insuredWon = true;
-      } else if (!isTieRefund) {
-        insuredRefund = insuredBetAmt;
-        roundedPayout += insuredRefund;
-      }
-    }
+    const roundedPayout = Math.round(payout);
 
     if (roundedPayout > 0) {
       state.balance += roundedPayout;
@@ -5011,7 +4991,7 @@
 
     if (hasPlacedBet) {
       const betDetail = Object.entries(currentBets)
-        .map(([k, v]) => `${BET_LABELS[k] || k}(${formatWanAmount(v)})${k === insuredKey ? '[包赔]' : ''}`)
+        .map(([k, v]) => `${BET_LABELS[k] || k}(${formatWanAmount(v)})`)
         .join('、');
       let status = 'LOSE';
       if (roundedPayout > totalBet) status = 'WIN';
@@ -5019,7 +4999,7 @@
 
       addLedgerRecord({
         type: 'BET',
-        title: `${cfg.name} · 第 ${currentRoundStr} 期${insuredKey ? ' · 包赔计划' : ''}`,
+        title: `${cfg.name} · 第 ${currentRoundStr} 期`,
         detail: `下注项：${betDetail}`,
         amount: totalBet,
         status,
@@ -5037,15 +5017,6 @@
     const overlay = document.getElementById('centerOverlay');
 
     if (hasPlacedBet) {
-      if (insuredKey) {
-        const insuredName = BET_LABELS[insuredKey] || insuredKey;
-        if (insuredWon) {
-          showMiniToast(`🛡️ 包赔·${insuredName}已中奖，照常派彩`, 'warning');
-        } else if (insuredRefund > 0) {
-          showMiniToast(`🛡️ 包赔·${insuredName}未中，全额退回 ${formatWanAmount(insuredRefund)}元`, 'warning');
-        }
-      }
-
       overlay.classList.add('active');
       if (roundedPayout > totalBet) {
         SFX.win();
@@ -5054,17 +5025,6 @@
  <div class="confetti-layer" id="winConfettiLayer"></div>
  <div class="result-circle-badge win">
  <div class="res-title">已中奖金</div>
- <div class="res-amount">+${formatWanAmount(roundedPayout)}</div>
- </div>
- </div>`;
-        spawnSideConfettiBurst('winConfettiLayer');
-      } else if (insuredRefund > 0) {
-        SFX.win();
-        overlay.innerHTML = `
- <div class="result-stage-wrap">
- <div class="confetti-layer" id="winConfettiLayer"></div>
- <div class="result-circle-badge win">
- <div class="res-title">包赔退回</div>
  <div class="res-amount">+${formatWanAmount(roundedPayout)}</div>
  </div>
  </div>`;
