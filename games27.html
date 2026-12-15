@@ -914,17 +914,18 @@
   .speech-bubble-banner {
     position: relative;
     width: 100%;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    padding: 10px 16px;
+    gap: 6px;
+    padding: 9px 12px;
     border-radius: 14px;
     background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
     border: 1.5px solid #c4b5fd;
     box-shadow: 0 0 16px rgba(139, 92, 246, 0.52), 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     color: #ffffff;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
     transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
   }
@@ -1019,19 +1020,24 @@
   }
 
   .prompt-text {
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 800;
     color: #ffffff;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.1px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1 1 auto;
+    text-align: center;
   }
 
   .prompt-num {
     color: #fde047;
-    font-size: 16px;
+    font-size: 13.5px;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
-    padding: 0 2px;
+    padding: 0 1px;
   }
 
   /* 桌面筹码投注区（适当缩窄，与开奖区宽度协调一致） */
@@ -1404,19 +1410,21 @@
   }
 
   .balance-pill {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 4px;
     background: var(--bg-surface-alt);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-    padding: 6px 8px;
+    padding: 6px 9px;
     border-radius: 9px;
     cursor: pointer;
     touch-action: manipulation;
     transition: transform 0.08s;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    width: fit-content;
+    max-width: 100%;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
@@ -1427,7 +1435,7 @@
   }
 
   .balance-label {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--text-muted);
     font-weight: 700;
     flex-shrink: 0;
@@ -1435,7 +1443,7 @@
   }
 
   .balance-value {
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 900;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
@@ -4117,8 +4125,10 @@
 
   function updateUI(lastAddedKey = null) {
     const balEl = document.getElementById('balanceDisplay');
-    balEl.textContent = formatWanAmount(state.balance);
-    fitSingleLineText(balEl, 13.5, 9.5);
+    const balText = formatWanAmount(state.balance);
+    balEl.textContent = balText;
+    const shortBoostSize = balText.length <= 3 ? 16 : (balText.length <= 5 ? 15 : 14);
+    fitSingleLineText(balEl, shortBoostSize, 10.5);
     syncChipsWithBalance();
 
     const cfg = GAME_CONFIGS[state.game];
@@ -4223,7 +4233,7 @@
       const shakeCls = shouldShakeOnce ? ' sec-tick-shake' : '';
       let statusPrefix = '';
       if (state.autoBet) {
-        statusPrefix = `<span class="prompt-num">自动投注运行中</span>（系统随机选筹码）`;
+        statusPrefix = `<span class="prompt-num">自动投注中</span>·随机选筹码`;
       } else if (state.selectedChip !== null) {
         statusPrefix = `已选 <span class="prompt-num">${formatWanAmount(state.selectedChip)}</span> 筹码`;
       } else {
@@ -5300,8 +5310,10 @@
     const key = cell.dataset.bet;
     state.balance -= chip;
     const balEl = document.getElementById('balanceDisplay');
-    balEl.textContent = formatWanAmount(state.balance);
-    fitSingleLineText(balEl, 13.5, 9.5);
+    const balText = formatWanAmount(state.balance);
+    balEl.textContent = balText;
+    const shortBoostSize = balText.length <= 3 ? 16 : (balText.length <= 5 ? 15 : 14);
+    fitSingleLineText(balEl, shortBoostSize, 10.5);
     syncChipsWithBalance();
     SFX.chip();
 
