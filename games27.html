@@ -1350,18 +1350,18 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
   }
 
   .top-action-btn {
     height: 38px;
-    padding: 0 11px;
+    padding: 0 10px;
     border-radius: 10px;
     border: none;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 800;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.1px;
     color: #fff;
     display: flex;
     align-items: center;
@@ -1369,10 +1369,10 @@
     cursor: pointer;
     touch-action: manipulation;
     box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    transition: transform 0.12s, box-shadow 0.16s, background 0.16s;
+    transition: transform 0.12s, box-shadow 0.16s, background 0.16s, flex-basis 0.18s ease, padding 0.18s ease;
     white-space: nowrap;
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 0 0 auto;
+    min-width: 46px;
   }
 
   .top-action-btn:active {
@@ -1387,10 +1387,9 @@
     background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
   }
 
-  /* 自动投注按钮：更宽一点并加大字号与点击高度，开启时微微凸起并亮光 */
+  /* 自动投注按钮：开启时微微凸起并亮光 */
   .top-action-btn.auto-bet {
-    flex: 1.25 1 0;
-    padding: 0 12px;
+    padding: 0 10px;
     background: #334155;
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #f1f5f9;
@@ -1407,19 +1406,20 @@
   .balance-pill {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 5px;
     background: var(--bg-surface-alt);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
     height: 38px;
-    padding: 0 9px;
+    padding: 0 10px;
     border-radius: 10px;
     cursor: pointer;
     touch-action: manipulation;
-    transition: transform 0.08s;
-    flex: 0 1 112px;
-    min-width: 78px;
+    transition: transform 0.08s, flex-basis 0.18s ease, min-width 0.18s ease;
+    flex: 1 1 auto;
+    min-width: 66px;
+    max-width: 176px;
     overflow: hidden;
     white-space: nowrap;
   }
@@ -1428,25 +1428,17 @@
     transform: scale(0.98);
   }
 
-  .balance-label {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-weight: 700;
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-
   .balance-value {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     text-align: center;
-    font-size: 14px;
+    font-size: 16.5px;
     font-weight: 900;
     color: var(--accent);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: clip;
+    overflow: visible;
     min-width: 0;
+    line-height: 1.1;
   }
 
   .balance-arrow {
@@ -1455,6 +1447,49 @@
     font-weight: 800;
     flex-shrink: 0;
     white-space: nowrap;
+  }
+
+  /* 紧凑模式（余额数字较短时）：收紧余额框宽度，不留多余空白，并适度放宽充值/提现/自动投注按钮 */
+  .account-strip.compact-balance .balance-pill {
+    flex: 0 1 auto;
+    min-width: 58px;
+    max-width: 104px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+
+  .account-strip.compact-balance .top-action-btn.recharge,
+  .account-strip.compact-balance .top-action-btn.withdraw {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .account-strip.compact-balance .top-action-btn.auto-bet {
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  /* 超宽数字模式（如 10亿 / 9999.99万）：自动挤压侧边按钮内边距，确保余额完整单行不换行 */
+  .account-strip.wide-balance .header-actions-left {
+    gap: 4px;
+  }
+
+  .account-strip.wide-balance .top-action-btn {
+    padding: 0 7px;
+    font-size: 11.5px;
+    min-width: 38px;
+  }
+
+  .account-strip.wide-balance .balance-pill {
+    flex: 1 1 auto;
+    min-width: 84px;
+    max-width: 186px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .account-strip.wide-balance .balance-arrow {
+    font-size: 9.5px;
   }
 
   /* 筹码横向滑动轨道：预留充足上下空间杜绝顶部遮挡裁切 + 左右亮光渐隐提示可滑动 */
@@ -2359,8 +2394,7 @@
  <button class="top-action-btn auto-bet" id="autoBetBtn">自动投注</button>
  </div>
  <div class="balance-pill" id="openLedgerBtn" title="点击查看账户流水">
- <span class="balance-label">余额</span>
- <span class="balance-value" id="balanceDisplay">0</span>
+          <span class="balance-value" id="balanceDisplay">0</span>
  <span class="balance-arrow">流水 ▸</span>
  </div>
  </div>
@@ -4061,14 +4095,37 @@
 
   function applyAdaptiveBalanceText(balEl, balText) {
     if (!balEl) return;
-    balEl.textContent = balText;
+    const str = String(balText);
+    const strip = balEl.closest('.account-strip');
     const pill = balEl.closest('.balance-pill');
-    const availableW = pill ? Math.max(24, pill.clientWidth - 54) : 76;
-    const charLen = Math.max(1, String(balText).length);
-    const idealPx = Math.min(18, Math.max(10.5, (availableW / (charLen * 0.68))));
-    balEl.style.fontSize = `${idealPx.toFixed(1)}px`;
-    if (balEl.scrollWidth > balEl.clientWidth + 0.5) {
-      fitSingleLineText(balEl, idealPx, 9.5);
+
+    // 根据数字长度与字符宽度智能切换紧凑/宽数字模式，避免短数字留白过多、长数字挤换行或被裁切
+    const hasDecimal = str.includes('.');
+    const digitWeight = str.length + (hasDecimal ? -0.35 : 0);
+    const isCompact = digitWeight <= 2.5;
+    const isWide = digitWeight >= 5.2;
+
+    if (strip) {
+      strip.classList.toggle('compact-balance', isCompact);
+      strip.classList.toggle('wide-balance', isWide);
+    }
+
+    balEl.textContent = str;
+    balEl.style.whiteSpace = 'nowrap';
+
+    const basePx = isCompact ? 17.5 : (digitWeight <= 4 ? 16 : 14.5);
+    balEl.style.fontSize = `${basePx}px`;
+
+    // 测量并收缩字号直到完整贴合 pill 内部可用空间，绝不换行或被切字
+    const arrowEl = pill ? pill.querySelector('.balance-arrow') : null;
+    const arrowW = arrowEl ? arrowEl.offsetWidth + 8 : 34;
+    const pillInnerW = pill ? Math.max(36, pill.clientWidth - 18 - arrowW) : 90;
+
+    let curPx = basePx;
+    const minPx = 10.5;
+    while (curPx > minPx && balEl.scrollWidth > pillInnerW + 0.5) {
+      curPx = Number((curPx - 0.5).toFixed(1));
+      balEl.style.fontSize = `${curPx}px`;
     }
   }
 
