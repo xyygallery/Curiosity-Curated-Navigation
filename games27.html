@@ -4221,14 +4221,18 @@
       const isLastTwoSec = state.timer <= 2 && state.timer > 0;
       const shouldShakeOnce = isLastTwoSec && isTickChange;
       const shakeCls = shouldShakeOnce ? ' sec-tick-shake' : '';
-      const autoHint = state.autoBet ? ' · 自动投注运行中' : '';
-      const chipLabel = state.selectedChip !== null
-        ? `已选 <span class="prompt-num">${formatWanAmount(state.selectedChip)}</span> 筹码`
-        : `<span class="prompt-num">未选筹码</span>（请先点击下方筹码）`;
+      let statusPrefix = '';
+      if (state.autoBet) {
+        statusPrefix = `<span class="prompt-num">自动投注运行中</span>（系统随机选筹码）`;
+      } else if (state.selectedChip !== null) {
+        statusPrefix = `已选 <span class="prompt-num">${formatWanAmount(state.selectedChip)}</span> 筹码`;
+      } else {
+        statusPrefix = `<span class="prompt-num">未选筹码</span>（请先点击下方筹码）`;
+      }
       banner.innerHTML = `
  <div class="speech-bubble-banner${isLastTwoSec ? ' urgent-shake' : ''}${shakeCls}">
  <span class="bet-tag-pill">可下注</span>
- <span class="prompt-text">${chipLabel} · 倒计时 <span class="prompt-num">${state.timer} s </span>${autoHint}</span>
+ <span class="prompt-text">${statusPrefix} · 倒计时 <span class="prompt-num">${state.timer} s </span></span>
  </div>`;
       if (shouldShakeOnce) {
         const el = banner.querySelector('.speech-bubble-banner');
@@ -5286,6 +5290,7 @@
     }
     autoBetBtn.classList.toggle('active', enabled);
     renderPhaseBanner();
+    updateUI();
     if (toastMsg) {
       showMiniToast(toastMsg, isSuccess);
     }
@@ -5340,6 +5345,10 @@
     }
 
     state.autoBetDoneThisRound = true;
+    if (autoBetDelayTimer) {
+      clearTimeout(autoBetDelayTimer);
+      autoBetDelayTimer = null;
+    }
 
     chosenChips.forEach((chipVal, idx) => {
       const targetCell = cells[Math.floor(Math.random() * cells.length)];
