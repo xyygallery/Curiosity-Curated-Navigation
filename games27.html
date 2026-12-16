@@ -125,21 +125,21 @@
     transform: rotate(180deg);
   }
 
-  /* 玩法列表抽屉（统一展示，加宽加长防止换行与省略号） */
+  /* 玩法列表抽屉（统一展示，适中尺寸防止换行、溢出与遮挡） */
   .game-drawer {
     position: absolute;
-    top: 48px;
+    top: 46px;
     left: 0;
-    width: min(370px, calc(100vw - 22px));
-    max-height: 74dvh;
+    width: min(336px, calc(100vw - 24px));
+    max-height: 70dvh;
     background: #1e2838;
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    padding: 10px;
+    border-radius: 13px;
+    padding: 8px;
     display: none;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     z-index: 55;
   }
 
@@ -181,9 +181,9 @@
   .drawer-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
     overflow-y: auto;
-    max-height: 64dvh;
+    max-height: 62dvh;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -192,20 +192,20 @@
   }
 
   .drawer-option {
-    min-height: 44px;
-    padding: 9px 10px;
-    border-radius: 10px;
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.1px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     white-space: nowrap;
     touch-action: manipulation;
     transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
@@ -2985,7 +2985,11 @@
     pickerBtn.classList.remove('closed-mode');
 
     const gridEl = document.getElementById('drawerGrid');
-    gridEl.innerHTML = GAMES.map(g => {
+    const orderedGames = [
+      ...GAMES.filter(g => !!GAME_CONFIGS[g]?.highOdds),
+      ...GAMES.filter(g => !GAME_CONFIGS[g]?.highOdds)
+    ];
+    gridEl.innerHTML = orderedGames.map(g => {
       const cfg = GAME_CONFIGS[g];
       const active = g === state.game;
       const cls = `drawer-option${active ? ' active' : ''}`;
@@ -4298,9 +4302,27 @@
 
   function syncChipsWithBalance() {
     const bal = Math.floor(state.balance);
+    const container = document.getElementById('chipsContainer');
     const chipEls = Array.from(document.querySelectorAll('#chipsContainer .chip-item'));
+    const cfg = GAME_CONFIGS[state.game];
+    const isHighOddsGame = !!(cfg && cfg.highOdds);
 
-    chipEls.forEach(el => {
+    const sortedChipEls = [...chipEls].sort((a, b) => {
+      const va = Number(a.dataset.val);
+      const vb = Number(b.dataset.val);
+      if (isHighOddsGame) {
+        const aUsable = !isChipRestrictedByGame(va) && bal >= va ? 0 : 1;
+        const bUsable = !isChipRestrictedByGame(vb) && bal >= vb ? 0 : 1;
+        if (aUsable !== bUsable) return aUsable - bUsable;
+      }
+      return va - vb;
+    });
+
+    if (container && sortedChipEls.some((el, idx) => container.children[idx] !== el)) {
+      sortedChipEls.forEach(el => container.appendChild(el));
+    }
+
+    sortedChipEls.forEach(el => {
       const val = Number(el.dataset.val);
       const restricted = isChipRestrictedByGame(val);
       const canUse = !restricted && bal >= val;
@@ -4309,14 +4331,14 @@
     });
 
     if (state.selectedChip !== null && (isChipRestrictedByGame(state.selectedChip) || bal < state.selectedChip)) {
-      const usable = chipEls
+      const usable = sortedChipEls
         .map(el => Number(el.dataset.val))
         .filter(v => !isChipRestrictedByGame(v) && bal >= v)
         .sort((a, b) => b - a);
       state.selectedChip = usable.length > 0 ? usable[0] : null;
     }
 
-    chipEls.forEach(el => {
+    sortedChipEls.forEach(el => {
       const val = Number(el.dataset.val);
       const canUse = !isChipRestrictedByGame(val) && bal >= val;
       el.classList.toggle('selected', state.selectedChip !== null && val === state.selectedChip && canUse);
@@ -5844,6 +5866,8 @@
       state.timer = 7;
     }
 
+    const chipScrollEl = document.getElementById('chipsContainer');
+    if (chipScrollEl) chipScrollEl.scrollLeft = 0;
     resetBotChipsForRound();
     renderGamePickerStatus();
     updateRoadmapStrip();
