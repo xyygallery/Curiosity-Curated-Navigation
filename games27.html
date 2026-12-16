@@ -3524,7 +3524,7 @@
     }
   };
 
-  function showMiniToast(msg, variant = false) {
+  function showMiniToast(msg, variant = false, customHoldMs = null) {
     const el = document.getElementById('miniToast');
     clearTimeout(el._delayT);
     clearTimeout(el._t);
@@ -3536,7 +3536,8 @@
     el.className = 'mini-toast' + extraCls;
     void el.offsetWidth;
     el.classList.add('show');
-    const holdMs = variant === 'warning' ? 4800 : ((variant === true || variant === 'success') ? 2600 : 2500);
+    const defaultHoldMs = variant === 'warning' ? 4800 : ((variant === true || variant === 'success') ? 2600 : 2500);
+    const holdMs = typeof customHoldMs === 'number' ? customHoldMs : defaultHoldMs;
     el._t = setTimeout(() => el.classList.remove('show'), holdMs);
   }
 
@@ -5911,7 +5912,7 @@
       return false;
     }
     if (state.phase !== 'BETTING') {
-      showMiniToast('当前已停止下注，请等待下局');
+      showMiniToast('当前已停止下注，请等待下局', false, 1000);
       return false;
     }
 
