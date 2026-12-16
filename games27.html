@@ -1206,9 +1206,31 @@
     flex-shrink: 0;
   }
 
+  @keyframes neonRedPulse {
+    0%, 100% {
+      border-color: #ff4d6d;
+      box-shadow:
+        0 0 10px rgba(255, 36, 66, 0.9),
+        0 0 20px rgba(239, 68, 68, 0.65),
+        inset 0 0 14px rgba(255, 59, 92, 0.42),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.25);
+    }
+    50% {
+      border-color: #ff85a1;
+      box-shadow:
+        0 0 15px rgba(255, 36, 66, 1),
+        0 0 28px rgba(244, 63, 94, 0.85),
+        inset 0 0 18px rgba(255, 59, 92, 0.58),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
+    }
+  }
+
   .bet-cell.winner {
-    background: #248265;
-    outline: 2px solid #fde047;
+    background: linear-gradient(165deg, rgba(153, 27, 27, 0.52) 0%, #1d6b53 68%, rgba(127, 29, 29, 0.45) 100%);
+    border: 2px solid #ff4d6d;
+    outline: none;
+    animation: neonRedPulse 1.1s ease-in-out infinite;
+    z-index: 8;
   }
 
   .bet-name {
@@ -1780,22 +1802,29 @@
   }
 
   .result-circle-badge.win {
-    background: #dc2626;
+    background: radial-gradient(circle at 35% 28%, #ef4444 0%, #b91c1c 75%, #7f1d1d 100%);
     outline: 3px solid #fde047;
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.72), 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    padding: 10px 8px;
   }
 
   .result-circle-badge.win .res-title {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 900;
     color: #fde047;
+    white-space: nowrap;
   }
 
   .result-circle-badge.win .res-amount {
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 900;
     color: #ffffff;
-    margin-top: 3px;
+    margin-top: 4px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    max-width: 108px;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
   }
 
   .result-circle-badge.lose {
@@ -5500,10 +5529,11 @@
  <div class="result-stage-wrap">
  <div class="confetti-layer" id="winConfettiLayer"></div>
  <div class="result-circle-badge win">
- <div class="res-title">已中奖金</div>
- <div class="res-amount">+${formatWanAmount(roundedPayout)}</div>
+ <div class="res-title">已中奖</div>
+ <div class="res-amount" id="winCircleAmount">+${formatWanAmount(roundedPayout)}元</div>
  </div>
  </div>`;
+        fitWinCircleAmount(document.getElementById('winCircleAmount'));
         spawnSideConfettiBurst('winConfettiLayer');
       } else if (roundedPayout === totalBet && roundedPayout > 0) {
         SFX.win();
@@ -5512,9 +5542,10 @@
  <div class="confetti-layer" id="winConfettiLayer"></div>
  <div class="result-circle-badge win">
  <div class="res-title">和局退本</div>
- <div class="res-amount">+${formatWanAmount(roundedPayout)}</div>
+ <div class="res-amount" id="winCircleAmount">+${formatWanAmount(roundedPayout)}元</div>
  </div>
  </div>`;
+        fitWinCircleAmount(document.getElementById('winCircleAmount'));
         spawnSideConfettiBurst('winConfettiLayer');
       } else {
         SFX.lose();
@@ -5531,7 +5562,7 @@
       overlay.innerHTML = '';
     }
 
-    await sleep(1050);
+    await sleep(1850);
 
     overlay.classList.remove('active');
     overlay.innerHTML = '';
@@ -5552,6 +5583,25 @@
         if (state.autoBet) performAutoBetIfNeeded();
       }, 350);
     }
+  }
+
+  function fitWinCircleAmount(el) {
+    if (!el) return;
+    el.style.whiteSpace = 'nowrap';
+    let fz = 18;
+    el.style.fontSize = fz + 'px';
+    requestAnimationFrame(() => {
+      const maxW = 108;
+      while (fz > 9.5 && el.scrollWidth > maxW) {
+        fz = Number((fz - 0.5).toFixed(1));
+        el.style.fontSize = fz + 'px';
+      }
+      if (el.scrollWidth > maxW) {
+        el.style.letterSpacing = '-0.8px';
+      } else {
+        el.style.letterSpacing = '-0.4px';
+      }
+    });
   }
 
   function spawnSideConfettiBurst(containerId) {
