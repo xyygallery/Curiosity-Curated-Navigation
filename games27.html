@@ -1206,61 +1206,18 @@
     flex-shrink: 0;
   }
 
-  @property --win-marquee-angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
-  }
-
-  @keyframes festiveRedMarqueeSpin {
-    0% { --win-marquee-angle: 0deg; }
-    100% { --win-marquee-angle: 360deg; }
-  }
-
-  @keyframes festiveRedDashFlow {
-    0% { background-position: 0 0, 100% 0, 100% 100%, 0 100%; }
-    100% { background-position: 24px 0, 100% 24px, calc(100% - 24px) 100%, 0 calc(100% - 24px); }
-  }
-
   .bet-cell.winner {
-    background:
-      linear-gradient(165deg, rgba(185, 28, 28, 0.46) 0%, #1d6b53 68%, rgba(153, 27, 27, 0.4) 100%) padding-box,
-      conic-gradient(
-        from var(--win-marquee-angle, 0deg),
-        #dc2626 0deg,
-        #ef4444 45deg,
-        #ff1e1e 90deg,
-        #fca5a5 110deg,
-        #ff1e1e 130deg,
-        #b91c1c 200deg,
-        #ef4444 270deg,
-        #ff2a2a 315deg,
-        #dc2626 360deg
-      ) border-box;
-    border: 2px solid transparent;
-    outline: none;
+    background: linear-gradient(165deg, rgba(212, 175, 55, 0.26) 0%, #23745b 55%, rgba(212, 175, 55, 0.18) 100%);
+    border: 2.5px solid #D4AF37;
+    transform: translate3d(0, -2.5px, 0) scale3d(1.015, 1.015, 1);
     box-shadow:
-      0 4px 0 rgba(9, 34, 26, 0.85),
-      0 6px 12px rgba(0, 0, 0, 0.28),
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.16);
-    animation: festiveRedMarqueeSpin 1.2s linear infinite;
+      0 6px 0 #8f7219,
+      0 0 18px rgba(212, 175, 55, 0.72),
+      0 0 32px rgba(212, 175, 55, 0.36),
+      inset 0 2px 2px rgba(255, 243, 196, 0.68),
+      inset 0 -2px 5px rgba(143, 114, 25, 0.55),
+      inset 0 0 14px rgba(212, 175, 55, 0.32);
     z-index: 8;
-  }
-
-  .bet-cell.winner::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 12px;
-    padding: 1.5px;
-    background:
-      repeating-linear-gradient(90deg, #ff1a1a 0 8px, transparent 8px 14px) top / 28px 1.5px repeat-x,
-      repeating-linear-gradient(180deg, #ff1a1a 0 8px, transparent 8px 14px) right / 1.5px 28px repeat-y,
-      repeating-linear-gradient(270deg, #ff1a1a 0 8px, transparent 8px 14px) bottom / 28px 1.5px repeat-x,
-      repeating-linear-gradient(0deg, #ff1a1a 0 8px, transparent 8px 14px) left / 1.5px 28px repeat-y;
-    animation: festiveRedDashFlow 0.55s linear infinite;
-    pointer-events: none;
-    z-index: 25;
   }
 
   .bet-name {
