@@ -125,21 +125,21 @@
     transform: rotate(180deg);
   }
 
-  /* 玩法分类抽屉（全部/彩票/棋牌三分类） */
+  /* 玩法列表抽屉（统一展示，适中尺寸防止换行、溢出与遮挡） */
   .game-drawer {
     position: absolute;
-    top: 48px;
+    top: 46px;
     left: 0;
-    width: 256px;
+    width: min(336px, calc(100vw - 24px));
     max-height: 70dvh;
     background: #1e2838;
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
+    border-radius: 13px;
     padding: 8px;
     display: none;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     z-index: 55;
   }
 
@@ -181,9 +181,9 @@
   .drawer-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 7px;
+    gap: 6px;
     overflow-y: auto;
-    max-height: 52dvh;
+    max-height: 62dvh;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -193,19 +193,20 @@
 
   .drawer-option {
     min-height: 36px;
-    padding: 8px 10px;
-    border-radius: 9px;
+    padding: 6px 8px;
+    border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.1px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
+    white-space: nowrap;
     touch-action: manipulation;
     transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
   }
@@ -217,15 +218,48 @@
   .drawer-opt-left {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    min-width: 0;
-    overflow: hidden;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
   }
 
   .drawer-opt-title {
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+
+  .high-odds-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5px 5px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    border: 1px solid rgba(254, 202, 202, 0.7);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.1;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .drawer-option.active .high-odds-badge {
+    background: #991b1b;
+    border-color: #fef08a;
+    color: #fde047;
+  }
+
+  .picker-high-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: #dc2626;
+    color: #fef08a;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.1;
+    white-space: nowrap;
   }
 
   .drawer-option.active {
@@ -266,15 +300,20 @@
   }
 
   .road-dot {
-    width: 17px;
-    height: 17px;
-    border-radius: 50%;
-    font-size: 9px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 2.5px;
+    border-radius: 999px;
+    font-size: 8.5px;
+    line-height: 1;
+    letter-spacing: -0.3px;
     font-weight: 800;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
     color: #fff;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
@@ -1275,13 +1314,18 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 33px;
-    height: 33px;
+    width: 35px;
+    height: 35px;
+    padding: 0 2px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 9.5px;
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: -0.45px;
+    white-space: nowrap;
+    overflow: hidden;
     font-weight: 900;
     color: #ffffff;
     border: 2px dashed rgba(255, 255, 255, 0.88);
@@ -1304,13 +1348,18 @@
     position: fixed;
     left: 0;
     top: 0;
-    width: 34px;
-    height: 34px;
+    width: 35px;
+    height: 35px;
+    padding: 0 2px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 9.5px;
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: -0.45px;
+    white-space: nowrap;
+    overflow: hidden;
     font-weight: 900;
     color: #fff;
     border: 2px dashed rgba(255, 255, 255, 0.88);
@@ -1583,6 +1632,14 @@
     opacity: 0.32;
     cursor: not-allowed;
     transform: none;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .chip-item.restricted-chip {
+    filter: grayscale(100%);
+    opacity: 0.26;
+    cursor: not-allowed;
+    transform: none !important;
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
   }
 
@@ -2167,11 +2224,6 @@
  <span class="picker-caret">▼</span>
  </button>
  <div class="game-drawer" id="gameDrawer">
- <div class="drawer-tabs" id="drawerTabs">
- <button type="button" class="drawer-tab active" data-cat="ALL">全部</button>
- <button type="button" class="drawer-tab" data-cat="LOTTERY">彩票</button>
- <button type="button" class="drawer-tab" data-cat="CARD">棋牌</button>
- </div>
  <div class="drawer-grid" id="drawerGrid"></div>
  </div>
  </div>
@@ -2674,6 +2726,46 @@
         { key: 'GD_ZHUANG', name: '庄家胡牌', color: 'gold', odds: 1.95 },
         { key: 'GD_XIAN', name: '闲家胡牌', color: 'green', odds: 1.95 }
       ]
+    },
+    archery: {
+      name: '弓箭射靶', category: 'MINI', stage: 'mini', sub: '拉弓瞄准靶心环数竞猜',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'ARC_BULL', name: '高环 (9-10环)', color: 'red', odds: 1.95 },
+        { key: 'ARC_RING', name: '外环 (6-8环)', color: 'blue', odds: 1.95 }
+      ]
+    },
+    lucky_wheel: {
+      name: '幸运大转盘', category: 'MINI', stage: 'mini', sub: '指针停靠金青分区竞猜',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'LW_GOLD', name: '琥珀金区', color: 'gold', odds: 1.95 },
+        { key: 'LW_STAR', name: '翡翠青区', color: 'green', odds: 1.95 }
+      ]
+    },
+    revolver: {
+      name: '左轮弹巢', category: 'MINI', stage: 'mini', sub: '六孔弹巢实弹空仓竞猜',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'REV_HIT', name: '实弹仓 (1-3)', color: 'red', odds: 1.95 },
+        { key: 'REV_SAFE', name: '安全仓 (4-6)', color: 'blue', odds: 1.95 }
+      ]
+    },
+    dart_balloon: {
+      name: '飞镖气球', category: 'MINI', stage: 'mini', sub: '疾飞飞镖刺破红蓝气球',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'DB_RED', name: '命中红球', color: 'red', odds: 1.95 },
+        { key: 'DB_GREEN', name: '命中蓝球', color: 'blue', odds: 1.95 }
+      ]
+    },
+    treasure_coin: {
+      name: '抛币寻宝', category: 'MINI', stage: 'mini', sub: '金币翻转正反落盘竞猜',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'TC_HEAD', name: '龙头正面', color: 'gold', odds: 1.95 },
+        { key: 'TC_TAIL', name: '字纹反面', color: 'blue', odds: 1.95 }
+      ]
     }
   };
 
@@ -2709,6 +2801,73 @@
   }
 
   const GAMES = getDailyShuffledGames(Object.keys(GAME_CONFIGS));
+  const HIGH_ODDS_META_KEY = 'arcade_hall_high_odds_meta_v1';
+
+  function initHighOddsAndFixedMultipliers() {
+    const allKeys = Object.keys(GAME_CONFIGS);
+    const mandatoryHighOddsKeys = ['cqk3', 'holdem', 'lucky_wheel', 'revolver'];
+    const multiplierChoices = [10, 50, 100];
+    let meta = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(HIGH_ODDS_META_KEY) || 'null');
+      if (
+        saved &&
+        Array.isArray(saved.highOddsGames) &&
+        saved.highOddsGames.length >= 10 &&
+        saved.highOddsGames.every(k => allKeys.includes(k)) &&
+        mandatoryHighOddsKeys.every(k => saved.highOddsGames.includes(k)) &&
+        saved.fixedOddsMap &&
+        Object.keys(saved.fixedOddsMap).length >= 12 &&
+        Object.keys(saved.fixedOddsMap).every(k => allKeys.includes(k)) &&
+        mandatoryHighOddsKeys.every(k => Array.isArray(saved.fixedOddsMap[k]) && saved.fixedOddsMap[k].length > 0)
+      ) {
+        meta = saved;
+      }
+    } catch (e) {}
+
+    if (!meta) {
+      const shuffleArr = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const remainingKeys = shuffleArr(allKeys.filter(k => !mandatoryHighOddsKeys.includes(k)));
+      // 必含好运快三、德州扑克、幸运大转盘、左轮弹巢，再随机抽取 6 个共 10 个高倍率游戏
+      const highOddsGames = [...mandatoryHighOddsKeys, ...remainingKeys.slice(0, 6)];
+
+      // 在所有游戏中包含上述 4 个必选高倍率游戏再随机抽取 8 个共 12 个固定高倍率游戏，倍率设为 10、50、100
+      const fixedGameKeys = [...mandatoryHighOddsKeys, ...remainingKeys.slice(0, 8)];
+      const fixedOddsMap = {};
+      fixedGameKeys.forEach((gk, idx) => {
+        const zones = GAME_CONFIGS[gk].zones;
+        fixedOddsMap[gk] = zones.map((_, zIdx) => {
+          return multiplierChoices[(idx + zIdx) % multiplierChoices.length];
+        });
+      });
+
+      meta = { highOddsGames, fixedOddsMap };
+      try {
+        localStorage.setItem(HIGH_ODDS_META_KEY, JSON.stringify(meta));
+      } catch (e) {}
+    }
+
+    const highSet = new Set(meta.highOddsGames);
+    allKeys.forEach(gk => {
+      GAME_CONFIGS[gk].highOdds = highSet.has(gk);
+      if (meta.fixedOddsMap[gk]) {
+        const assigned = meta.fixedOddsMap[gk];
+        GAME_CONFIGS[gk].zones.forEach((z, idx) => {
+          z.odds = assigned[idx % assigned.length];
+        });
+      }
+    });
+  }
+
+  initHighOddsAndFixedMultipliers();
   const STAGE_IDS = ['k3', 'bacc', 'lhc', 'bull', 'lh', 'zjh', 'holdem', 'rb', 'wheel', 'yxx', 'mj', 'mini'];
 
   const BET_LABELS = {};
@@ -2845,36 +3004,46 @@
     pickerBtn.classList.remove('closed-mode');
 
     const gridEl = document.getElementById('drawerGrid');
-    const filteredGames = GAMES
-      .filter(g => {
-        if (state.drawerCategory === 'ALL') return true;
-        return GAME_CONFIGS[g].category === state.drawerCategory;
-      });
-
-    gridEl.innerHTML = filteredGames.map(g => {
+    const orderedGames = [
+      ...GAMES.filter(g => !!GAME_CONFIGS[g]?.highOdds),
+      ...GAMES.filter(g => !GAME_CONFIGS[g]?.highOdds)
+    ];
+    gridEl.innerHTML = orderedGames.map(g => {
       const cfg = GAME_CONFIGS[g];
       const active = g === state.game;
       const cls = `drawer-option${active ? ' active' : ''}`;
+      const badgeHtml = cfg.highOdds ? `<span class="high-odds-badge">高倍率</span>` : '';
       return `<div role="button" tabindex="0" class="${cls}" data-game="${g}">
  <span class="drawer-opt-left">
  <span class="drawer-opt-title">${cfg.name}</span>
+ ${badgeHtml}
  </span>
  </div>`;
     }).join('');
+  }
+
+  function renderRoadDotHtml(item) {
+    const rawTxt = String(item.txt || '').replace(/\s+/g, '');
+    const len = rawTxt.length;
+    const fz = len >= 3 ? '7px' : (len === 2 ? '8px' : '9px');
+    const minW = len >= 3 ? '22px' : '19px';
+    return `<span class="road-dot ${item.cls}" style="font-size:${fz};min-width:${minW};">${rawTxt}</span>`;
   }
 
   function updateRoadmapStrip() {
     const roadEl = document.getElementById('roadmapStrip');
     roadEl.classList.remove('disabled');
     const list = state.history[state.game].slice(-10);
-    roadEl.innerHTML = list.map(item => `<span class="road-dot ${item.cls}">${item.txt}</span>`).join('');
+    roadEl.innerHTML = list.map(renderRoadDotHtml).join('');
   }
 
   /* 全部随机投注虚拟筹码系统：等概率随机面额 + 随机数量 */
   const ALL_BOT_CHIP_DENOMS = [1, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000, 10000000, 20000000, 50000000, 100000000, 200000000, 500000000, 1000000000];
 
   function pickRandomBotChipDenom() {
-    return ALL_BOT_CHIP_DENOMS[Math.floor(Math.random() * ALL_BOT_CHIP_DENOMS.length)];
+    const pool = ALL_BOT_CHIP_DENOMS.filter(v => !isChipRestrictedByGame(v));
+    const list = pool.length ? pool : ALL_BOT_CHIP_DENOMS;
+    return list[Math.floor(Math.random() * list.length)];
   }
 
   let botChipSeq = 1;
@@ -2917,20 +3086,8 @@
     }
   }
 
-  function resetBotChipsForRound() {
+  function startBotChipStream() {
     stopBotChipStream();
-    state.botChips = {};
-    botTargetCountByCell = {};
-    const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
-    if (!cells.length) return;
-
-    cells.forEach(cell => {
-      const key = cell.dataset.bet;
-      state.botChips[key] = [];
-      // 每个投注区完全随机目标筹码数量（0 ~ 32 枚随机）
-      botTargetCountByCell[key] = Math.floor(Math.random() * 33);
-    });
-
     botStreamTimer = setInterval(() => {
       if (isDrawPaused() || state.phase !== 'BETTING') {
         if (state.phase !== 'BETTING') stopBotChipStream();
@@ -2956,6 +3113,28 @@
         updateUI();
       }
     }, 240);
+  }
+
+  function resetBotChipsForRound() {
+    stopBotChipStream();
+    state.botChips = {};
+    botTargetCountByCell = {};
+    const cells = Array.from(document.querySelectorAll('#dynamicBoardZone .bet-cell'));
+    if (!cells.length) return;
+
+    cells.forEach(cell => {
+      const key = cell.dataset.bet;
+      // 每局开局预置 2~5 枚基础随机虚拟筹码，避免切换或打开弹窗时出现 0 投注观感
+      const initialCount = 2 + Math.floor(Math.random() * 4);
+      state.botChips[key] = [];
+      for (let i = 0; i < initialCount; i++) {
+        state.botChips[key].push(makeBotChipEntry(pickRandomBotChipDenom(), pickRandomBotPos(), false));
+      }
+      // 每个投注区完全随机目标筹码数量（initialCount ~ 32 枚随机）
+      botTargetCountByCell[key] = initialCount + Math.floor(Math.random() * 28);
+    });
+
+    startBotChipStream();
   }
 
   function trickleBotChips() {
@@ -3747,7 +3926,7 @@
     renderMjTiles('mjRightCards', rightTiles, faceDown);
   }
 
-  /* 12. 真实物理小游戏 SVG 渲染与动态演练 */
+  /* 12. 真实物理小游戏 60fps 流畅动画与 SVG 渲染 */
   const miniState = {
     archery: { ring: 10, angleDeg: 8, offsetY: 0, arrowX: 162, bowPull: 0 },
     lucky_wheel: { angle: 24, segmentIdx: 0 },
@@ -3756,12 +3935,59 @@
     treasure_coin: { side: 'HEAD', spinAngle: 0, heightY: 0 }
   };
 
-  function renderArcherySvg(st) {
+  let miniAnimFrameId = null;
+  let miniPreviewFrameId = null;
+  let lastMiniRenderedGame = null;
+
+  function stopMiniAnimations() {
+    if (miniAnimFrameId) {
+      cancelAnimationFrame(miniAnimFrameId);
+      miniAnimFrameId = null;
+    }
+    if (miniPreviewFrameId) {
+      cancelAnimationFrame(miniPreviewFrameId);
+      miniPreviewFrameId = null;
+    }
+  }
+
+  function animateMiniTween({ duration = 500, easing = t => 1 - Math.pow(1 - t, 3), onUpdate }) {
+    if (miniAnimFrameId) {
+      cancelAnimationFrame(miniAnimFrameId);
+      miniAnimFrameId = null;
+    }
+    return new Promise(resolve => {
+      let elapsed = 0;
+      let lastTs = performance.now();
+      function step(now) {
+        if (isDrawPaused()) {
+          lastTs = now;
+          miniAnimFrameId = requestAnimationFrame(step);
+          return;
+        }
+        const dt = Math.min(64, now - lastTs);
+        lastTs = now;
+        elapsed += dt;
+        const rawT = Math.min(1, elapsed / duration);
+        const easedT = easing(rawT);
+        onUpdate(easedT, rawT);
+        if (rawT < 1) {
+          miniAnimFrameId = requestAnimationFrame(step);
+        } else {
+          miniAnimFrameId = null;
+          resolve();
+        }
+      }
+      miniAnimFrameId = requestAnimationFrame(step);
+    });
+  }
+
+  function buildArcherySvg(st) {
     const { bowPull, arrowX, offsetY } = st;
-    const stringMidX = 32 - bowPull;
+    const stringMidX = (32 - bowPull).toFixed(1);
+    const ax = Number(arrowX).toFixed(1);
+    const ay = (44 + Number(offsetY)).toFixed(1);
     return `
  <svg class="mini-arena-svg" viewBox="0 0 210 92">
- <!-- 靶架与同心圆靶盘 -->
  <line x1="168" y1="74" x2="156" y2="90" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
  <line x1="176" y1="74" x2="188" y2="90" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
  <circle cx="172" cy="44" r="33" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -3769,18 +3995,14 @@
  <circle cx="172" cy="44" r="19" fill="#2563eb"/>
  <circle cx="172" cy="44" r="12" fill="#dc2626"/>
  <circle cx="172" cy="44" r="5.5" fill="#facc15"/>
- <!-- 环数刻度标注 -->
  <text x="172" y="16" text-anchor="middle" fill="#64748b" font-size="6" font-weight="800">6</text>
  <text x="172" y="23" text-anchor="middle" fill="#e2e8f0" font-size="6" font-weight="800">7</text>
  <text x="172" y="30" text-anchor="middle" fill="#ffffff" font-size="6" font-weight="800">8</text>
  <text x="172" y="37" text-anchor="middle" fill="#fef08a" font-size="6" font-weight="800">9</text>
- <!-- 左侧木弓与弓弦 -->
- <path d="M 30 12 Q 54 44 30 76" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M 30 12 Q ${(54 - bowPull * 0.45).toFixed(1)} 44 30 76" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
  <polyline points="30,13 ${stringMidX},44 30,75" fill="none" stroke="#e2e8f0" stroke-width="1.3"/>
- <!-- 羽箭飞行轨迹虚线 -->
- <line x1="42" y1="44" x2="${arrowX}" y2="${44 + offsetY}" stroke="rgba(250,204,21,0.35)" stroke-dasharray="3,3" stroke-width="1.2"/>
- <!-- 真实羽箭 -->
- <g transform="translate(${arrowX}, ${44 + offsetY})">
+ <line x1="42" y1="44" x2="${ax}" y2="${ay}" stroke="rgba(250,204,21,0.35)" stroke-dasharray="3,3" stroke-width="1.2"/>
+ <g class="mini-arrow-grp" transform="translate(${ax}, ${ay})">
  <line x1="-26" y1="0" x2="6" y2="0" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
  <polygon points="10,0 4,-3 4,3" fill="#f8fafc"/>
  <polygon points="-26,0 -31,-3.5 -22,0" fill="#ef4444"/>
@@ -3790,7 +4012,7 @@
  `;
   }
 
-  function renderLuckyWheelSvg(st) {
+  function buildLuckyWheelSvg(st) {
     const segColors = ['#d97706', '#059669', '#d97706', '#059669', '#d97706', '#059669', '#d97706', '#059669'];
     const cx = 105, cy = 46, r = 36;
     let slices = '';
@@ -3808,24 +4030,23 @@
     }
     return `
  <svg class="mini-arena-svg" viewBox="0 0 210 92">
- <g transform="rotate(${st.angle} ${cx} ${cy})">
+ <g class="mini-wheel-rotor" transform="rotate(${Number(st.angle).toFixed(2)} ${cx} ${cy})">
  ${slices}
  <circle cx="${cx}" cy="${cy}" r="8" fill="#1e293b" stroke="#fde047" stroke-width="2"/>
  </g>
- <!-- 顶部固定指针 -->
  <polygon points="${cx},14 ${cx - 5},3 ${cx + 5},3" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
  </svg>
  `;
   }
 
-  function renderRevolverSvg(st) {
+  function buildRevolverSvg(st) {
     const cx = 105, cy = 47, r = 33;
     let holes = '';
     for (let i = 0; i < 6; i++) {
       const a = (i * 60 - 90) * Math.PI / 180;
       const hx = cx + 19 * Math.cos(a);
       const hy = cy + 19 * Math.sin(a);
-      const isBullet = i < 3; // 1~3 号为实弹仓，4~6 号为空弹仓
+      const isBullet = i < 3;
       holes += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="7.5" fill="${isBullet ? '#dc2626' : '#0f172a'}" stroke="#94a3b8" stroke-width="1.4"/>`;
       if (isBullet) {
         holes += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="3" fill="#fde047"/>`;
@@ -3834,45 +4055,43 @@
     }
     return `
  <svg class="mini-arena-svg" viewBox="0 0 210 92">
- <g transform="rotate(${st.angle} ${cx} ${cy})">
+ <g class="mini-revolver-rotor" transform="rotate(${Number(st.angle).toFixed(2)} ${cx} ${cy})">
  <circle cx="${cx}" cy="${cy}" r="${r}" fill="#334155" stroke="#cbd5e1" stroke-width="2.2"/>
  ${holes}
  <circle cx="${cx}" cy="${cy}" r="5.5" fill="#64748b" stroke="#e2e8f0" stroke-width="1.2"/>
  </g>
- <!-- 顶部击锤准星 -->
  <polygon points="${cx},13 ${cx - 5},4 ${cx + 5},4" fill="#facc15"/>
  ${st.fired ? `<circle cx="${cx}" cy="28" r="10" fill="rgba(250,204,21,0.55)"/>` : ''}
  </svg>
  `;
   }
 
-  function renderDartBalloonSvg(st) {
+  function buildDartBalloonSvg(st) {
     const redPopped = st.popped && st.targetColor === 'RED';
     const bluePopped = st.popped && st.targetColor === 'BLUE';
     const targetY = st.targetColor === 'RED' ? 28 : 62;
+    const dx = Number(st.dartX).toFixed(1);
+    const by = Number(st.bobY || 0).toFixed(2);
     return `
  <svg class="mini-arena-svg" viewBox="0 0 210 92">
- <!-- 红气球（上方） -->
  ${redPopped
  ? `<text x="164" y="33" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="900">💥 爆破!</text>`
- : `<g transform="translate(164, ${27 + st.bobY})">
+ : `<g transform="translate(164, ${(27 + Number(by)).toFixed(2)})">
               <ellipse cx="0" cy="0" rx="13" ry="15" fill="#ef4444" stroke="#fecaca" stroke-width="1.2"/>
               <path d="M 0 15 Q -3 21 2 25" fill="none" stroke="#94a3b8" stroke-width="1"/>
               <text x="0" y="3" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="900">红球</text>
             </g>`
  }
- <!-- 蓝气球（下方） -->
  ${bluePopped
  ? `<text x="164" y="67" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">💥 爆破!</text>`
- : `<g transform="translate(164, ${63 - st.bobY})">
+ : `<g transform="translate(164, ${(63 - Number(by)).toFixed(2)})">
               <ellipse cx="0" cy="0" rx="13" ry="15" fill="#2563eb" stroke="#bfdbfe" stroke-width="1.2"/>
               <path d="M 0 15 Q 3 21 -2 25" fill="none" stroke="#94a3b8" stroke-width="1"/>
               <text x="0" y="3" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="900">蓝球</text>
             </g>`
  }
- <!-- 飞镖发射器与疾飞飞镖 -->
- <line x1="26" y1="${targetY}" x2="${st.dartX}" y2="${targetY}" stroke="rgba(148,163,184,0.3)" stroke-dasharray="3,3" stroke-width="1.2"/>
- <g transform="translate(${st.dartX}, ${targetY})">
+ <line x1="26" y1="${targetY}" x2="${dx}" y2="${targetY}" stroke="rgba(148,163,184,0.3)" stroke-dasharray="3,3" stroke-width="1.2"/>
+ <g transform="translate(${dx}, ${targetY})">
  <polygon points="10,0 1,-3.5 1,3.5" fill="#e2e8f0"/>
  <rect x="-14" y="-2.2" width="15" height="4.4" rx="1.5" fill="#f59e0b"/>
  <polygon points="-14,0 -21,-5 -18,0 -21,5" fill="#38bdf8"/>
@@ -3881,16 +4100,14 @@
  `;
   }
 
-  function renderTreasureCoinSvg(st) {
+  function buildTreasureCoinSvg(st) {
     const isHead = st.side === 'HEAD';
-    const scaleX = Math.max(0.18, Math.abs(Math.cos(st.spinAngle * Math.PI / 180)));
-    const cy = 46 - st.heightY;
+    const scaleX = Math.max(0.14, Math.abs(Math.cos(st.spinAngle * Math.PI / 180)));
+    const cy = (46 - Number(st.heightY || 0)).toFixed(1);
     return `
  <svg class="mini-arena-svg" viewBox="0 0 210 92">
- <!-- 桌面投影 -->
  <ellipse cx="105" cy="80" rx="${(24 * scaleX + 6).toFixed(1)}" ry="4" fill="rgba(0,0,0,0.45)"/>
- <!-- 翻转金币 -->
- <g transform="translate(105, ${cy}) scale(${scaleX.toFixed(2)}, 1)">
+ <g transform="translate(105, ${cy}) scale(${scaleX.toFixed(3)}, 1)">
  <circle cx="0" cy="0" r="28" fill="${isHead ? '#eab308' : '#3b82f6'}" stroke="${isHead ? '#fef08a' : '#bfdbfe'}" stroke-width="2.5"/>
  <circle cx="0" cy="0" r="21" fill="none" stroke="rgba(255,255,255,0.45)" stroke-dasharray="3,2" stroke-width="1.2"/>
  <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">${isHead ? '龙·正' : '宝·反'}</text>
@@ -3908,87 +4125,167 @@
 
     if (gameKey === 'archery') {
       const st = miniState.archery;
-      arena.innerHTML = renderArcherySvg(st);
+      arena.innerHTML = buildArcherySvg(st);
       const isHigh = st.ring >= 9;
       mainEl.textContent = `${st.ring} 环`;
-      subEl.textContent = isHigh ? '命中高环内圈' : '命中外环区域';
+      subEl.textContent = st.bowPull > 0 ? '拉弓蓄力瞄准' : (isHigh ? '命中高环内圈' : '命中外环区域');
       degEl.textContent = `仰角 ${st.angleDeg}° · 环数 ${st.ring} 环`;
     } else if (gameKey === 'lucky_wheel') {
       const st = miniState.lucky_wheel;
-      arena.innerHTML = renderLuckyWheelSvg(st);
+      const normAngle = ((Math.round(st.angle) % 360) + 360) % 360;
+      const rotor = arena.querySelector('.mini-wheel-rotor');
+      if (rotor && lastMiniRenderedGame === 'lucky_wheel') {
+        rotor.setAttribute('transform', `rotate(${st.angle.toFixed(2)} 105 46)`);
+      } else {
+        arena.innerHTML = buildLuckyWheelSvg(st);
+      }
       const isGold = st.segmentIdx % 2 === 0;
       mainEl.textContent = isGold ? '琥珀金区' : '翡翠青区';
       subEl.textContent = `指针停于第 ${st.segmentIdx + 1} 格`;
-      degEl.textContent = `转盘角度 ${st.angle % 360}°`;
+      degEl.textContent = `转盘角度 ${normAngle}°`;
     } else if (gameKey === 'revolver') {
       const st = miniState.revolver;
-      arena.innerHTML = renderRevolverSvg(st);
+      const normAngle = ((Math.round(st.angle) % 360) + 360) % 360;
+      const rotor = arena.querySelector('.mini-revolver-rotor');
+      if (rotor && !st.fired && lastMiniRenderedGame === 'revolver') {
+        rotor.setAttribute('transform', `rotate(${st.angle.toFixed(2)} 105 47)`);
+      } else {
+        arena.innerHTML = buildRevolverSvg(st);
+      }
       const isBullet = st.chamber <= 3;
       mainEl.textContent = `${st.chamber} 号弹仓`;
       subEl.textContent = isBullet ? '命中实弹仓位' : '命中安全空仓';
       degEl.textContent = `弹巢转角 ${(st.chamber - 1) * 60}°`;
     } else if (gameKey === 'dart_balloon') {
       const st = miniState.dart_balloon;
-      arena.innerHTML = renderDartBalloonSvg(st);
+      arena.innerHTML = buildDartBalloonSvg(st);
       const isRed = st.targetColor === 'RED';
-      mainEl.textContent = isRed ? '红球命中' : '蓝球命中';
-      subEl.textContent = st.popped ? '气球已刺破' : '飞镖瞄准追踪';
+      mainEl.textContent = isRed ? '红球目标' : '蓝球目标';
+      subEl.textContent = st.popped ? '气球已刺破' : '飞镖疾速追踪';
       degEl.textContent = `瞄准偏角 ${isRed ? '+14°' : '-14°'}`;
     } else if (gameKey === 'treasure_coin') {
       const st = miniState.treasure_coin;
-      arena.innerHTML = renderTreasureCoinSvg(st);
+      arena.innerHTML = buildTreasureCoinSvg(st);
       const isHead = st.side === 'HEAD';
+      const normSpin = ((Math.round(st.spinAngle) % 360) + 360) % 360;
       mainEl.textContent = isHead ? '龙头正面' : '字纹反面';
-      subEl.textContent = st.heightY > 0 ? '金币空中翻转中' : '金币平稳落盘';
-      degEl.textContent = `翻转相位 ${st.spinAngle % 360}°`;
+      subEl.textContent = st.heightY > 1 ? '金币空中翻转中' : '金币平稳落盘';
+      degEl.textContent = `翻转相位 ${normSpin}°`;
     }
+    lastMiniRenderedGame = gameKey;
   }
 
   function tickMiniLoopAnimation() {
     const cfg = GAME_CONFIGS[state.game];
-    if (!cfg || cfg.stage !== 'mini') return;
+    if (!cfg || cfg.stage !== 'mini' || state.phase === 'DEALING') return;
+    if (miniAnimFrameId || miniPreviewFrameId) return;
 
-    if (state.game === 'archery') {
+    const activeGame = state.game;
+    const duration = 680;
+    const startTs = performance.now();
+
+    if (activeGame === 'archery') {
       const rings = [10, 9, 8, 7, 6];
       const r = rings[Math.floor(Math.random() * rings.length)];
       const offsetMap = { 10: 0, 9: -8, 8: 15, 7: -22, 6: 28 };
-      miniState.archery = {
-        ring: r,
-        angleDeg: 4 + (10 - r) * 3,
-        offsetY: offsetMap[r],
-        arrowX: 162,
-        bowPull: 0
-      };
-    } else if (state.game === 'lucky_wheel') {
+      const targetOffY = offsetMap[r];
+      const angleDeg = 4 + (10 - r) * 3;
+      function stepArchery(now) {
+        if (state.game !== 'archery' || state.phase === 'DEALING') {
+          miniPreviewFrameId = null;
+          return;
+        }
+        const t = Math.min(1, (now - startTs) / duration);
+        if (t < 0.35) {
+          const p = t / 0.35;
+          miniState.archery = { ring: r, angleDeg, offsetY: 0, arrowX: 44 - p * 10, bowPull: p * 11 };
+        } else {
+          const f = 1 - Math.pow(1 - (t - 0.35) / 0.65, 3);
+          miniState.archery = { ring: r, angleDeg, offsetY: targetOffY * f, arrowX: 34 + 128 * f, bowPull: 0 };
+        }
+        renderMiniArena('archery');
+        if (t < 1) miniPreviewFrameId = requestAnimationFrame(stepArchery);
+        else miniPreviewFrameId = null;
+      }
+      miniPreviewFrameId = requestAnimationFrame(stepArchery);
+    } else if (activeGame === 'lucky_wheel') {
+      const startAngle = miniState.lucky_wheel.angle;
       const seg = Math.floor(Math.random() * 8);
-      miniState.lucky_wheel = {
-        segmentIdx: seg,
-        angle: (360 - seg * 45 - 22) % 360
-      };
-    } else if (state.game === 'revolver') {
+      const endAngle = startAngle + 180 + seg * 45;
+      function stepWheel(now) {
+        if (state.game !== 'lucky_wheel' || state.phase === 'DEALING') {
+          miniPreviewFrameId = null;
+          return;
+        }
+        const t = Math.min(1, (now - startTs) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const curAngle = startAngle + (endAngle - startAngle) * ease;
+        const norm = ((360 - (curAngle % 360)) + 360) % 360;
+        miniState.lucky_wheel = { angle: curAngle, segmentIdx: Math.floor(norm / 45) % 8 };
+        renderMiniArena('lucky_wheel');
+        if (t < 1) miniPreviewFrameId = requestAnimationFrame(stepWheel);
+        else miniPreviewFrameId = null;
+      }
+      miniPreviewFrameId = requestAnimationFrame(stepWheel);
+    } else if (activeGame === 'revolver') {
+      const startAngle = miniState.revolver.angle;
       const ch = Math.floor(Math.random() * 6) + 1;
-      miniState.revolver = {
-        chamber: ch,
-        angle: (360 - (ch - 1) * 60) % 360,
-        fired: false
-      };
-    } else if (state.game === 'dart_balloon') {
+      const endAngle = startAngle + 180 + ch * 60;
+      function stepRev(now) {
+        if (state.game !== 'revolver' || state.phase === 'DEALING') {
+          miniPreviewFrameId = null;
+          return;
+        }
+        const t = Math.min(1, (now - startTs) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const curAngle = startAngle + (endAngle - startAngle) * ease;
+        miniState.revolver = { angle: curAngle, chamber: ch, fired: false };
+        renderMiniArena('revolver');
+        if (t < 1) miniPreviewFrameId = requestAnimationFrame(stepRev);
+        else miniPreviewFrameId = null;
+      }
+      miniPreviewFrameId = requestAnimationFrame(stepRev);
+    } else if (activeGame === 'dart_balloon') {
       const isRed = Math.random() < 0.5;
-      miniState.dart_balloon = {
-        dartX: 48,
-        targetColor: isRed ? 'RED' : 'BLUE',
-        popped: false,
-        bobY: (Math.random() > 0.5 ? 2 : -2)
-      };
-    } else if (state.game === 'treasure_coin') {
+      const targetColor = isRed ? 'RED' : 'BLUE';
+      function stepDart(now) {
+        if (state.game !== 'dart_balloon' || state.phase === 'DEALING') {
+          miniPreviewFrameId = null;
+          return;
+        }
+        const t = Math.min(1, (now - startTs) / duration);
+        const ease = 1 - Math.pow(1 - t, 2.5);
+        miniState.dart_balloon = {
+          dartX: 30 + 112 * ease,
+          targetColor,
+          popped: false,
+          bobY: Math.sin(t * Math.PI * 2) * 2.5
+        };
+        renderMiniArena('dart_balloon');
+        if (t < 1) miniPreviewFrameId = requestAnimationFrame(stepDart);
+        else miniPreviewFrameId = null;
+      }
+      miniPreviewFrameId = requestAnimationFrame(stepDart);
+    } else if (activeGame === 'treasure_coin') {
       const isHead = Math.random() < 0.5;
-      miniState.treasure_coin = {
-        side: isHead ? 'HEAD' : 'TAIL',
-        spinAngle: isHead ? 0 : 180,
-        heightY: 0
-      };
+      const endSpin = isHead ? 360 : 540;
+      function stepCoin(now) {
+        if (state.game !== 'treasure_coin' || state.phase === 'DEALING') {
+          miniPreviewFrameId = null;
+          return;
+        }
+        const t = Math.min(1, (now - startTs) / duration);
+        const spin = endSpin * t;
+        const heightY = Math.sin(t * Math.PI) * 18;
+        const normalized = ((spin % 360) + 360) % 360;
+        const side = (normalized > 90 && normalized < 270) ? 'TAIL' : 'HEAD';
+        miniState.treasure_coin = { side, spinAngle: spin, heightY };
+        renderMiniArena('treasure_coin');
+        if (t < 1) miniPreviewFrameId = requestAnimationFrame(stepCoin);
+        else miniPreviewFrameId = null;
+      }
+      miniPreviewFrameId = requestAnimationFrame(stepCoin);
     }
-    renderMiniArena(state.game);
   }
 
   /* 动态构建当前游戏的投注盘面（头部文字 + 底部筹码停泊区分离） */
@@ -4001,7 +4298,7 @@
           <div class="bet-cell" data-bet="${z.key}">
             <div class="bet-cell-header">
               <span class="bet-name ${z.color}">${z.name}</span>
-              <span class="bet-odds">1 赔 ${z.odds.toFixed(2)}</span>
+              <span class="bet-odds">1 赔 ${Number.isInteger(z.odds) ? z.odds : z.odds.toFixed(2)}</span>
               <span class="bet-zone-total" data-zone-total="${z.key}">已投注 0 元</span>
             </div>
             <div class="chip-dock-area"></div>
@@ -4133,6 +4430,14 @@
     return formatCompactChipText(val);
   }
 
+  function getPlacedChipFontSize(txt) {
+    const len = String(txt || '').length;
+    if (len >= 5) return '6.5px';
+    if (len === 4) return '7.2px';
+    if (len === 3) return '8.2px';
+    return '9.5px';
+  }
+
   function updatePoolAndZoneSummary() {
     const is2x2 = !!document.querySelector('#dynamicBoardZone .bet-grid-2x2');
     const is3col = !!document.querySelector('#dynamicBoardZone .bet-grid-3col');
@@ -4153,27 +4458,53 @@
     });
   }
 
+  function isChipRestrictedByGame(val, gameKey = state.game) {
+    const cfg = GAME_CONFIGS[gameKey];
+    return !!(cfg && cfg.highOdds && val <= 500);
+  }
+
   function syncChipsWithBalance() {
     const bal = Math.floor(state.balance);
+    const container = document.getElementById('chipsContainer');
     const chipEls = Array.from(document.querySelectorAll('#chipsContainer .chip-item'));
+    const cfg = GAME_CONFIGS[state.game];
+    const isHighOddsGame = !!(cfg && cfg.highOdds);
 
-    chipEls.forEach(el => {
-      const val = Number(el.dataset.val);
-      const canAfford = bal >= val;
-      el.classList.toggle('insufficient', !canAfford);
+    const sortedChipEls = [...chipEls].sort((a, b) => {
+      const va = Number(a.dataset.val);
+      const vb = Number(b.dataset.val);
+      if (isHighOddsGame) {
+        const aUsable = !isChipRestrictedByGame(va) && bal >= va ? 0 : 1;
+        const bUsable = !isChipRestrictedByGame(vb) && bal >= vb ? 0 : 1;
+        if (aUsable !== bUsable) return aUsable - bUsable;
+      }
+      return va - vb;
     });
 
-    if (state.selectedChip !== null && bal < state.selectedChip) {
-      const affordable = chipEls
-        .map(el => Number(el.dataset.val))
-        .filter(v => bal >= v)
-        .sort((a, b) => b - a);
-      state.selectedChip = affordable.length > 0 ? affordable[0] : null;
+    if (container && sortedChipEls.some((el, idx) => container.children[idx] !== el)) {
+      sortedChipEls.forEach(el => container.appendChild(el));
     }
 
-    chipEls.forEach(el => {
+    sortedChipEls.forEach(el => {
       const val = Number(el.dataset.val);
-      el.classList.toggle('selected', state.selectedChip !== null && val === state.selectedChip && bal >= val);
+      const restricted = isChipRestrictedByGame(val);
+      const canUse = !restricted && bal >= val;
+      el.classList.toggle('insufficient', !canUse);
+      el.classList.toggle('restricted-chip', restricted);
+    });
+
+    if (state.selectedChip !== null && (isChipRestrictedByGame(state.selectedChip) || bal < state.selectedChip)) {
+      const usable = sortedChipEls
+        .map(el => Number(el.dataset.val))
+        .filter(v => !isChipRestrictedByGame(v) && bal >= v)
+        .sort((a, b) => b - a);
+      state.selectedChip = usable.length > 0 ? usable[0] : null;
+    }
+
+    sortedChipEls.forEach(el => {
+      const val = Number(el.dataset.val);
+      const canUse = !isChipRestrictedByGame(val) && bal >= val;
+      el.classList.toggle('selected', state.selectedChip !== null && val === state.selectedChip && canUse);
     });
   }
 
@@ -4187,14 +4518,13 @@
     const rNum = String(state.rounds[state.game]).padStart(3, '0');
     document.getElementById('roundLabel').textContent = `第 ${rNum} 期 开奖区`;
     document.getElementById('stageSubDesc').textContent = cfg.sub;
-    document.getElementById('currentGameName').textContent = cfg.name;
+    document.getElementById('currentGameName').innerHTML = cfg.highOdds
+      ? `${cfg.name} <span class="picker-high-badge">高倍率</span>`
+      : cfg.name;
 
     updatePoolAndZoneSummary();
 
-    const roadEl = document.getElementById('roadmapStrip');
-    roadEl.classList.remove('disabled');
-    const list = state.history[state.game].slice(-10);
-    roadEl.innerHTML = list.map(item => `<span class="road-dot ${item.cls}">${item.txt}</span>`).join('');
+    updateRoadmapStrip();
 
     const cells = document.querySelectorAll('#dynamicBoardZone .bet-cell');
     cells.forEach(cell => {
@@ -4261,7 +4591,8 @@
           const colorCls = getChipColorClass(chipVal);
           const popCls = (isTop && lastAddedKey === key) ? 'pop' : '';
           const offsetY = (idx - (totalLayers - 1) / 2) * -3;
-          return `<div class="placed-chip ${colorCls} ${popCls}" style="transform: translate3d(-50%, calc(-50% + ${offsetY}px), 0); z-index:${idx + 1};">${displayNum}</div>`;
+          const chipFz = getPlacedChipFontSize(displayNum);
+          return `<div class="placed-chip ${colorCls} ${popCls}" style="font-size:${chipFz}; transform: translate3d(-50%, calc(-50% + ${offsetY}px), 0); z-index:${idx + 1};">${displayNum}</div>`;
         }).join('');
       } else {
         cell.classList.remove('has-bet');
@@ -4417,6 +4748,10 @@
 
     let winKeys = [];
     let payout = 0;
+    const getZoneOdds = (k, fallback = 1.95) => {
+      const zObj = cfg.zones.find(z => z.key === k);
+      return zObj ? zObj.odds : fallback;
+    };
 
     if (currentGame === 'k3' || currentGame === 'jsk3' || currentGame === 'cqk3') {
       renderDice(state.lastDice, true);
@@ -4464,7 +4799,7 @@
         }
       }
 
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'bacc') {
       const hand = simulateBaccarat();
@@ -4508,8 +4843,7 @@
         state.history.bacc.push({ cls: 'road-green', txt: '和' });
       }
 
-      const ODDS = { BANKER: 1.95, PLAYER: 2.0, TIE: 8.0 };
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * ODDS[k]; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
       if (winKeys.includes('TIE')) {
         if (currentBets['BANKER']) payout += currentBets['BANKER'];
         if (currentBets['PLAYER']) payout += currentBets['PLAYER'];
@@ -4541,8 +4875,7 @@
         txt: String(special).padStart(2, '0')
       });
 
-      const LHC_ODDS = { LHC_RED: 2.85, LHC_BLUE: 2.95, LHC_GREEN: 2.95, LHC_BIG: 1.95 };
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * LHC_ODDS[k]; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 2.85); });
       if (special === 49 && currentBets['LHC_BIG']) payout += currentBets['LHC_BIG'];
 
     } else if (currentGame === 'pk10') {
@@ -4565,7 +4898,7 @@
 
       winKeys.push(isBig ? 'PK_BIG' : 'PK_SMALL', isOdd ? 'PK_ODD' : 'PK_EVEN');
       state.history.pk10.push({ cls: isBig ? 'road-red' : 'road-blue', txt: String(champ).padStart(2, '0') });
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'ssc') {
       const digits = Array.from({ length: 5 }, () => Math.floor(Math.random() * 10));
@@ -4587,7 +4920,7 @@
 
       winKeys.push(isBig ? 'SSC_BIG' : 'SSC_SMALL', isOdd ? 'SSC_ODD' : 'SSC_EVEN');
       state.history.ssc.push({ cls: isBig ? 'road-red' : 'road-blue', txt: String(wan) });
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'kl8') {
       const nums = Array.from({ length: 5 }, () => Math.floor(Math.random() * 80) + 1);
@@ -4608,7 +4941,7 @@
 
       winKeys.push(isBig ? 'KL8_BIG' : 'KL8_SMALL');
       state.history.kl8.push({ cls: isBig ? 'road-red' : 'road-blue', txt: isBig ? '大' : '小' });
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'fc3d') {
       const nums = [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)];
@@ -4629,7 +4962,7 @@
 
       winKeys.push(isBig ? 'FC_BIG' : 'FC_SMALL');
       state.history.fc3d.push({ cls: isBig ? 'road-red' : 'road-blue', txt: String(sum) });
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'dlt') {
       const reds = Array.from({ length: 35 }, (_, i) => i + 1).sort(() => Math.random() - 0.5).slice(0, 5).sort((a, b) => a - b);
@@ -4650,7 +4983,7 @@
 
       winKeys.push(isOdd ? 'DLT_ODD' : 'DLT_EVEN');
       state.history.dlt.push({ cls: isOdd ? 'road-gold' : 'road-blue', txt: String(blue).padStart(2, '0') });
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'bull' || currentGame === 'sss') {
       const deck = createShuffledDeck();
@@ -4677,7 +5010,7 @@
 
         winKeys.push(eastWin ? 'SSS_EAST' : 'SSS_WEST');
         state.history.sss.push({ cls: eastWin ? 'road-red' : 'road-blue', txt: eastWin ? '东' : '西' });
-        winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+        winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
       } else {
         const seats = {
           BULL_TIAN: { name: '天门', cards: deck.slice(5, 10) },
@@ -4722,9 +5055,9 @@
 
         state.history.bull.push({
           cls: winCount >= 2 ? 'road-blue' : 'road-red',
-          txt: `${winCount} 胜`
+          txt: `${winCount}胜`
         });
-        winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+        winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
       }
 
     } else if (currentGame === 'lh') {
@@ -4753,8 +5086,7 @@
         state.history.lh.push({ cls: 'road-green', txt: '和' });
       }
 
-      const LH_ODDS = { DRAGON: 2.0, TIGER: 2.0, LH_TIE: 8.0 };
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * LH_ODDS[k]; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 2.0); });
       if (winKeys.includes('LH_TIE')) {
         if (currentBets['DRAGON']) payout += currentBets['DRAGON'] * 0.5;
         if (currentBets['TIGER']) payout += currentBets['TIGER'] * 0.5;
@@ -4782,7 +5114,7 @@
         winKeys.push('ZJH_PHOENIX');
         state.history.zjh.push({ cls: 'road-blue', txt: '凤' });
       }
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'holdem') {
       const deck = createShuffledDeck();
@@ -4806,7 +5138,7 @@
         winKeys.push('HD_BULL');
         state.history.holdem.push({ cls: 'road-red', txt: '公' });
       }
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'rb') {
       const deck = createShuffledDeck();
@@ -4834,8 +5166,7 @@
         winKeys.push('RB_LUCKY');
       }
 
-      const RB_ODDS = { RB_RED: 1.95, RB_BLACK: 1.95, RB_LUCKY: 3.20 };
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * RB_ODDS[k]; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'wheel') {
       renderWheelStage(state.lastWheel.num, true);
@@ -4855,7 +5186,7 @@
         winKeys.push('WH_BLACK');
         state.history.wheel.push({ cls: 'road-blue', txt: '黑' });
       }
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
 
     } else if (currentGame === 'yxx') {
       renderYxxStage(state.lastYxx, true);
@@ -4878,7 +5209,7 @@
       Object.entries(counts).forEach(([k, c]) => {
         if (c > 0) winKeys.push(k);
         if (c > 0 && currentBets[k]) {
-          payout += currentBets[k] * (1.2 + c);
+          payout += currentBets[k] * (getZoneOdds(k, 2.2) + (c - 1));
         }
       });
       const firstItem = YXX_ITEMS[indices[0]];
@@ -4888,45 +5219,67 @@
       });
 
     } else if (cfg.stage === 'mini') {
+      stopMiniAnimations();
       let chosenKey = cfg.zones[0].key;
       let roadCls = 'road-red';
       let roadTxt = '中';
 
       if (currentGame === 'archery') {
-        // 1. 拉弓蓄力 -> 2. 离弦飞行 -> 3. 命中具体环数并按环数计算结果
-        miniState.archery = { ring: 10, angleDeg: 6, offsetY: 0, arrowX: 34, bowPull: 12 };
-        renderMiniArena('archery');
-        SFX.deal();
-        await sleep(280);
-
         const possibleRings = [10, 9, 8, 7, 6];
         const finalRing = possibleRings[Math.floor(Math.random() * possibleRings.length)];
         const offsetMap = { 10: 0, 9: -8, 8: 15, 7: -22, 6: 28 };
         const angleDeg = 4 + (10 - finalRing) * 3;
+        const targetOffsetY = offsetMap[finalRing];
 
-        miniState.archery = { ring: finalRing, angleDeg, offsetY: offsetMap[finalRing] * 0.5, arrowX: 98, bowPull: 0 };
-        renderMiniArena('archery');
-        await sleep(240);
+        SFX.deal();
+        await animateMiniTween({
+          duration: 300,
+          easing: t => 1 - Math.pow(1 - t, 2),
+          onUpdate: (e) => {
+            miniState.archery = { ring: finalRing, angleDeg, offsetY: 0, arrowX: 46 - e * 14, bowPull: e * 13 };
+            renderMiniArena('archery');
+          }
+        });
 
-        miniState.archery = { ring: finalRing, angleDeg, offsetY: offsetMap[finalRing], arrowX: 162, bowPull: 0 };
-        renderMiniArena('archery');
+        await animateMiniTween({
+          duration: 420,
+          easing: t => 1 - Math.pow(1 - t, 3),
+          onUpdate: (e) => {
+            miniState.archery = {
+              ring: finalRing,
+              angleDeg,
+              offsetY: targetOffsetY * e,
+              arrowX: 32 + 130 * e,
+              bowPull: Math.max(0, 13 * (1 - e * 3))
+            };
+            renderMiniArena('archery');
+          }
+        });
         SFX.reveal();
 
         const isHighRing = finalRing >= 9;
         chosenKey = isHighRing ? 'ARC_BULL' : 'ARC_RING';
         roadCls = isHighRing ? 'road-red' : 'road-blue';
-        roadTxt = `${finalRing} 环`;
+        roadTxt = `${finalRing}环`;
 
       } else if (currentGame === 'lucky_wheel') {
         SFX.deal();
-        for (let step = 0; step < 4; step++) {
-          miniState.lucky_wheel.angle = (miniState.lucky_wheel.angle + 115) % 360;
-          renderMiniArena('lucky_wheel');
-          await sleep(160);
-        }
         const finalSeg = Math.floor(Math.random() * 8);
-        const finalAngle = (360 - finalSeg * 45 - 22) % 360;
-        miniState.lucky_wheel = { segmentIdx: finalSeg, angle: finalAngle };
+        const targetMod = (360 - finalSeg * 45 - 22 + 360) % 360;
+        const startAngle = miniState.lucky_wheel.angle % 360;
+        const deltaAngle = 1080 + ((targetMod - startAngle + 360) % 360);
+
+        await animateMiniTween({
+          duration: 850,
+          easing: t => 1 - Math.pow(1 - t, 4),
+          onUpdate: (e) => {
+            const curAngle = startAngle + deltaAngle * e;
+            const norm = ((360 - (curAngle % 360)) + 360) % 360;
+            miniState.lucky_wheel = { segmentIdx: Math.floor(norm / 45) % 8, angle: curAngle };
+            renderMiniArena('lucky_wheel');
+          }
+        });
+        miniState.lucky_wheel = { segmentIdx: finalSeg, angle: targetMod };
         renderMiniArena('lucky_wheel');
         SFX.reveal();
 
@@ -4937,38 +5290,49 @@
 
       } else if (currentGame === 'revolver') {
         SFX.deal();
-        for (let step = 0; step < 4; step++) {
-          miniState.revolver.angle = (miniState.revolver.angle + 90) % 360;
-          miniState.revolver.fired = false;
-          renderMiniArena('revolver');
-          await sleep(160);
-        }
         const finalChamber = Math.floor(Math.random() * 6) + 1;
-        miniState.revolver = {
-          chamber: finalChamber,
-          angle: (360 - (finalChamber - 1) * 60) % 360,
-          fired: true
-        };
+        const targetMod = (360 - (finalChamber - 1) * 60 + 360) % 360;
+        const startAngle = miniState.revolver.angle % 360;
+        const deltaAngle = 1080 + ((targetMod - startAngle + 360) % 360);
+
+        await animateMiniTween({
+          duration: 820,
+          easing: t => 1 - Math.pow(1 - t, 3.8),
+          onUpdate: (e) => {
+            const curAngle = startAngle + deltaAngle * e;
+            const norm = ((360 - (curAngle % 360)) + 360) % 360;
+            const curChamber = (Math.round(norm / 60) % 6) + 1;
+            miniState.revolver = { chamber: curChamber, angle: curAngle, fired: false };
+            renderMiniArena('revolver');
+          }
+        });
+        miniState.revolver = { chamber: finalChamber, angle: targetMod, fired: true };
         renderMiniArena('revolver');
         SFX.reveal();
 
         const isBullet = finalChamber <= 3;
         chosenKey = isBullet ? 'REV_HIT' : 'REV_SAFE';
         roadCls = isBullet ? 'road-red' : 'road-blue';
-        roadTxt = `${finalChamber} 仓`;
+        roadTxt = `${finalChamber}仓`;
 
       } else if (currentGame === 'dart_balloon') {
         const hitRed = Math.random() < 0.5;
         const targetColor = hitRed ? 'RED' : 'BLUE';
-        miniState.dart_balloon = { dartX: 34, targetColor, popped: false, bobY: 0 };
-        renderMiniArena('dart_balloon');
         SFX.deal();
-        await sleep(250);
 
-        miniState.dart_balloon = { dartX: 102, targetColor, popped: false, bobY: 0 };
-        renderMiniArena('dart_balloon');
-        await sleep(220);
-
+        await animateMiniTween({
+          duration: 620,
+          easing: t => 1 - Math.pow(1 - t, 2.6),
+          onUpdate: (e, rawT) => {
+            miniState.dart_balloon = {
+              dartX: 30 + 122 * e,
+              targetColor,
+              popped: rawT >= 0.94,
+              bobY: Math.sin(rawT * Math.PI * 3) * 2
+            };
+            renderMiniArena('dart_balloon');
+          }
+        });
         miniState.dart_balloon = { dartX: 152, targetColor, popped: true, bobY: 0 };
         renderMiniArena('dart_balloon');
         SFX.reveal();
@@ -4979,17 +5343,21 @@
 
       } else if (currentGame === 'treasure_coin') {
         SFX.deal();
-        const flips = [
-          { side: 'HEAD', spinAngle: 60, heightY: 16 },
-          { side: 'TAIL', spinAngle: 150, heightY: 22 },
-          { side: 'HEAD', spinAngle: 250, heightY: 12 }
-        ];
-        for (const f of flips) {
-          miniState.treasure_coin = f;
-          renderMiniArena('treasure_coin');
-          await sleep(190);
-        }
         const isHead = Math.random() < 0.5;
+        const totalSpin = isHead ? 1080 : 1260;
+
+        await animateMiniTween({
+          duration: 780,
+          easing: t => 1 - Math.pow(1 - t, 2.8),
+          onUpdate: (e, rawT) => {
+            const curSpin = totalSpin * e;
+            const norm = ((curSpin % 360) + 360) % 360;
+            const curSide = (norm > 90 && norm < 270) ? 'TAIL' : 'HEAD';
+            const heightY = Math.sin(rawT * Math.PI) * 24;
+            miniState.treasure_coin = { side: curSide, spinAngle: curSpin, heightY };
+            renderMiniArena('treasure_coin');
+          }
+        });
         miniState.treasure_coin = { side: isHead ? 'HEAD' : 'TAIL', spinAngle: 0, heightY: 0 };
         renderMiniArena('treasure_coin');
         SFX.reveal();
@@ -5043,7 +5411,7 @@
         winKeys.push(leftWin ? 'GD_ZHUANG' : 'GD_XIAN');
         state.history.gdmj.push({ cls: leftWin ? 'road-gold' : 'road-green', txt: leftWin ? '庄' : '闲' });
       }
-      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * 1.95; });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
     }
 
     winKeys.forEach(k => {
@@ -5186,7 +5554,7 @@
     } else {
       modalPauseReasons.delete(reason);
       if (!isDrawPaused() && state.phase === 'BETTING') {
-        resetBotChipsForRound();
+        startBotChipStream();
       }
     }
     renderPhaseBanner();
@@ -5257,7 +5625,9 @@
 
     const flyer = document.createElement('div');
     flyer.className = `flying-bet-chip ${getChipColorClass(chipVal)}`;
-    flyer.textContent = formatChipAmount(chipVal);
+    const flyerTxt = formatChipAmount(chipVal);
+    flyer.textContent = flyerTxt;
+    flyer.style.fontSize = getPlacedChipFontSize(flyerTxt);
     flyer.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(1.06)`;
     document.body.appendChild(flyer);
 
@@ -5313,7 +5683,7 @@
     const bal = Math.floor(Number(maxBalance) || 0);
     return Array.from(document.querySelectorAll('#chipsContainer .chip-item'))
       .map(el => Number(el.dataset.val))
-      .filter(v => Number.isFinite(v) && v > 0 && bal >= v)
+      .filter(v => Number.isFinite(v) && v > 0 && !isChipRestrictedByGame(v) && bal >= v)
       .sort((a, b) => a - b);
   }
 
@@ -5485,6 +5855,11 @@
       return false;
     }
     const chip = state.selectedChip;
+    if (isChipRestrictedByGame(chip)) {
+      showMiniToast('高倍率游戏限制500元及以下筹码禁止使用');
+      SFX.lose();
+      return false;
+    }
     if (state.balance < chip) {
       showMiniToast('余额不足，请先点击左下角充值');
       SFX.lose();
@@ -5580,6 +5955,11 @@
     chipEl.addEventListener('click', () => {
       if (chipMoved) return;
       const val = Number(chipEl.dataset.val);
+      if (isChipRestrictedByGame(val)) {
+        showMiniToast('高倍率游戏限制500元及以下筹码禁止使用');
+        SFX.lose();
+        return;
+      }
       if (Math.floor(state.balance) < val) {
         showMiniToast(`余额不足，无法使用 ${formatWanAmount(val)} 筹码`);
         SFX.lose();
@@ -5647,17 +6027,7 @@
     }
   });
 
-  document.getElementById('drawerTabs').addEventListener('click', (e) => {
-    const tab = e.target.closest('.drawer-tab');
-    if (!tab) return;
-    e.stopPropagation();
-    state.drawerCategory = tab.dataset.cat;
-    document.querySelectorAll('#drawerTabs .drawer-tab').forEach(t => {
-      t.classList.toggle('active', t.dataset.cat === state.drawerCategory);
-    });
-    renderGamePickerStatus();
-    SFX.selectChip();
-  });
+
 
   function stopAutoBetForAction(reasonText) {
     const wasAuto = state.autoBet;
@@ -5686,6 +6056,8 @@
     state.autoBetDoneThisRound = false;
     state.game = target;
 
+    stopMiniAnimations();
+    lastMiniRenderedGame = null;
     buildBoardForGame(target);
     syncStageVisualForGame(target);
 
@@ -5696,6 +6068,8 @@
       state.timer = 7;
     }
 
+    const chipScrollEl = document.getElementById('chipsContainer');
+    if (chipScrollEl) chipScrollEl.scrollLeft = 0;
     resetBotChipsForRound();
     renderGamePickerStatus();
     updateRoadmapStrip();
@@ -5705,18 +6079,18 @@
   }
 
   document.getElementById('drawerGrid').addEventListener('click', (e) => {
-    if (state.autoBet) {
-      setAutoBetState(false, '已停止自动投注', false);
-    }
-    setGameRunningLockedByPicker(true);
-
     const btn = e.target.closest('.drawer-option');
-    if (!btn) return;
+    if (!btn) {
+      if (state.autoBet) {
+        setAutoBetState(false, '已停止自动投注', false);
+      }
+      setGameRunningLockedByPicker(true);
+      return;
+    }
+    const targetGame = btn.dataset.game;
     pickerWrap.classList.remove('open');
-    gamePausedByPicker = false;
-    savedPhaseBeforePicker = null;
-    savedTimerBeforePicker = null;
-    switchToGame(btn.dataset.game);
+    setGameRunningLockedByPicker(false);
+    switchToGame(targetGame);
   });
 
   /* 充值弹窗逻辑 */
@@ -5883,13 +6257,18 @@
 
     const polylinePts = points.map(p => `${p.x},${p.y}`).join(' ');
 
-    const nodesSvg = points.map(p => `
+    const nodesSvg = points.map((p, idx) => {
+      const cleanLabel = String(p.label || '').replace(/\s+/g, '');
+      const labelFz = cleanLabel.length >= 3 ? '7.5' : (list.length > 10 ? '8.5' : '9.5');
+      const showPeriod = list.length <= 10 || idx % 2 === 0 || idx === list.length - 1;
+      return `
  <g>
- <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.color}"></circle>
- <text x="${p.x}" y="${Math.max(12, p.y - 8)}" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="800">${p.label}</text>
- <text x="${p.x}" y="${svgH - 6}" text-anchor="middle" fill="#94a3b8" font-size="8.5">#${p.period}</text>
+ <circle cx="${p.x}" cy="${p.y}" r="4.2" fill="${p.color}"></circle>
+ <text x="${p.x}" y="${Math.max(12, p.y - 8)}" text-anchor="middle" fill="#f1f5f9" font-size="${labelFz}" font-weight="800">${cleanLabel}</text>
+ ${showPeriod ? `<text x="${p.x}" y="${svgH - 6}" text-anchor="middle" fill="#94a3b8" font-size="8">#${p.period}</text>` : ''}
  </g>
- `).join('');
+ `;
+    }).join('');
 
     const counts = {};
     list.forEach(item => {
