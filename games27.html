@@ -150,7 +150,7 @@
 
   .drawer-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr;
     gap: 4px;
     background: #131a24;
     padding: 3px;
@@ -353,7 +353,7 @@
     border: 1px solid #cbd5e1;
     box-shadow: 0 3px 0 #94a3b8, 0 5px 10px rgba(0, 0, 0, 0.35), inset 0 1.5px 0 #ffffff;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr;
     grid-template-rows: repeat(3, 1fr);
     padding: 6px;
     gap: 2px;
@@ -1080,7 +1080,7 @@
 
   .bet-grid-3col {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr;
     grid-template-rows: 1fr;
     gap: 8px;
     flex: 1;
@@ -1797,7 +1797,7 @@
   /* 流水分类切换标签栏（全部流水 / 已中奖 / 未中奖） */
   .ledger-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr;
     gap: 6px;
     background: var(--bg-canvas);
     padding: 4px;
@@ -2155,6 +2155,45 @@
     opacity: 1;
     transform: translate3d(0, -50%, 0) scale(1);
   }
+
+  .high-mult-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+    box-shadow: 0 1px 3px rgba(220, 38, 38, 0.45);
+    flex-shrink: 0;
+  }
+
+  .drawer-option.active .high-mult-badge {
+    background: #991b1b;
+    color: #fef08a;
+  }
+
+  .stage-game-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .chip-item.high-mult-blocked {
+    opacity: 0.28;
+    filter: grayscale(100%);
+    cursor: not-allowed;
+    pointer-events: auto;
+    transform: none !important;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35) !important;
+    border-color: rgba(148, 163, 184, 0.45) !important;
+  }
+
 </style>
 </head>
 <body>
@@ -2168,12 +2207,9 @@
  </button>
  <div class="game-drawer" id="gameDrawer">
  <div class="drawer-tabs" id="drawerTabs">
- <button type="button" class="drawer-tab active" data-cat="ALL">全部</button>
- <button type="button" class="drawer-tab" data-cat="LOTTERY">彩票</button>
- <button type="button" class="drawer-tab" data-cat="CARD">棋牌</button>
- </div>
- <div class="drawer-grid" id="drawerGrid"></div>
- </div>
+            <button type="button" class="drawer-tab active" data-cat="ALL">全部</button>
+          </div>
+        </div>
  </div>
  <div class="roadmap-strip" id="roadmapStrip" title="点击查看历史开奖走势图"></div>
  </div>
@@ -2183,7 +2219,7 @@
  <!-- 开奖结果舞台 -->
  <section class="stage-area">
  <div class="stage-meta">
- <span class="stage-round-badge" id="roundLabel">第 001 期 开奖区</span>
+ <span class="stage-game-title-row"><span class="stage-round-badge" id="roundLabel">第 001 期 开奖区</span><span id="stageHighMultBadgeSlot"></span></span>
  <span class="stage-hint-sub" id="stageSubDesc">三颗骰子组合结果</span>
  </div>
 
@@ -2497,7 +2533,7 @@
 
 <script>
 (() => {
-  const STORAGE_KEY = 'arcade_hall_v24';
+  const STORAGE_KEY = 'arcade_hall_v28';
 
   function getRealtimeRechargeInfo() {
     const now = new Date();
@@ -2515,34 +2551,33 @@
 
   /* 20 个游戏配置：彩票 (10 个) + 棋牌 (10 个) */
   const GAME_CONFIGS = {
-    // ===== 彩票分类 (10 个) =====
     k3: {
-      name: '极速快三', category: 'LOTTERY', stage: 'k3', sub: '三颗骰子组合结果',
-      grid: 'bet-grid-2col',
+      name: '极速快三', category: 'ALL', stage: 'k3', sub: '三颗骰子组合结果',
+      grid: 'bet-grid-2col', highMult: true,
       zones: [
         { key: 'BIG', name: '大 (11-17)', color: 'red', odds: 1.95 },
         { key: 'SMALL', name: '小 (4-10)', color: 'blue', odds: 1.95 }
       ]
     },
     jsk3: {
-      name: '江苏快三', category: 'LOTTERY', stage: 'k3', sub: '和值单双极速开奖',
-      grid: 'bet-grid-2col',
+      name: '江苏快三', category: 'ALL', stage: 'k3', sub: '和值单双极速开奖',
+      grid: 'bet-grid-2col', highMult: false,
       zones: [
-        { key: 'JS_ODD', name: '和值单', color: 'red', odds: 1.95 },
-        { key: 'JS_EVEN', name: '和值双', color: 'blue', odds: 1.95 }
+        { key: 'JS_ODD', name: '和值单', color: 'red', odds: 100.00 },
+        { key: 'JS_EVEN', name: '和值双', color: 'blue', odds: 100.00 }
       ]
     },
     cqk3: {
-      name: '好运快三', category: 'LOTTERY', stage: 'k3', sub: '三骰大小通博盘',
-      grid: 'bet-grid-2col',
+      name: '好运快三', category: 'ALL', stage: 'k3', sub: '三骰大小通博盘',
+      grid: 'bet-grid-2col', highMult: true,
       zones: [
         { key: 'CQ_BIG', name: '总和大', color: 'gold', odds: 1.95 },
         { key: 'CQ_SMALL', name: '总和小', color: 'green', odds: 1.95 }
       ]
     },
     lhc: {
-      name: '极速六合彩', category: 'LOTTERY', stage: 'lhc', sub: '6 个正码 + 1 个特码开奖',
-      grid: 'bet-grid-3col',
+      name: '极速六合彩', category: 'ALL', stage: 'lhc', sub: '6 个正码 + 1 个特码开奖',
+      grid: 'bet-grid-3col', highMult: false,
       zones: [
         { key: 'LHC_RED', name: '特码红波', color: 'red', odds: 2.85 },
         { key: 'LHC_BLUE', name: '特码蓝波', color: 'blue', odds: 2.95 },
@@ -2550,67 +2585,65 @@
       ]
     },
     pk10: {
-      name: '极速赛车', category: 'LOTTERY', stage: 'lhc', sub: '冠军车号大小竞猜',
-      grid: 'bet-grid-2col',
+      name: '极速赛车', category: 'ALL', stage: 'lhc', sub: '冠军车号大小竞猜',
+      grid: 'bet-grid-2col', highMult: false,
       zones: [
         { key: 'PK_BIG', name: '冠军大 (6-10)', color: 'red', odds: 1.95 },
         { key: 'PK_SMALL', name: '冠军小 (1-5)', color: 'blue', odds: 1.95 }
       ]
     },
     ssc: {
-      name: '分分时时彩', category: 'LOTTERY', stage: 'lhc', sub: '万位开奖大小竞猜',
-      grid: 'bet-grid-2col',
+      name: '分分时时彩', category: 'ALL', stage: 'lhc', sub: '万位开奖大小竞猜',
+      grid: 'bet-grid-2col', highMult: true,
       zones: [
         { key: 'SSC_BIG', name: '万位大 (5-9)', color: 'red', odds: 1.95 },
         { key: 'SSC_SMALL', name: '万位小 (0-4)', color: 'blue', odds: 1.95 }
       ]
     },
     kl8: {
-      name: '快乐 8', category: 'LOTTERY', stage: 'lhc', sub: '五球总和大小盘',
-      grid: 'bet-grid-2col',
+      name: '快乐 8', category: 'ALL', stage: 'lhc', sub: '五球总和大小盘',
+      grid: 'bet-grid-2col', highMult: true,
       zones: [
-        { key: 'KL8_BIG', name: '总和大 (≥203)', color: 'red', odds: 1.95 },
-        { key: 'KL8_SMALL', name: '总和小 (≤202)', color: 'blue', odds: 1.95 }
+        { key: 'KL8_BIG', name: '总和大 (≥203)', color: 'red', odds: 100.00 },
+        { key: 'KL8_SMALL', name: '总和小 (≤202)', color: 'blue', odds: 100.00 }
       ]
     },
     fc3d: {
-      name: '福彩 3D', category: 'LOTTERY', stage: 'lhc', sub: '百十个三位数和值',
-      grid: 'bet-grid-2col',
+      name: '福彩 3D', category: 'ALL', stage: 'lhc', sub: '百十个三位数和值',
+      grid: 'bet-grid-2col', highMult: false,
       zones: [
         { key: 'FC_BIG', name: '和值大 (14-27)', color: 'red', odds: 1.95 },
         { key: 'FC_SMALL', name: '和值小 (0-13)', color: 'blue', odds: 1.95 }
       ]
     },
     dlt: {
-      name: '超级大乐透', category: 'LOTTERY', stage: 'lhc', sub: '后区蓝球单双大小',
-      grid: 'bet-grid-2col',
+      name: '超级大乐透', category: 'ALL', stage: 'lhc', sub: '后区蓝球单双大小',
+      grid: 'bet-grid-2col', highMult: true,
       zones: [
         { key: 'DLT_ODD', name: '蓝球单', color: 'gold', odds: 1.95 },
         { key: 'DLT_EVEN', name: '蓝球双', color: 'blue', odds: 1.95 }
       ]
     },
     wheel: {
-      name: '幸运轮盘', category: 'LOTTERY', stage: 'wheel', sub: '红黑数字轮盘结果',
-      grid: 'bet-grid-2col',
+      name: '幸运轮盘', category: 'ALL', stage: 'wheel', sub: '红黑数字轮盘结果',
+      grid: 'bet-grid-2col', highMult: false,
       zones: [
-        { key: 'WH_RED', name: '红盘', color: 'red', odds: 1.95 },
-        { key: 'WH_BLACK', name: '黑盘', color: 'blue', odds: 1.95 }
+        { key: 'WH_RED', name: '红盘', color: 'red', odds: 100.00 },
+        { key: 'WH_BLACK', name: '黑盘', color: 'blue', odds: 100.00 }
       ]
     },
-
-    // ===== 棋牌分类 (10 个) =====
     bacc: {
-      name: '经典庄闲', category: 'CARD', stage: 'bacc', sub: '闲家 vs 庄家点数比拼',
-      grid: 'bet-grid-3col',
+      name: '经典庄闲', category: 'ALL', stage: 'bacc', sub: '闲家 vs 庄家点数比拼',
+      grid: 'bet-grid-3col', highMult: false,
       zones: [
-        { key: 'BANKER', name: '庄', color: 'red', odds: 1.95 },
-        { key: 'TIE', name: '和', color: 'green', odds: 8.00 },
-        { key: 'PLAYER', name: '闲', color: 'blue', odds: 2.00 }
+        { key: 'BANKER', name: '庄', color: 'red', odds: 50.00 },
+        { key: 'TIE', name: '和', color: 'green', odds: 50.00 },
+        { key: 'PLAYER', name: '闲', color: 'blue', odds: 50.00 }
       ]
     },
     lh: {
-      name: '龙虎斗', category: 'CARD', stage: 'lh', sub: '龙牌 vs 虎牌单张大小',
-      grid: 'bet-grid-3col',
+      name: '龙虎斗', category: 'ALL', stage: 'lh', sub: '龙牌 vs 虎牌单张大小',
+      grid: 'bet-grid-3col', highMult: false,
       zones: [
         { key: 'DRAGON', name: '龙', color: 'red', odds: 2.00 },
         { key: 'LH_TIE', name: '和', color: 'green', odds: 8.00 },
@@ -2618,33 +2651,33 @@
       ]
     },
     zjh: {
-      name: '炸金花', category: 'CARD', stage: 'zjh', sub: '龙凤三张牌型对决',
-      grid: 'bet-grid-2col',
+      name: '炸金花', category: 'ALL', stage: 'zjh', sub: '龙凤三张牌型对决',
+      grid: 'bet-grid-2col', highMult: false,
       zones: [
         { key: 'ZJH_DRAGON', name: '龙方胜', color: 'red', odds: 1.95 },
         { key: 'ZJH_PHOENIX', name: '凤方胜', color: 'blue', odds: 1.95 }
       ]
     },
     holdem: {
-      name: '德州扑克', category: 'CARD', stage: 'holdem', sub: '牛仔 vs 公牛底牌比大小',
-      grid: 'bet-grid-2col',
+      name: '德州扑克', category: 'ALL', stage: 'holdem', sub: '牛仔 vs 公牛底牌比大小',
+      grid: 'bet-grid-2col', highMult: false,
       zones: [
-        { key: 'HD_COWBOY', name: '牛仔胜', color: 'blue', odds: 1.95 },
-        { key: 'HD_BULL', name: '公牛胜', color: 'red', odds: 1.95 }
+        { key: 'HD_COWBOY', name: '牛仔胜', color: 'blue', odds: 10.00 },
+        { key: 'HD_BULL', name: '公牛胜', color: 'red', odds: 10.00 }
       ]
     },
     rb: {
-      name: '红黑大战', category: 'CARD', stage: 'rb', sub: '红黑三张牌型比拼',
-      grid: 'bet-grid-3col',
+      name: '红黑大战', category: 'ALL', stage: 'rb', sub: '红黑三张牌型比拼',
+      grid: 'bet-grid-3col', highMult: true,
       zones: [
-        { key: 'RB_RED', name: '红方胜', color: 'red', odds: 1.95 },
-        { key: 'RB_LUCKY', name: '幸运一击', color: 'gold', odds: 3.20 },
-        { key: 'RB_BLACK', name: '黑方胜', color: 'blue', odds: 1.95 }
+        { key: 'RB_RED', name: '红方胜', color: 'red', odds: 10.00 },
+        { key: 'RB_LUCKY', name: '幸运一击', color: 'gold', odds: 10.00 },
+        { key: 'RB_BLACK', name: '黑方胜', color: 'blue', odds: 10.00 }
       ]
     },
     yxx: {
-      name: '鱼虾蟹', category: 'CARD', stage: 'yxx', sub: '三骰鱼虾蟹图案组合',
-      grid: 'bet-grid-3col',
+      name: '鱼虾蟹', category: 'ALL', stage: 'yxx', sub: '三骰鱼虾蟹图案组合',
+      grid: 'bet-grid-3col', highMult: true,
       zones: [
         { key: 'YXX_FISH', name: '🐟 鱼', color: 'red', odds: 2.20 },
         { key: 'YXX_PRAWN', name: '🦐 虾', color: 'gold', odds: 2.20 },
@@ -2652,27 +2685,67 @@
       ]
     },
     sss: {
-      name: '十三水', category: 'CARD', stage: 'bull', sub: '头中尾三墩综合对决',
-      grid: 'bet-grid-2col',
+      name: '十三水', category: 'ALL', stage: 'bull', sub: '头中尾三墩综合对决',
+      grid: 'bet-grid-2col', highMult: true,
       zones: [
-        { key: 'SSS_EAST', name: '东方胜', color: 'red', odds: 1.95 },
-        { key: 'SSS_WEST', name: '西方胜', color: 'blue', odds: 1.95 }
+        { key: 'SSS_EAST', name: '东方胜', color: 'red', odds: 50.00 },
+        { key: 'SSS_WEST', name: '西方胜', color: 'blue', odds: 50.00 }
       ]
     },
     scmj: {
-      name: '四川麻将', category: 'CARD', stage: 'mj', sub: '血战到底听牌抢胡',
-      grid: 'bet-grid-2col',
+      name: '四川麻将', category: 'ALL', stage: 'mj', sub: '血战到底听牌抢胡',
+      grid: 'bet-grid-2col', highMult: true,
       zones: [
         { key: 'SC_EAST', name: '东家先胡', color: 'red', odds: 1.95 },
         { key: 'SC_SOUTH', name: '南家先胡', color: 'blue', odds: 1.95 }
       ]
     },
     gdmj: {
-      name: '广东麻将', category: 'CARD', stage: 'mj', sub: '推倒胡自摸对决',
-      grid: 'bet-grid-2col',
+      name: '广东麻将', category: 'ALL', stage: 'mj', sub: '推倒胡自摸对决',
+      grid: 'bet-grid-2col', highMult: true,
       zones: [
         { key: 'GD_ZHUANG', name: '庄家胡牌', color: 'gold', odds: 1.95 },
         { key: 'GD_XIAN', name: '闲家胡牌', color: 'green', odds: 1.95 }
+      ]
+    },
+    archery: {
+      name: '弓箭射靶', category: 'ALL', stage: 'mini', sub: '拉弓瞄准同心圆环靶',
+      grid: 'bet-grid-2col', highMult: false,
+      zones: [
+        { key: 'ARC_BULL', name: '高环命中 (9-10环)', color: 'red', odds: 10.00 },
+        { key: 'ARC_RING', name: '外环命中 (6-8环)', color: 'blue', odds: 10.00 }
+      ]
+    },
+    lucky_wheel: {
+      name: '幸运转盘', category: 'ALL', stage: 'mini', sub: '八格转盘指针落点竞猜',
+      grid: 'bet-grid-2col', highMult: false,
+      zones: [
+        { key: 'LW_GOLD', name: '琥珀金区', color: 'gold', odds: 50.00 },
+        { key: 'LW_STAR', name: '翡翠青区', color: 'green', odds: 50.00 }
+      ]
+    },
+    revolver: {
+      name: '手枪轮盘', category: 'ALL', stage: 'mini', sub: '六弹巢转仓结果竞猜',
+      grid: 'bet-grid-2col', highMult: false,
+      zones: [
+        { key: 'REV_HIT', name: '实弹仓位 (1-3号)', color: 'red', odds: 50.00 },
+        { key: 'REV_SAFE', name: '安全空仓 (4-6号)', color: 'blue', odds: 50.00 }
+      ]
+    },
+    dart_balloon: {
+      name: '飞镖气球', category: 'ALL', stage: 'mini', sub: '飞镖刺破红蓝气球竞猜',
+      grid: 'bet-grid-2col', highMult: false,
+      zones: [
+        { key: 'DB_RED', name: '红球命中', color: 'red', odds: 100.00 },
+        { key: 'DB_GREEN', name: '蓝球命中', color: 'blue', odds: 100.00 }
+      ]
+    },
+    treasure_coin: {
+      name: '抛币寻宝', category: 'ALL', stage: 'mini', sub: '金币翻转正反面竞猜',
+      grid: 'bet-grid-2col', highMult: false,
+      zones: [
+        { key: 'TC_HEAD', name: '龙头正面', color: 'gold', odds: 10.00 },
+        { key: 'TC_TAIL', name: '字纹反面', color: 'blue', odds: 10.00 }
       ]
     }
   };
@@ -2855,11 +2928,13 @@
       const cfg = GAME_CONFIGS[g];
       const active = g === state.game;
       const cls = `drawer-option${active ? ' active' : ''}`;
+      const badgeHtml = cfg.highMult ? `<span class="high-mult-badge">高倍率</span>` : '';
       return `<div role="button" tabindex="0" class="${cls}" data-game="${g}">
- <span class="drawer-opt-left">
- <span class="drawer-opt-title">${cfg.name}</span>
- </span>
- </div>`;
+        <span class="drawer-opt-left">
+          <span class="drawer-opt-title">${cfg.name}</span>
+          ${badgeHtml}
+        </span>
+      </div>`;
     }).join('');
   }
 
@@ -4158,27 +4233,42 @@
     });
   }
 
+  function isHighMultGame(gameKey = state.game) {
+    return Boolean(GAME_CONFIGS[gameKey] && GAME_CONFIGS[gameKey].highMult);
+  }
+
+  function isChipAllowedInCurrentGame(val, gameKey = state.game) {
+    if (isHighMultGame(gameKey) && val <= 500) {
+      return false;
+    }
+    return true;
+  }
+
   function syncChipsWithBalance() {
     const bal = Math.floor(state.balance);
     const chipEls = Array.from(document.querySelectorAll('#chipsContainer .chip-item'));
+    const highMult = isHighMultGame(state.game);
 
     chipEls.forEach(el => {
       const val = Number(el.dataset.val);
+      const blockedByHighMult = highMult && val <= 500;
       const canAfford = bal >= val;
-      el.classList.toggle('insufficient', !canAfford);
+      el.classList.toggle('high-mult-blocked', blockedByHighMult);
+      el.classList.toggle('insufficient', !blockedByHighMult && !canAfford);
     });
 
-    if (state.selectedChip !== null && bal < state.selectedChip) {
+    if (state.selectedChip !== null && (bal < state.selectedChip || !isChipAllowedInCurrentGame(state.selectedChip, state.game))) {
       const affordable = chipEls
         .map(el => Number(el.dataset.val))
-        .filter(v => bal >= v)
+        .filter(v => bal >= v && isChipAllowedInCurrentGame(v, state.game))
         .sort((a, b) => b - a);
       state.selectedChip = affordable.length > 0 ? affordable[0] : null;
     }
 
     chipEls.forEach(el => {
       const val = Number(el.dataset.val);
-      el.classList.toggle('selected', state.selectedChip !== null && val === state.selectedChip && bal >= val);
+      const usable = bal >= val && isChipAllowedInCurrentGame(val, state.game);
+      el.classList.toggle('selected', state.selectedChip !== null && val === state.selectedChip && usable);
     });
   }
 
@@ -4193,6 +4283,10 @@
     document.getElementById('roundLabel').textContent = `第 ${rNum} 期 开奖区`;
     document.getElementById('stageSubDesc').textContent = cfg.sub;
     document.getElementById('currentGameName').textContent = cfg.name;
+    const stageBadgeSlot = document.getElementById('stageHighMultBadgeSlot');
+    if (stageBadgeSlot) {
+      stageBadgeSlot.innerHTML = cfg.highMult ? `<span class="high-mult-badge">高倍率</span>` : '';
+    }
 
     updatePoolAndZoneSummary();
 
@@ -5360,7 +5454,7 @@
     const bal = Math.floor(Number(maxBalance) || 0);
     return Array.from(document.querySelectorAll('#chipsContainer .chip-item'))
       .map(el => Number(el.dataset.val))
-      .filter(v => Number.isFinite(v) && v > 0 && bal >= v)
+      .filter(v => Number.isFinite(v) && v > 0 && bal >= v && isChipAllowedInCurrentGame(v, state.game))
       .sort((a, b) => a - b);
   }
 
@@ -5532,6 +5626,13 @@
       return false;
     }
     const chip = state.selectedChip;
+    if (!isChipAllowedInCurrentGame(chip, state.game)) {
+      state.selectedChip = null;
+      syncChipsWithBalance();
+      showMiniToast('高倍率游戏禁止使用 500 元及以下筹码');
+      SFX.lose();
+      return false;
+    }
     if (state.balance < chip) {
       showMiniToast('余额不足，请先点击左下角充值');
       SFX.lose();
@@ -5627,6 +5728,10 @@
     chipEl.addEventListener('click', () => {
       if (chipMoved) return;
       const val = Number(chipEl.dataset.val);
+      if (!isChipAllowedInCurrentGame(val, state.game)) {
+        SFX.lose();
+        return;
+      }
       if (Math.floor(state.balance) < val) {
         showMiniToast(`余额不足，无法使用 ${formatWanAmount(val)} 筹码`);
         SFX.lose();
@@ -5733,6 +5838,9 @@
     state.manualBets = {};
     state.autoBetDoneThisRound = false;
     state.game = target;
+    if (state.selectedChip !== null && !isChipAllowedInCurrentGame(state.selectedChip, target)) {
+      state.selectedChip = null;
+    }
 
     buildBoardForGame(target);
     syncStageVisualForGame(target);
