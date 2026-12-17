@@ -1295,8 +1295,8 @@
 
   .bot-chip {
     position: absolute;
-    width: 24px;
-    height: 24px;
+    width: 29px;
+    height: 29px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1342,8 +1342,8 @@
     top: 52%;
     left: 50%;
     transform: translate3d(-50%, -50%, 0);
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     pointer-events: none;
     z-index: 15;
   }
@@ -1352,8 +1352,8 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 35px;
-    height: 35px;
+    width: 41px;
+    height: 41px;
     padding: 0 2px;
     border-radius: 50%;
     display: flex;
@@ -1386,8 +1386,8 @@
     position: fixed;
     left: 0;
     top: 0;
-    width: 35px;
-    height: 35px;
+    width: 41px;
+    height: 41px;
     padding: 0 2px;
     border-radius: 50%;
     display: flex;
@@ -1788,7 +1788,22 @@
     }
   }
 
-  .result-circle-badge.win {
+  .result-circle-badge.win.is-won {
+    width: 146px;
+    height: 146px;
+    background: radial-gradient(circle at 35% 28%, #f87171 0%, #dc2626 55%, #7f1d1d 100%);
+    border: 2px solid rgba(254, 240, 138, 0.9);
+    outline: 3.5px solid rgba(253, 224, 71, 0.92);
+    box-shadow:
+      0 0 18px rgba(253, 224, 71, 0.62),
+      0 0 38px rgba(239, 68, 68, 0.78),
+      0 14px 34px rgba(0, 0, 0, 0.62),
+      inset 0 0 16px rgba(254, 249, 195, 0.42),
+      inset 0 2px 3px rgba(255, 255, 255, 0.55);
+    padding: 12px 10px;
+  }
+
+  .result-circle-badge.win:not(.is-won) {
     background: radial-gradient(circle at 35% 28%, #ef4444 0%, #b91c1c 75%, #7f1d1d 100%);
     outline: 3px solid #fde047;
     box-shadow: 0 0 24px rgba(239, 68, 68, 0.72), 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.35);
@@ -1802,6 +1817,12 @@
     white-space: nowrap;
   }
 
+  .result-circle-badge.win.is-won .res-title {
+    font-size: 16.5px;
+    letter-spacing: 0.6px;
+    text-shadow: 0 0 10px rgba(253, 224, 71, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+
   .result-circle-badge.win .res-amount {
     font-size: 18px;
     font-weight: 900;
@@ -1812,6 +1833,13 @@
     max-width: 108px;
     line-height: 1.15;
     letter-spacing: -0.4px;
+  }
+
+  .result-circle-badge.win.is-won .res-amount {
+    font-size: 22px;
+    margin-top: 5px;
+    max-width: 128px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.5);
   }
 
   .result-circle-badge.lose {
@@ -3524,7 +3552,7 @@
     }
   };
 
-  function showMiniToast(msg, variant = false, customHoldMs = null) {
+  function showMiniToast(msg, variant = false, customHoldMs = 1000) {
     const el = document.getElementById('miniToast');
     clearTimeout(el._delayT);
     clearTimeout(el._t);
@@ -3536,8 +3564,7 @@
     el.className = 'mini-toast' + extraCls;
     void el.offsetWidth;
     el.classList.add('show');
-    const defaultHoldMs = variant === 'warning' ? 4800 : ((variant === true || variant === 'success') ? 2600 : 2500);
-    const holdMs = typeof customHoldMs === 'number' ? customHoldMs : defaultHoldMs;
+    const holdMs = 1000;
     el._t = setTimeout(() => el.classList.remove('show'), holdMs);
   }
 
@@ -4488,10 +4515,10 @@
 
   function getPlacedChipFontSize(txt) {
     const len = String(txt || '').length;
-    if (len >= 5) return '6.5px';
-    if (len === 4) return '7.2px';
-    if (len === 3) return '8.2px';
-    return '9.5px';
+    if (len >= 5) return '7.5px';
+    if (len === 4) return '8.2px';
+    if (len === 3) return '9.5px';
+    return '10.8px';
   }
 
   function updatePoolAndZoneSummary() {
@@ -4616,7 +4643,7 @@
             chipEl.style.setProperty('--rot', b.rot || '0deg');
             const chipTxt = formatChipAmount(b.val);
             chipEl.textContent = chipTxt;
-            chipEl.style.fontSize = chipTxt.length >= 4 ? '5.5px' : '6.5px';
+            chipEl.style.fontSize = chipTxt.length >= 4 ? '6.5px' : '7.5px';
             botLayer.appendChild(chipEl);
             if (b.animate) {
               b.animate = false;
@@ -5516,7 +5543,7 @@
         overlay.innerHTML = `
  <div class="result-stage-wrap">
  <div class="confetti-layer" id="winConfettiLayer"></div>
- <div class="result-circle-badge win">
+ <div class="result-circle-badge win is-won">
  <div class="res-title">已中奖</div>
  <div class="res-amount" id="winCircleAmount">+${formatWanAmount(roundedPayout)}元</div>
  </div>
@@ -5575,12 +5602,13 @@
 
   function fitWinCircleAmount(el) {
     if (!el) return;
+    const isWonBadge = !!el.closest('.result-circle-badge.is-won');
     el.style.whiteSpace = 'nowrap';
-    let fz = 18;
+    let fz = isWonBadge ? 22 : 18;
     el.style.fontSize = fz + 'px';
     requestAnimationFrame(() => {
-      const maxW = 108;
-      while (fz > 9.5 && el.scrollWidth > maxW) {
+      const maxW = isWonBadge ? 128 : 108;
+      while (fz > 10 && el.scrollWidth > maxW) {
         fz = Number((fz - 0.5).toFixed(1));
         el.style.fontSize = fz + 'px';
       }
@@ -5685,10 +5713,10 @@
     const srcRect = sourceChip.getBoundingClientRect();
     const dstRect = dockArea.getBoundingClientRect();
 
-    const startX = srcRect.left + srcRect.width / 2 - 16;
-    const startY = srcRect.top + srcRect.height / 2 - 16;
-    const endX = dstRect.left + dstRect.width / 2 - 16;
-    const endY = dstRect.top + dstRect.height / 2 - 16;
+    const startX = srcRect.left + srcRect.width / 2 - 20.5;
+    const startY = srcRect.top + srcRect.height / 2 - 20.5;
+    const endX = dstRect.left + dstRect.width / 2 - 20.5;
+    const endY = dstRect.top + dstRect.height / 2 - 20.5;
 
     const flyer = document.createElement('div');
     flyer.className = `flying-bet-chip ${getChipColorClass(chipVal)}`;
@@ -5921,13 +5949,13 @@
     }
 
     if (state.selectedChip === null) {
-      showMiniToast('请先选择筹码后再点击投注区下注');
+      showMiniToast('还未选择筹码哦');
       SFX.lose();
       return false;
     }
     const chip = state.selectedChip;
     if (isChipRestrictedByGame(chip)) {
-      showMiniToast('抱歉，暂不支持选择此筹码');
+      showMiniToast('高赔率局中限制选择此筹码');
       SFX.lose();
       return false;
     }
@@ -6029,7 +6057,7 @@
       if (chipMoved) return;
       const val = Number(chipEl.dataset.val);
       if (isChipRestrictedByGame(val)) {
-        showMiniToast('抱歉，暂不支持选择此筹码');
+        showMiniToast('高赔率局中限制选择此筹码');
         SFX.lose();
         return;
       }
