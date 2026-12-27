@@ -231,10 +231,32 @@
     flex-shrink: 0;
   }
 
+  .normal-odds-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5px 5px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    border: 1px solid rgba(191, 219, 254, 0.75);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.1;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
   .drawer-option.active .high-odds-badge {
     background: #991b1b;
     border-color: #fef08a;
     color: #fde047;
+  }
+
+  .drawer-option.active .normal-odds-badge {
+    background: #1e3a8a;
+    border-color: #bfdbfe;
+    color: #e0f2fe;
   }
 
   .picker-high-badge {
@@ -244,6 +266,19 @@
     border-radius: 5px;
     background: #dc2626;
     color: #fef08a;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .picker-normal-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: #2563eb;
+    color: #eff6ff;
     font-size: 10px;
     font-weight: 900;
     line-height: 1.1;
@@ -3079,7 +3114,9 @@
       const cfg = GAME_CONFIGS[g];
       const active = g === state.game;
       const cls = `drawer-option${active ? ' active' : ''}`;
-      const badgeHtml = cfg.highOdds ? `<span class="high-odds-badge">高赔率</span>` : '';
+      const badgeHtml = cfg.highOdds
+        ? `<span class="high-odds-badge">高</span>`
+        : `<span class="normal-odds-badge">普</span>`;
       return `<div role="button" tabindex="0" class="${cls}" data-game="${g}">
  <span class="drawer-opt-left">
  <span class="drawer-opt-title">${cfg.name}</span>
@@ -4589,8 +4626,8 @@
     document.getElementById('roundLabel').textContent = `第 ${rNum} 期 开奖区`;
     document.getElementById('stageSubDesc').textContent = cfg.sub;
     document.getElementById('currentGameName').innerHTML = cfg.highOdds
-      ? `${cfg.name} <span class="picker-high-badge">高赔率</span>`
-      : cfg.name;
+      ? `${cfg.name} <span class="picker-high-badge">高</span>`
+      : `${cfg.name} <span class="picker-normal-badge">普</span>`;
 
     updatePoolAndZoneSummary();
 
