@@ -2482,18 +2482,6 @@
  </div>
  </div>
 
- <!-- 10. 鱼虾蟹视图 (yxx) -->
- <div class="k3-stage-body" id="yxxStage" style="display:none;">
- <div class="yxx-box" id="yxxBox">
- <div class="yxx-die" id="yxxDie0"><span class="yxx-icon">🐟</span><span class="yxx-name">鱼</span></div>
- <div class="yxx-die" id="yxxDie1"><span class="yxx-icon">🦐</span><span class="yxx-name">虾</span></div>
- <div class="yxx-die" id="yxxDie2"><span class="yxx-icon">🦀</span><span class="yxx-name">蟹</span></div>
- </div>
- <div class="k3-summary">
- <div class="k3-sum-num" id="yxxMainText">鱼虾蟹</div>
- <div class="k3-sum-desc" id="yxxSubText">水产组合</div>
- </div>
- </div>
 
  <!-- 12. 真实物理小游戏舞台 (mini) -->
  <div class="mini-stage-body" id="miniStage" style="display:none;">
@@ -2669,7 +2657,7 @@
 
   /* 20 个游戏配置：彩票 (10 个) + 棋牌 (10 个) */
   const GAME_CONFIGS = {
-    // ===== 彩票分类 (10 个) =====
+    // ===== 彩票分类 =====
     k3: {
       name: '极速快三', category: 'LOTTERY', stage: 'k3', sub: '三颗骰子组合结果',
       grid: 'bet-grid-2col',
@@ -2690,9 +2678,10 @@
       name: '好运快三', category: 'LOTTERY', stage: 'k3', sub: '三骰大小通博盘',
       grid: 'bet-grid-2col',
       zones: [
-        { key: 'CQ_BIG', name: '总和大', color: 'gold', odds: 1.95 },
-        { key: 'CQ_SMALL', name: '总和小', color: 'green', odds: 1.95 }
-      ]
+        { key: 'CQ_BIG', name: '总和大', color: 'gold', odds: 10 },
+        { key: 'CQ_SMALL', name: '总和小', color: 'green', odds: 50 }
+      ],
+      highOdds: true
     },
     lhc: {
       name: '极速六合彩', category: 'LOTTERY', stage: 'lhc', sub: '6 个正码 + 1 个特码开奖',
@@ -2752,7 +2741,7 @@
       ]
     },
 
-    // ===== 棋牌分类 (10 个) =====
+    // ===== 棋牌分类 =====
     bacc: {
       name: '经典庄闲', category: 'CARD', stage: 'bacc', sub: '闲家 vs 庄家点数比拼',
       grid: 'bet-grid-3col',
@@ -2783,9 +2772,10 @@
       name: '德州扑克', category: 'CARD', stage: 'holdem', sub: '牛仔 vs 公牛底牌比大小',
       grid: 'bet-grid-2col',
       zones: [
-        { key: 'HD_COWBOY', name: '牛仔胜', color: 'blue', odds: 1.95 },
-        { key: 'HD_BULL', name: '公牛胜', color: 'red', odds: 1.95 }
-      ]
+        { key: 'HD_COWBOY', name: '牛仔胜', color: 'blue', odds: 10 },
+        { key: 'HD_BULL', name: '公牛胜', color: 'red', odds: 50 }
+      ],
+      highOdds: true
     },
     rb: {
       name: '红黑大战', category: 'CARD', stage: 'rb', sub: '红黑三张牌型比拼',
@@ -2796,13 +2786,50 @@
         { key: 'RB_BLACK', name: '黑方胜', color: 'blue', odds: 1.95 }
       ]
     },
-    yxx: {
-      name: '鱼虾蟹', category: 'CARD', stage: 'yxx', sub: '三骰鱼虾蟹图案组合',
+    bull: {
+      name: '斗牛', category: 'CARD', stage: 'bull', sub: '五张牌拼牛高倍率对决',
+      grid: 'bet-grid-2x2',
+      highOdds: true,
+      zones: [
+        { key: 'BULL_TIAN', name: '天门胜', color: 'red', odds: 10 },
+        { key: 'BULL_DI', name: '地门胜', color: 'gold', odds: 50 },
+        { key: 'BULL_XUAN', name: '玄门胜', color: 'blue', odds: 10 },
+        { key: 'BULL_HUANG', name: '黄门胜', color: 'green', odds: 50 }
+      ]
+    },
+    sangong: {
+      name: '三公', category: 'CARD', stage: 'zjh', sub: '三张牌点数公牌高倍率对决',
+      grid: 'bet-grid-2col',
+      highOdds: true,
+      zones: [
+        { key: 'SG_DRAGON', name: '龙方胜', color: 'red', odds: 10 },
+        { key: 'SG_PHOENIX', name: '凤方胜', color: 'blue', odds: 50 }
+      ]
+    },
+    stud: {
+      name: '梭哈', category: 'CARD', stage: 'bull', sub: '五张牌型高倍率对决',
+      grid: 'bet-grid-2col',
+      highOdds: true,
+      zones: [
+        { key: 'STUD_LEFT', name: '左方胜', color: 'red', odds: 10 },
+        { key: 'STUD_RIGHT', name: '右方胜', color: 'blue', odds: 50 }
+      ]
+    },
+    tenhalf: {
+      name: '十点半', category: 'CARD', stage: 'bacc', sub: '逼近十点半经典对决',
+      grid: 'bet-grid-2col',
+      zones: [
+        { key: 'TH_BANKER', name: '庄家胜', color: 'red', odds: 1.95 },
+        { key: 'TH_PLAYER', name: '闲家胜', color: 'blue', odds: 1.95 }
+      ]
+    },
+    blackjack: {
+      name: '二十一点', category: 'CARD', stage: 'bacc', sub: '经典 21 点庄闲比拼',
       grid: 'bet-grid-3col',
       zones: [
-        { key: 'YXX_FISH', name: '🐟 鱼', color: 'red', odds: 2.20 },
-        { key: 'YXX_PRAWN', name: '🦐 虾', color: 'gold', odds: 2.20 },
-        { key: 'YXX_CRAB', name: '🦀 蟹', color: 'green', odds: 2.20 }
+        { key: 'BJ_BANKER', name: '庄家胜', color: 'red', odds: 1.95 },
+        { key: 'BJ_PUSH', name: '平局', color: 'green', odds: 8.00 },
+        { key: 'BJ_PLAYER', name: '闲家胜', color: 'blue', odds: 2.00 }
       ]
     },
     sss: {
@@ -2829,37 +2856,23 @@
         { key: 'GD_XIAN', name: '闲家胡牌', color: 'green', odds: 1.95 }
       ]
     },
-    archery: {
-      name: '弓箭射靶', category: 'MINI', stage: 'mini', sub: '拉弓瞄准靶心环数竞猜',
-      grid: 'bet-grid-2col',
-      zones: [
-        { key: 'ARC_BULL', name: '高环 (9-10环)', color: 'red', odds: 1.95 },
-        { key: 'ARC_RING', name: '外环 (6-8环)', color: 'blue', odds: 1.95 }
-      ]
-    },
     lucky_wheel: {
       name: '幸运大转盘', category: 'MINI', stage: 'mini', sub: '指针停靠金青分区竞猜',
       grid: 'bet-grid-2col',
       zones: [
-        { key: 'LW_GOLD', name: '琥珀金区', color: 'gold', odds: 1.95 },
-        { key: 'LW_STAR', name: '翡翠青区', color: 'green', odds: 1.95 }
-      ]
+        { key: 'LW_GOLD', name: '琥珀金区', color: 'gold', odds: 10 },
+        { key: 'LW_STAR', name: '翡翠青区', color: 'green', odds: 50 }
+      ],
+      highOdds: true
     },
     revolver: {
       name: '左轮弹巢', category: 'MINI', stage: 'mini', sub: '六孔弹巢实弹空仓竞猜',
       grid: 'bet-grid-2col',
       zones: [
-        { key: 'REV_HIT', name: '实弹仓 (1-3)', color: 'red', odds: 1.95 },
-        { key: 'REV_SAFE', name: '安全仓 (4-6)', color: 'blue', odds: 1.95 }
-      ]
-    },
-    dart_balloon: {
-      name: '飞镖气球', category: 'MINI', stage: 'mini', sub: '疾飞飞镖刺破红蓝气球',
-      grid: 'bet-grid-2col',
-      zones: [
-        { key: 'DB_RED', name: '命中红球', color: 'red', odds: 1.95 },
-        { key: 'DB_GREEN', name: '命中蓝球', color: 'blue', odds: 1.95 }
-      ]
+        { key: 'REV_HIT', name: '实弹仓 (1-3)', color: 'red', odds: 10 },
+        { key: 'REV_SAFE', name: '安全仓 (4-6)', color: 'blue', odds: 50 }
+      ],
+      highOdds: true
     },
     treasure_coin: {
       name: '抛币寻宝', category: 'MINI', stage: 'mini', sub: '金币翻转正反落盘竞猜',
@@ -2907,21 +2920,20 @@
 
   function initHighOddsAndFixedMultipliers() {
     const allKeys = Object.keys(GAME_CONFIGS);
-    const mandatoryHighOddsKeys = ['cqk3', 'holdem', 'lucky_wheel', 'revolver'];
-    const multiplierChoices = [10, 50, 100];
+    const excludedKeys = new Set(['tenhalf', 'blackjack']);
+    const forcedHighKeys = ['bull', 'sangong', 'stud'];
+    const mandatoryHighOddsKeys = ['cqk3', 'holdem', 'lucky_wheel', 'revolver', ...forcedHighKeys];
+    const multiplierChoices = [10, 50];
     let meta = null;
     try {
       const saved = JSON.parse(localStorage.getItem(HIGH_ODDS_META_KEY) || 'null');
       if (
         saved &&
         Array.isArray(saved.highOddsGames) &&
-        saved.highOddsGames.length >= 10 &&
-        saved.highOddsGames.every(k => allKeys.includes(k)) &&
+        saved.highOddsGames.every(k => allKeys.includes(k) && !excludedKeys.has(k)) &&
         mandatoryHighOddsKeys.every(k => saved.highOddsGames.includes(k)) &&
         saved.fixedOddsMap &&
-        Object.keys(saved.fixedOddsMap).length >= 12 &&
-        Object.keys(saved.fixedOddsMap).every(k => allKeys.includes(k)) &&
-        mandatoryHighOddsKeys.every(k => Array.isArray(saved.fixedOddsMap[k]) && saved.fixedOddsMap[k].length > 0)
+        Object.keys(saved.fixedOddsMap).every(k => allKeys.includes(k) && !excludedKeys.has(k))
       ) {
         meta = saved;
       }
@@ -2936,31 +2948,32 @@
         }
         return copy;
       };
-
-      const remainingKeys = shuffleArr(allKeys.filter(k => !mandatoryHighOddsKeys.includes(k)));
-      // 必含好运快三、德州扑克、幸运大转盘、左轮弹巢，再随机抽取 6 个共 10 个高赔率游戏
-      const highOddsGames = [...mandatoryHighOddsKeys, ...remainingKeys.slice(0, 6)];
-
-      // 在所有游戏中包含上述 4 个必选高赔率游戏再随机抽取 8 个共 12 个固定高赔率游戏，倍率设为 10、50、100
-      const fixedGameKeys = [...mandatoryHighOddsKeys, ...remainingKeys.slice(0, 8)];
+      const remainingKeys = shuffleArr(allKeys.filter(k => !mandatoryHighOddsKeys.includes(k) && !excludedKeys.has(k)));
+      const highOddsGames = [...mandatoryHighOddsKeys, ...remainingKeys.slice(0, 4)];
       const fixedOddsMap = {};
-      fixedGameKeys.forEach((gk, idx) => {
+      highOddsGames.forEach((gk, idx) => {
         const zones = GAME_CONFIGS[gk].zones;
-        fixedOddsMap[gk] = zones.map((_, zIdx) => {
-          return multiplierChoices[(idx + zIdx) % multiplierChoices.length];
-        });
+        fixedOddsMap[gk] = zones.map((_, zIdx) => multiplierChoices[(idx + zIdx) % multiplierChoices.length]);
       });
-
       meta = { highOddsGames, fixedOddsMap };
-      try {
-        localStorage.setItem(HIGH_ODDS_META_KEY, JSON.stringify(meta));
-      } catch (e) {}
+      try { localStorage.setItem(HIGH_ODDS_META_KEY, JSON.stringify(meta)); } catch (e) {}
     }
 
     const highSet = new Set(meta.highOddsGames);
     allKeys.forEach(gk => {
-      GAME_CONFIGS[gk].highOdds = highSet.has(gk);
-      if (meta.fixedOddsMap[gk]) {
+      if (excludedKeys.has(gk)) {
+        GAME_CONFIGS[gk].highOdds = false;
+        return;
+      }
+      if (forcedHighKeys.includes(gk)) {
+        GAME_CONFIGS[gk].highOdds = true;
+        GAME_CONFIGS[gk].zones.forEach((z, idx) => {
+          z.odds = multiplierChoices[idx % multiplierChoices.length];
+        });
+        return;
+      }
+      GAME_CONFIGS[gk].highOdds = highSet.has(gk) || !!GAME_CONFIGS[gk].highOdds;
+      if (meta.fixedOddsMap && meta.fixedOddsMap[gk]) {
         const assigned = meta.fixedOddsMap[gk];
         GAME_CONFIGS[gk].zones.forEach((z, idx) => {
           z.odds = assigned[idx % assigned.length];
@@ -3137,7 +3150,7 @@
   function updateRoadmapStrip() {
     const roadEl = document.getElementById('roadmapStrip');
     roadEl.classList.remove('disabled');
-    const list = state.history[state.game].slice(-10);
+    const list = (state.history[state.game] || []).slice(-10);
     roadEl.innerHTML = list.map(renderRoadDotHtml).join('');
   }
 
@@ -4035,7 +4048,6 @@
     archery: { ring: 10, angleDeg: 8, offsetY: 0, arrowX: 162, bowPull: 0 },
     lucky_wheel: { angle: 24, segmentIdx: 0 },
     revolver: { angle: 0, chamber: 1, fired: false },
-    dart_balloon: { dartX: 148, targetColor: 'RED', popped: false, bobY: 0 },
     treasure_coin: { side: 'HEAD', spinAngle: 0, heightY: 0 }
   };
 
@@ -4349,27 +4361,7 @@
         else miniPreviewFrameId = null;
       }
       miniPreviewFrameId = requestAnimationFrame(stepRev);
-    } else if (activeGame === 'dart_balloon') {
-      const isRed = Math.random() < 0.5;
-      const targetColor = isRed ? 'RED' : 'BLUE';
-      function stepDart(now) {
-        if (state.game !== 'dart_balloon' || state.phase === 'DEALING') {
-          miniPreviewFrameId = null;
-          return;
-        }
-        const t = Math.min(1, (now - startTs) / duration);
-        const ease = 1 - Math.pow(1 - t, 2.5);
-        miniState.dart_balloon = {
-          dartX: 30 + 112 * ease,
-          targetColor,
-          popped: false,
-          bobY: Math.sin(t * Math.PI * 2) * 2.5
-        };
-        renderMiniArena('dart_balloon');
-        if (t < 1) miniPreviewFrameId = requestAnimationFrame(stepDart);
-        else miniPreviewFrameId = null;
-      }
-      miniPreviewFrameId = requestAnimationFrame(stepDart);
+    }
     } else if (activeGame === 'treasure_coin') {
       const isHead = Math.random() < 0.5;
       const endSpin = isHead ? 360 : 540;
@@ -5294,37 +5286,6 @@
         state.history.wheel.push({ cls: 'road-blue', txt: '黑' });
       }
       winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
-
-    } else if (currentGame === 'yxx') {
-      renderYxxStage(state.lastYxx, true);
-      SFX.deal();
-      await sleep(800);
-
-      const indices = [
-        Math.floor(Math.random() * 3),
-        Math.floor(Math.random() * 3),
-        Math.floor(Math.random() * 3)
-      ];
-      state.lastYxx = indices;
-      renderYxxStage(indices, false);
-      SFX.reveal();
-
-      const counts = { YXX_FISH: 0, YXX_PRAWN: 0, YXX_CRAB: 0 };
-      indices.forEach(idx => {
-        counts[YXX_ITEMS[idx].key] += 1;
-      });
-      Object.entries(counts).forEach(([k, c]) => {
-        if (c > 0) winKeys.push(k);
-        if (c > 0 && currentBets[k]) {
-          payout += currentBets[k] * (getZoneOdds(k, 2.2) + (c - 1));
-        }
-      });
-      const firstItem = YXX_ITEMS[indices[0]];
-      state.history.yxx.push({
-        cls: indices[0] === 0 ? 'road-red' : (indices[0] === 1 ? 'road-gold' : 'road-green'),
-        txt: firstItem.name
-      });
-
     } else if (cfg.stage === 'mini') {
       stopMiniAnimations();
       let chosenKey = cfg.zones[0].key;
@@ -5422,32 +5383,7 @@
         roadCls = isBullet ? 'road-red' : 'road-blue';
         roadTxt = `${finalChamber}仓`;
 
-      } else if (currentGame === 'dart_balloon') {
-        const hitRed = Math.random() < 0.5;
-        const targetColor = hitRed ? 'RED' : 'BLUE';
-        SFX.deal();
-
-        await animateMiniTween({
-          duration: 620,
-          easing: t => 1 - Math.pow(1 - t, 2.6),
-          onUpdate: (e, rawT) => {
-            miniState.dart_balloon = {
-              dartX: 30 + 122 * e,
-              targetColor,
-              popped: rawT >= 0.94,
-              bobY: Math.sin(rawT * Math.PI * 3) * 2
-            };
-            renderMiniArena('dart_balloon');
-          }
-        });
-        miniState.dart_balloon = { dartX: 152, targetColor, popped: true, bobY: 0 };
-        renderMiniArena('dart_balloon');
-        SFX.reveal();
-
-        chosenKey = hitRed ? 'DB_RED' : 'DB_GREEN';
-        roadCls = hitRed ? 'road-red' : 'road-blue';
-        roadTxt = hitRed ? '红' : '蓝';
-
+      }
       } else if (currentGame === 'treasure_coin') {
         SFX.deal();
         const isHead = Math.random() < 0.5;
@@ -5480,7 +5416,111 @@
       const oddVal = zObj ? zObj.odds : 1.95;
       if (currentBets[chosenKey]) payout += currentBets[chosenKey] * oddVal;
 
-    } else if (currentGame === 'scmj' || currentGame === 'gdmj') {
+    } else if (currentGame === 'sangong') {
+      const deck = createShuffledDeck();
+      const dragon = deck.slice(0, 3);
+      const phoenix = deck.slice(3, 6);
+      state.lastZjh = { dragon, phoenix };
+      renderZjhStage(dragon, phoenix, true);
+      SFX.deal();
+      await sleep(600);
+      renderZjhStage(dragon, phoenix, false);
+      SFX.reveal();
+      const evalSg = (cards) => {
+        const gongCount = cards.filter(c => ['J', 'Q', 'K'].includes(c.r)).length;
+        const ptsSum = cards.reduce((s, c) => s + (['J', 'Q', 'K'].includes(c.r) ? 0 : (c.r === 'A' ? 1 : c.rankVal)), 0) % 10;
+        return gongCount * 100 + ptsSum;
+      };
+      const dWin = evalSg(dragon) >= evalSg(phoenix);
+      winKeys.push(dWin ? 'SG_DRAGON' : 'SG_PHOENIX');
+      state.history.sangong = state.history.sangong || [];
+      state.history.sangong.push({ cls: dWin ? 'road-red' : 'road-blue', txt: dWin ? '龙' : '凤' });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 10); });
+
+    } else if (currentGame === 'stud') {
+      const deck = createShuffledDeck();
+      const leftCards = deck.slice(0, 5);
+      const rightCards = deck.slice(5, 10);
+      renderBullFan('bullBankerCards', leftCards, true);
+      renderBullFan('bullPlayerCards', rightCards, true);
+      document.getElementById('bullLeftTitle').textContent = '左方五张';
+      document.getElementById('bullBestSeatLabel').textContent = '右方五张';
+      document.getElementById('bullBankerType').textContent = '发牌中';
+      document.getElementById('bullPlayerType').textContent = '发牌中';
+      SFX.deal();
+      await sleep(650);
+      const lEval = evalBullHand(leftCards);
+      const rEval = evalBullHand(rightCards);
+      const lWin = !compareBull(rEval, lEval);
+      renderBullFan('bullBankerCards', leftCards, false);
+      renderBullFan('bullPlayerCards', rightCards, false);
+      document.getElementById('bullBankerType').textContent = lEval.label;
+      document.getElementById('bullPlayerType').textContent = rEval.label;
+      SFX.reveal();
+      winKeys.push(lWin ? 'STUD_LEFT' : 'STUD_RIGHT');
+      state.history.stud = state.history.stud || [];
+      state.history.stud.push({ cls: lWin ? 'road-red' : 'road-blue', txt: lWin ? '左' : '右' });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 10); });
+
+    } else if (currentGame === 'tenhalf') {
+      const pCards = [drawCard(), drawCard()];
+      const bCards = [drawCard(), drawCard()];
+      renderCards('playerCards', [{ back: true }, { back: true }]);
+      renderCards('bankerCards', [{ back: true }, { back: true }]);
+      SFX.deal();
+      await sleep(500);
+      renderCards('playerCards', pCards);
+      renderCards('bankerCards', bCards);
+      const thVal = (cards) => cards.reduce((s, c) => s + (['J', 'Q', 'K'].includes(c.r) ? 0.5 : (c.r === 'A' ? 1 : c.rankVal)), 0);
+      const pVal = thVal(pCards);
+      const bVal = thVal(bCards);
+      document.getElementById('playerPts').textContent = `${pVal} 点`;
+      document.getElementById('bankerPts').textContent = `${bVal} 点`;
+      SFX.reveal();
+      const pValid = pVal <= 10.5 ? pVal : -1;
+      const bValid = bVal <= 10.5 ? bVal : -1;
+      const bWin = bValid >= pValid;
+      winKeys.push(bWin ? 'TH_BANKER' : 'TH_PLAYER');
+      state.history.tenhalf = state.history.tenhalf || [];
+      state.history.tenhalf.push({ cls: bWin ? 'road-red' : 'road-blue', txt: bWin ? '庄' : '闲' });
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
+
+    } else if (currentGame === 'blackjack') {
+      const pCards = [drawCard(), drawCard()];
+      const bCards = [drawCard(), drawCard()];
+      renderCards('playerCards', [{ back: true }, { back: true }]);
+      renderCards('bankerCards', [{ back: true }, { back: true }]);
+      SFX.deal();
+      await sleep(500);
+      renderCards('playerCards', pCards);
+      renderCards('bankerCards', bCards);
+      const bjVal = (cards) => {
+        let sum = cards.reduce((s, c) => s + (['J', 'Q', 'K'].includes(c.r) ? 10 : (c.r === 'A' ? 11 : c.rankVal)), 0);
+        let aces = cards.filter(c => c.r === 'A').length;
+        while (sum > 21 && aces > 0) { sum -= 10; aces -= 1; }
+        return sum;
+      };
+      const pSum = bjVal(pCards);
+      const bSum = bjVal(bCards);
+      document.getElementById('playerPts').textContent = `${pSum} 点`;
+      document.getElementById('bankerPts').textContent = `${bSum} 点`;
+      SFX.reveal();
+      const pScore = pSum <= 21 ? pSum : -1;
+      const bScore = bSum <= 21 ? bSum : -1;
+      state.history.blackjack = state.history.blackjack || [];
+      if (bScore > pScore) {
+        winKeys.push('BJ_BANKER');
+        state.history.blackjack.push({ cls: 'road-red', txt: '庄' });
+      } else if (pScore > bScore) {
+        winKeys.push('BJ_PLAYER');
+        state.history.blackjack.push({ cls: 'road-blue', txt: '闲' });
+      } else {
+        winKeys.push('BJ_PUSH');
+        state.history.blackjack.push({ cls: 'road-green', txt: '和' });
+      }
+      winKeys.forEach(k => { if (currentBets[k]) payout += currentBets[k] * getZoneOdds(k, 1.95); });
+
+} else if (currentGame === 'scmj' || currentGame === 'gdmj') {
       const isSc = currentGame === 'scmj';
       const lTitle = isSc ? '东家听牌' : '庄家听牌';
       const rTitle = isSc ? '南家听牌' : '闲家听牌';
@@ -6573,7 +6613,6 @@
   renderHoldemStage(state.lastHoldem.cowboy, state.lastHoldem.bull, false);
   renderRbStage(state.lastRb.red, state.lastRb.black, false);
   renderWheelStage(state.lastWheel.num, false);
-  renderYxxStage(state.lastYxx, false);
   renderMjStage(state.lastMj.left, state.lastMj.right, '东家听牌', '南家听牌', '九万胡', '六筒胡', false);
 
   renderGamePickerStatus();
